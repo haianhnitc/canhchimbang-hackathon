@@ -7,7 +7,7 @@ export default function TeacherLayout({ children }: { children: ReactNode }) {
       <aside className="teacher-navigation">
         <strong>Teacher Portal</strong>
         <Link href="/teacher/Dashboard">Tổng quan</Link>
-        <Link href="/teacher/Classes">Lớp học</Link>
+        <Link href="/teacher/Courses">Khóa học</Link>
       </aside>
       <main>{children}</main>
     </div>

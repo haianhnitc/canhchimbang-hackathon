@@ -1,0 +1,61 @@
+import { ArrowRightOutlined, PlusOutlined } from "@ant-design/icons";
+import { Input, Modal } from "antd";
+import { useState } from "react";
+import CourseCard from "@/src/components/student/CourseCard";
+import MascotIcon from "@/src/components/student/MascotIcon";
+import { courses } from "@/src/data/student/mockData";
+import StudentLayout from "@/src/layouts/StudentLayout";
+
+interface CourseDashboardProps {
+  name: string;
+  role: "student" | "teacher";
+}
+
+export default function CourseDashboard({ name, role }: CourseDashboardProps) {
+  const [isCreateCourseOpen, setIsCreateCourseOpen] = useState(false);
+  const isTeacher = role === "teacher";
+  const homeHref = isTeacher ? "/teacher/Dashboard" : "/student/Dashboard";
+
+  return (
+    <StudentLayout homeHref={homeHref} className="grid-cols-[82px_1fr] py-3 pr-3.5 max-[760px]:grid-cols-1 max-[760px]:p-0 [&_.rail]:my-[-12px] max-[760px]:[&_.rail]:m-0">
+      <main className="relative min-h-[calc(100vh-24px)] overflow-hidden rounded-[26px] border border-white bg-[radial-gradient(circle_at_20%_18%,#fff_0,transparent_29%),radial-gradient(circle_at_51%_82%,#f8d5ff_0,transparent_27%),radial-gradient(circle_at_88%_15%,#ebe4ff_0,transparent_39%),linear-gradient(145deg,#f9fbff_6%,#f7efff_50%,#fff2ef_100%)] shadow-[inset_0_0_0_1px_#ffffffbb] before:absolute before:right-[-80px] before:bottom-[-120px] before:left-[48%] before:h-[420px] before:bg-[radial-gradient(ellipse,#f0bffb66,transparent_68%)] before:blur-[20px] before:content-[''] max-[760px]:min-h-screen max-[760px]:rounded-none">
+        <div className="relative z-[1] mx-auto w-[min(1100px,calc(100%-64px))] py-[68px] max-[1000px]:w-[calc(100%-42px)] max-[760px]:py-[38px] max-[760px]:pb-[95px]">
+          <header className="relative mb-[55px] flex items-center gap-2 max-[760px]:mb-[38px]">
+            <span className="mr-3 inline-grid size-[52px] shrink-0 -rotate-[8deg] place-items-center align-middle drop-shadow-[0_4px_5px_#895add33]"><MascotIcon /></span>
+            <div>
+              <h1 className="text-3xl font-semibold text-gray-900">Xin chào, {name}!</h1>
+              {isTeacher && <p className="mt-1 text-sm text-[#758098]">Sẵn sàng xây dựng trải nghiệm học tập mới hôm nay?</p>}
+            </div>
+          </header>
+
+          <section aria-labelledby="my-courses">
+            <div className="mb-[18px] flex flex-wrap items-end justify-between gap-4">
+              <h2 id="my-courses" className="text-xl font-medium text-gray-900">{isTeacher ? "Khóa học đang quản lý" : "Khóa học của tôi"}</h2>
+              <div className="flex items-center gap-3">
+                <button className="flex cursor-pointer items-center gap-1.5 border-0 bg-transparent font-bold text-[var(--purple)]">Xem tất cả <ArrowRightOutlined aria-hidden="true" /></button>
+                {isTeacher && (
+                  <button className="flex cursor-pointer items-center gap-2 rounded-xl border-0 bg-[var(--purple)] px-4 py-2.5 font-bold text-white shadow-[0_9px_22px_#7146ef35] transition duration-300 hover:-translate-y-0.5 hover:bg-[#6238df]" type="button" onClick={() => setIsCreateCourseOpen(true)}>
+                    <PlusOutlined aria-hidden="true" /> Tạo khóa học
+                  </button>
+                )}
+              </div>
+            </div>
+            <div className="grid grid-cols-3 gap-[25px] max-[1000px]:grid-cols-2 max-[760px]:grid-cols-1">
+              {courses.map(course => <CourseCard course={course} href={isTeacher ? "/teacher/Courses" : undefined} key={course.id} />)}
+            </div>
+          </section>
+        </div>
+        <button className="absolute right-4 bottom-[15px] grid size-14 cursor-pointer place-items-center rounded-full border-0 bg-gradient-to-br from-[#ea5fe8] to-[#7978fa] p-1.5 shadow-[0_8px_20px_#8d67e54d]" aria-label="Mở trợ lý học tập"><MascotIcon /></button>
+      </main>
+
+      {isTeacher && (
+        <Modal title="Tạo khóa học mới" open={isCreateCourseOpen} okText="Tạo khóa học" cancelText="Hủy" onOk={() => setIsCreateCourseOpen(false)} onCancel={() => setIsCreateCourseOpen(false)}>
+          <div className="space-y-4 py-3">
+            <label className="block"><span className="mb-2 block text-sm font-semibold text-[#47536b]">Tên khóa học</span><Input size="large" placeholder="Ví dụ: AI cơ bản cho học sinh" /></label>
+            <label className="block"><span className="mb-2 block text-sm font-semibold text-[#47536b]">Mô tả ngắn</span><Input.TextArea rows={4} placeholder="Mô tả nội dung chính của khóa học" /></label>
+          </div>
+        </Modal>
+      )}
+    </StudentLayout>
+  );
+}

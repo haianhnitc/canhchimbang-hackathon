@@ -13,9 +13,7 @@ export default function StudentCoursesPage() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
   return <><Head>
-    <title>
-      Nhà báo 4.0
-    </title>
+    <title>EduOne</title>
   </Head>
     <StudentLayout className={`learning-frame ${view === "overview" ? "has-mentor" : ""} ${isSidebarOpen ? "" : "sidebar-collapsed"}`}>
       <CourseSidebar view={view} onViewChange={setView} isOpen={isSidebarOpen} onToggle={() => setIsSidebarOpen(current => !current)} />

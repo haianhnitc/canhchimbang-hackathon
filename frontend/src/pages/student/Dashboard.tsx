@@ -1,14 +1,14 @@
 import { ArrowRightOutlined } from "@ant-design/icons";
 import Head from "next/head";
-import CourseCard from "@/src/components/student/CourseCard";
-import MascotIcon from "@/src/components/student/MascotIcon";
-import { courses } from "@/src/data/student/mockData";
-import StudentLayout from "@/src/layouts/StudentLayout";
+import { useAuth } from "@/src/auth/AuthContext";
+import CourseDashboard from "@/src/components/shared/CourseDashboard";
 
 export default function StudentDashboardPage() {
+  const { user } = useAuth();
+
   return <>
     <Head>
-      <title>Khóa học của tôi</title>
+      <title>EduOne</title>
     </Head>
     <StudentLayout className="grid-cols-[82px_1fr] py-3 pr-3.5 max-[760px]:grid-cols-1 max-[760px]:p-0 [&_.rail]:my-[-12px] max-[760px]:[&_.rail]:m-0">
       <main className="relative min-h-[calc(100vh-24px)] overflow-hidden rounded-[26px] border border-white bg-[radial-gradient(circle_at_20%_18%,#fff_0,transparent_29%),radial-gradient(circle_at_51%_82%,#f8d5ff_0,transparent_27%),radial-gradient(circle_at_88%_15%,#ebe4ff_0,transparent_39%),linear-gradient(145deg,#f9fbff_6%,#f7efff_50%,#fff2ef_100%)] shadow-[inset_0_0_0_1px_#ffffffbb] before:absolute before:right-[-80px] before:bottom-[-120px] before:left-[48%] before:h-[420px] before:bg-[radial-gradient(ellipse,#f0bffb66,transparent_68%)] before:blur-[20px] before:content-[''] max-[760px]:min-h-screen max-[760px]:rounded-none">
