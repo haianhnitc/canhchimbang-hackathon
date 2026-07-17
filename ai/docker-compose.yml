@@ -1,0 +1,22 @@
+services:
+  examgenerator:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: exam-generator:latest
+    container_name: examgenerator
+    ports:
+      - "1234:1234"
+    env_file:
+      - .env
+    networks:
+      - proxy
+    volumes:
+      - .:/app
+      - /app/.venv
+    environment:
+      - WATCHFILES_FORCE_POLLING=true
+
+networks:
+  proxy:
+    external: true
