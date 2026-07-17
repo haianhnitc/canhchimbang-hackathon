@@ -33,7 +33,8 @@ jobs:
           echo "services=$SERVICES" >> "$GITHUB_OUTPUT"
 
       - name: Show detected services
-        run: echo "Services to rebuild: '${{ steps.set.outputs.services }}'"
+        run: |
+          echo "Services to rebuild: '${{ steps.set.outputs.services }}'"
 
   deploy:
     needs: detect-changes
