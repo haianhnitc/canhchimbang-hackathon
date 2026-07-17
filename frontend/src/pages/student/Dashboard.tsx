@@ -1,3 +1,4 @@
+import { ArrowRightOutlined } from "@ant-design/icons";
 import Head from "next/head";
 import { useAuth } from "@/src/auth/AuthContext";
 import CourseDashboard from "@/src/components/shared/CourseDashboard";
