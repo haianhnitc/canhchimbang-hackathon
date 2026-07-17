@@ -1,0 +1,234 @@
+"""
+pipeline.py (exam)
+───────────────────
+4-step batch pipeline using prompt files directly.
+Each step calls the LLM exactly once for all questions simultaneously.
+
+Data flow:
+  Step 1 → JSON array (skeleton)        validated → serialised as clean JSON for Step 2
+  Step 2 → JSON array (full questions)  validated → filtered for Step 3
+  Step 3 → JSON array (explanations)    validated → merged with Step 2 for Step 4
+  Step 4 → JSON array (final answers)   validated → assembled into final response
+  Final  → flat list with reassigned 7-digit IDs
+
+JSON-array parsing/retry robustness lives in src.core.json_utils (shared
+across material types); this module only holds exam-specific step wiring.
+"""
+
+from __future__ import annotations
+
+import json
+import random
+from pathlib import Path
+
+from src.core import LLMClient
+from src.core.json_utils import call_with_retry
+
+PROMPTS_DIR = Path(__file__).parent / "prompts"
+
+_PHASE_1 = PROMPTS_DIR / "phase_1_skeleton.md"
+_PHASE_2 = PROMPTS_DIR / "phase_2_question.md"
+_PHASE_3 = PROMPTS_DIR / "phase_3_explanation.md"
+_PHASE_4 = PROMPTS_DIR / "phase_4_verification.md"
+
+# Required fields that must be present in every item for each step
+_REQUIRED_FIELDS: dict[str, list[str]] = {
+    "Step 1": ["id", "topic", "additional_content", "type", "difficulty"],
+    "Step 2": ["id", "topic", "question_text", "correct_answer", "additional_content", "difficulty", "type"],
+    "Step 3": ["id", "correct_answer"],
+    "Step 4": ["id", "final_answer"],
+}
+
+
+# ── Helpers ───────────────────────────────────────────────────────────────────
+
+def _read_prompt(path: Path) -> str:
+    return path.read_text(encoding="utf-8")
+
+
+def _random_7_digit_id() -> int:
+    """Generate a random 7-digit integer (1_000_000 – 9_999_999)."""
+    return random.randint(1_000_000, 9_999_999)
+
+
+def _topics_to_bullets(topics_str: str) -> str:
+    """
+    Split topic string by '.' and format each part as a bullet-list item.
+    Example: "Đại số.Hình học" → "- Đại số\\n- Hình học"
+    """
+    parts = [t.strip() for t in topics_str.split(".") if t.strip()]
+    return "\n".join(f"- {p}" for p in parts)
+
+
+# ── Step data-transform helpers ───────────────────────────────────────────────
+
+def _filter_for_step3(questions: list[dict]) -> list[dict]:
+    """
+    Filter Step 2 output to only the fields required by Step 3:
+      - id
+      - question_text
+      - type
+      - choices          (only if type == "multiple_choice")
+      - figure_content   (only if additional_content == "figure")
+      - table_content    (only if additional_content == "table")
+    """
+    result: list[dict] = []
+    for q in questions:
+        item: dict = {
+            "id": q["id"],
+            "question_text": q["question_text"],
+            "type": q["type"],
+        }
+        if q.get("type") == "multiple_choice" and q.get("choices"):
+            item["choices"] = q["choices"]
+        if q.get("additional_content") == "figure" and q.get("figure_content"):
+            item["figure_content"] = q["figure_content"]
+        if q.get("additional_content") == "table" and q.get("table_content"):
+            item["table_content"] = q["table_content"]
+        result.append(item)
+    return result
+
+
+def _filter_for_step4(step2: list[dict], step3: list[dict]) -> list[dict]:
+    """
+    Merge Step 2 and Step 3 outputs into Step 4 input format:
+      - id
+      - type
+      - choices    (only if type == "multiple_choice")
+      - answer_1   = correct_answer from Step 2
+      - answer_2   = correct_answer from Step 3
+    """
+    s3_map = {q["id"]: q for q in step3}
+    result: list[dict] = []
+    for q in step2:
+        qid = q["id"]
+        s3 = s3_map.get(qid, {})
+        item: dict = {
+            "id": qid,
+            "type": q["type"],
+            "answer_1": q.get("correct_answer", ""),
+            "answer_2": s3.get("correct_answer", ""),
+        }
+        if q.get("type") == "multiple_choice" and q.get("choices"):
+            item["choices"] = q["choices"]
+        result.append(item)
+    return result
+
+
+def _assemble_final(
+    step2: list[dict],
+    step4: list[dict],
+) -> list[dict]:
+    """
+    Merge Step 2 (full question data) and Step 4 (final_answer) into the
+    API response format. Reassigns every question id with a fresh 7-digit
+    random integer.
+    """
+    s4_map = {q["id"]: q for q in step4}
+    final: list[dict] = []
+
+    for q in step2:
+        qid = q["id"]
+        s4 = s4_map.get(qid, {})
+
+        item: dict = {
+            "id": _random_7_digit_id(),
+            "topic": q.get("topic", ""),
+            "question_text": q.get("question_text", ""),
+            "answer": q.get("answer", ""),
+            "correct_answer": s4.get("final_answer", ""),
+            "additional_content": q.get("additional_content", None),
+            "difficulty": q.get("difficulty", ""),
+            "type": q.get("type", ""),
+        }
+
+        if q.get("type") == "multiple_choice" and q.get("choices"):
+            item["choices"] = q["choices"]
+
+        if q.get("additional_content") == "figure":
+            item["figure_content"] = q.get("figure_content", "")
+
+        if q.get("additional_content") == "table":
+            item["table_content"] = q.get("table_content", "")
+
+        final.append(item)
+
+    return final
+
+
+# ── Main pipeline ─────────────────────────────────────────────────────────────
+
+def run_pipeline(
+    num_questions: int,
+    topics: str,
+    easy: int,
+    medium: int,
+    hard: int,
+    figure: int,
+    table: int,
+    additional_requirements: str = "",
+    client: LLMClient | None = None,
+) -> list[dict]:
+    """
+    Execute the full 4-step batch pipeline and return the flat question list.
+
+    Args:
+        num_questions:           Total number of questions to generate.
+        topics:                  Topic string (split by '.' into bullet list).
+        easy/medium/hard:        Difficulty distribution counts.
+        figure/table:            Count of questions needing figure/table content.
+        additional_requirements: Injected into Step 2 and Step 3 prompts.
+        client:                  Shared LLMClient (created if not provided).
+
+    Returns:
+        Flat list of question dicts matching the API response schema.
+
+    Raises:
+        ValueError: If any step fails to produce valid JSON after MAX_RETRIES attempts.
+    """
+    client = client or LLMClient()
+    topic_bullets = _topics_to_bullets(topics)
+
+    # ── Step 1: Skeleton generation ───────────────────────────────────────────
+    prompt1 = (
+        _read_prompt(_PHASE_1)
+        .replace("{total_questions}", str(num_questions))
+        .replace("{topics}",  topic_bullets)
+        .replace("{easy}",    str(easy))
+        .replace("{medium}",  str(medium))
+        .replace("{hard}",    str(hard))
+        .replace("{figure}",  str(figure))
+        .replace("{table}",   str(table))
+    )
+    step1 = call_with_retry(client, prompt1, "Step 1", _REQUIRED_FIELDS["Step 1"])
+
+    # Serialise Step 1 output as clean JSON (no fences) for the {matrix} placeholder
+    skeleton_clean = json.dumps(step1, ensure_ascii=False, indent=2)
+
+    # ── Step 2: Question generation ───────────────────────────────────────────
+    prompt2 = (
+        _read_prompt(_PHASE_2)
+        .replace("{matrix}", skeleton_clean)
+        .replace("{additional_requirements}", additional_requirements)
+    )
+    step2 = call_with_retry(client, prompt2, "Step 2", _REQUIRED_FIELDS["Step 2"])
+
+    # ── Step 3: Explanation generation ────────────────────────────────────────
+    step3_input = _filter_for_step3(step2)
+    prompt3 = (
+        _read_prompt(_PHASE_3)
+        .replace("{questions}", json.dumps(step3_input, ensure_ascii=False, indent=2))
+        .replace("{additional_requirements}", additional_requirements)
+    )
+    step3 = call_with_retry(client, prompt3, "Step 3", _REQUIRED_FIELDS["Step 3"])
+
+    # ── Step 4: Verification ──────────────────────────────────────────────────
+    step4_input = _filter_for_step4(step2, step3)
+    prompt4 = (
+        _read_prompt(_PHASE_4)
+        .replace("{questions}", json.dumps(step4_input, ensure_ascii=False, indent=2))
+    )
+    step4 = call_with_retry(client, prompt4, "Step 4", _REQUIRED_FIELDS["Step 4"])
+
+    # ── Assemble & return ─────────────────────────────────────────────────────
+    return _assemble_final(step2, step4)
