@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -25,3 +26,39 @@ EXPLANATION_MAX_COT_CHARS: int = 800  # Prompt-level instruction limit for chain
 #   "auto"      → always trust Answer 2 (explanation-backed)
 MISMATCH_POLICY: str = "regenerate"
 REGEN_LIMIT: int = 2
+
+# ── Video lecture pipeline (materials/video) ─────────────────────────────────
+CONTENT_TEMPERATURE: float = 0.5  # content clarification step (phase 1)
+
+# Target seconds of narration per timeline segment (phase 2). Kept short so
+# each segment maps to one focused idea for its Manim scene — long segments
+# packed with multiple sub-topics make it hard for a single scene to pace
+# its animations across the whole narration without finishing early and
+# freezing on a static frame for the remainder, and give the LLM more chances
+# to leave stale/overlapping objects on screen. Target is under the 15s user
+# ceiling with some buffer, since actual TTS duration (not this) is authoritative.
+VIDEO_SEGMENT_TARGET_SECONDS: int = int(os.getenv("VIDEO_SEGMENT_TARGET_SECONDS", "12"))
+
+# Text-to-speech: edge-tts (free, no API key — Microsoft neural voices)
+TTS_VOICE: str = os.getenv("TTS_VOICE", "vi-VN-HoaiMyNeural")
+
+# Manim rendering
+MANIM_QUALITY: str = os.getenv("MANIM_QUALITY", "l")  # l=480p15, m=720p30, h=1080p60, k=4k
+MANIM_RENDER_TIMEOUT_SECONDS: int = int(os.getenv("MANIM_RENDER_TIMEOUT_SECONDS", "180"))
+MANIM_CODEGEN_TEMPERATURE: float = 0.3  # lower temp → more syntactically reliable code
+MANIM_MAX_TOKENS: int = 4096
+
+# Where rendered videos/audio/scene artifacts get written (one subdir per job)
+VIDEO_OUTPUT_DIR: Path = Path(os.getenv("VIDEO_OUTPUT_DIR", "output/videos"))
+
+# Self-healing retries: how many times to ask DeepSeek to fix a Manim scene
+# that failed to render before giving up on that segment.
+VIDEO_REGEN_LIMIT: int = int(os.getenv("VIDEO_REGEN_LIMIT", "2"))
+
+# Background music mixed under the narration in the final concatenated video.
+# Looped/trimmed to match video length and kept quiet so it never competes
+# with the narration.
+BACKGROUND_MUSIC_PATH: Path = Path(
+    os.getenv("BACKGROUND_MUSIC_PATH", "artifacts/soundsurfer-podcast-297666.mp3")
+)
+BACKGROUND_MUSIC_VOLUME: float = float(os.getenv("BACKGROUND_MUSIC_VOLUME", "0.12"))
