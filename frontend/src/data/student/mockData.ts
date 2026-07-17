@@ -16,6 +16,13 @@ export const lessonNavigation = [
   "Bài 5. TỰ ĐỘNG HÓA CÔNG VIỆC VỚI GENAI",
 ];
 
+export const courseGoals = [
+  { label: "Hoàn thành bài học", status: "pending" },
+  { label: "Làm khảo sát", status: "pending" },
+  { label: "Phiên học trực tuyến (Office Hours)", status: "active" },
+  { label: "Tích lũy 10 giờ học", status: "pending" },
+] as const;
+
 export const chapters: Chapter[] = [
   { tag:"Khảo sát", title:"Khảo sát trước khóa học", complete:true, items:["Khảo sát trước khóa học"] },
   {
@@ -29,9 +36,9 @@ export const chapters: Chapter[] = [
 ];
 
 export const learningOutcomes = [
-  ["✓", "Hiểu đúng & dùng AI an toàn, có trách nhiệm."],
-  ["#", "Làm chủ kỹ năng đặt câu lệnh để nghiên cứu và kiểm chứng thông tin."],
-  ["▣", "Xử lý đa phương tiện: hình ảnh, video, transcript."],
-  ["◒", "Phân tích và tổng hợp thông tin đa chiều."],
-  ["AI", "Tự động hoá quy trình làm việc báo chí với AI Agent."],
+  "Hiểu đúng & dùng AI an toàn, có trách nhiệm.",
+  "Làm chủ kỹ năng đặt câu lệnh để nghiên cứu và kiểm chứng thông tin.",
+  "Xử lý đa phương tiện: hình ảnh, video, transcript.",
+  "Phân tích và tổng hợp thông tin đa chiều.",
+  "Tự động hoá quy trình làm việc báo chí với AI Agent.",
 ] as const;

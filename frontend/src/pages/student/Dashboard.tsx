@@ -1,3 +1,4 @@
+import { ArrowRightOutlined } from "@ant-design/icons";
 import Head from "next/head";
 import CourseCard from "@/src/components/student/CourseCard";
 import MascotIcon from "@/src/components/student/MascotIcon";
@@ -23,10 +24,11 @@ export default function StudentDashboardPage() {
               <div>
                 <h2 id="my-courses" className="text-xl font-medium text-gray-900">Khóa học của tôi</h2>
               </div>
-              <button className="cursor-pointer border-0 bg-transparent font-bold text-[#6f55d8]">Xem tất cả <span>→</span>
+              <button className="flex cursor-pointer items-center gap-1.5 border-0 bg-transparent font-bold text-[#6f55d8]">Xem tất cả <ArrowRightOutlined aria-hidden="true" />
               </button>
             </div>
-            <div className="grid grid-cols-3 gap-[25px] max-[1000px]:grid-cols-2 max-[760px]:grid-cols-1">{courses.map(course => <CourseCard course={course} key={course.id} />)}
+            <div className=" grid grid-cols-3 gap-[25px] max-[1000px]:grid-cols-2 max-[760px]:grid-cols-1">
+              {courses.map(course => <CourseCard course={course} key={course.id} />)}
             </div>
           </section>
         </div>
