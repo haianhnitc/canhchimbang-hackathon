@@ -1,0 +1,10 @@
+@import "tailwindcss";
+@import "./student/base.css";
+@import "./student/course.css";
+@import "./student/responsive.css";
+
+.teacher-layout { min-height:100vh; display:grid; grid-template-columns:240px 1fr; background:#f7f7fc; color:#172039; }
+.teacher-navigation { display:flex; flex-direction:column; gap:20px; padding:32px 24px; border-right:1px solid #e4e5ee; background:#fff; }
+.teacher-navigation a { color:#6250c7; }
+.teacher-page { padding:40px; }
+.teacher-class-card { max-width:360px; padding:20px; border:1px solid #e7e4f3; border-radius:16px; background:#fff; }
