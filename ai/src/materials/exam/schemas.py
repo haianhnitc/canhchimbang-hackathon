@@ -47,4 +47,4 @@ class ExamResponse(BaseModel):
     """Fixed API response model for both success and failure cases."""
     status_code: int
     message: str
-    data: Optional[list] = Field(default=None, description="List of generated question dicts")
+    data: Optional[str] = Field(default=None, description="Formatted exam text (#Question/#Option/#Answer per question)")

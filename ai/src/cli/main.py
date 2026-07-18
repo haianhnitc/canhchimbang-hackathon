@@ -11,7 +11,6 @@ CLI entry point. Run with:
 from __future__ import annotations
 
 import argparse
-import json
 import shutil
 import sys
 from pathlib import Path
@@ -102,17 +101,16 @@ def _run_exam(args: argparse.Namespace) -> None:
             table=args.table,
             requirement=args.requirement,
         )
-        questions = generate_exam(request)
+        exam_text = generate_exam(request)
     except ValueError as exc:
         print(f"Error: {exc}", file=sys.stderr)
         sys.exit(1)
 
-    output_json = json.dumps(questions, ensure_ascii=False, indent=2)
-    print(output_json)
+    print(exam_text)
 
     if args.output:
         with open(args.output, "w", encoding="utf-8") as f:
-            f.write(output_json)
+            f.write(exam_text)
         print(f"\nExam saved to: {args.output}", file=sys.stderr)
 
 

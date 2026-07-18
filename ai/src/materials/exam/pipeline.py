@@ -156,6 +156,23 @@ def _assemble_final(
     return final
 
 
+def _format_option_line(choices: list[dict]) -> str:
+    return " / ".join(f"{c['label']}. {c['text']}" for c in choices)
+
+
+def _format_question(q: dict) -> str:
+    lines = [f"#Question: {q.get('question_text', '')}"]
+    choices = q.get("choices")
+    if choices:
+        lines.append(f"#Option: {_format_option_line(choices)}")
+    lines.append(f"#Answer: {q.get('correct_answer', '')}")
+    return "\n".join(lines)
+
+
+def format_exam_text(questions: list[dict]) -> str:
+    return "\n".join(_format_question(q) for q in questions)
+
+
 # ── Main pipeline ─────────────────────────────────────────────────────────────
 
 def run_pipeline(
@@ -168,9 +185,9 @@ def run_pipeline(
     table: int,
     additional_requirements: str = "",
     client: LLMClient | None = None,
-) -> list[dict]:
+) -> str:
     """
-    Execute the full 4-step batch pipeline and return the flat question list.
+    Execute the full 4-step batch pipeline and return the formatted exam text.
 
     Args:
         num_questions:           Total number of questions to generate.
@@ -181,7 +198,8 @@ def run_pipeline(
         client:                  Shared LLMClient (created if not provided).
 
     Returns:
-        Flat list of question dicts matching the API response schema.
+        Plain text with one "#Question: ... / #Option: ... / #Answer: ..."
+        block per question.
 
     Raises:
         ValueError: If any step fails to produce valid JSON after MAX_RETRIES attempts.
@@ -231,4 +249,4 @@ def run_pipeline(
     step4 = call_with_retry(client, prompt4, "Step 4", _REQUIRED_FIELDS["Step 4"])
 
     # ── Assemble & return ─────────────────────────────────────────────────────
-    return _assemble_final(step2, step4)
+    return format_exam_text(_assemble_final(step2, step4))
