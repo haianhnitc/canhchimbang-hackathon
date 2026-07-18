@@ -1,10 +1,20 @@
 import { ArrowRightOutlined, PlusOutlined } from "@ant-design/icons";
-import { Input, Modal } from "antd";
+import { Input, message, Modal } from "antd";
 import { useState } from "react";
 import CourseCard from "@/src/components/student/CourseCard";
 import MascotIcon from "@/src/components/student/MascotIcon";
 import { courses } from "@/src/data/student/mockData";
 import StudentLayout from "@/src/layouts/StudentLayout";
+import type { Course } from "@/src/types/student";
+
+const teacherCourse: Course = {
+  id: "cs101-python",
+  category: "Khoa học máy tính",
+  title: "2025 CS 101 - Nhập môn Khoa học Máy tính với Python",
+  deadline: "Chưa thiết lập",
+  progress: 0,
+  art: "education",
+};
 
 interface CourseDashboardProps {
   name: string;
@@ -12,13 +22,16 @@ interface CourseDashboardProps {
 }
 
 export default function CourseDashboard({ name, role }: CourseDashboardProps) {
+  const [messageApi, messageContextHolder] = message.useMessage();
   const [isCreateCourseOpen, setIsCreateCourseOpen] = useState(false);
   const isTeacher = role === "teacher";
   const homeHref = isTeacher ? "/teacher/Dashboard" : "/student/Dashboard";
+  const displayedCourses = isTeacher ? [teacherCourse, ...courses] : courses;
 
   return (
     <StudentLayout homeHref={homeHref} className="grid-cols-[82px_1fr] py-3 pr-3.5 max-[760px]:grid-cols-1 max-[760px]:p-0 [&_.rail]:my-[-12px] max-[760px]:[&_.rail]:m-0">
       <main className="relative min-h-[calc(100vh-24px)] overflow-hidden rounded-[26px] border border-white bg-[radial-gradient(circle_at_20%_18%,#fff_0,transparent_29%),radial-gradient(circle_at_51%_82%,#f8d5ff_0,transparent_27%),radial-gradient(circle_at_88%_15%,#ebe4ff_0,transparent_39%),linear-gradient(145deg,#f9fbff_6%,#f7efff_50%,#fff2ef_100%)] shadow-[inset_0_0_0_1px_#ffffffbb] before:absolute before:right-[-80px] before:bottom-[-120px] before:left-[48%] before:h-[420px] before:bg-[radial-gradient(ellipse,#f0bffb66,transparent_68%)] before:blur-[20px] before:content-[''] max-[760px]:min-h-screen max-[760px]:rounded-none">
+        {messageContextHolder}
         <div className="relative z-[1] mx-auto w-[min(1100px,calc(100%-64px))] py-[68px] max-[1000px]:w-[calc(100%-42px)] max-[760px]:py-[38px] max-[760px]:pb-[95px]">
           <header className="relative mb-[55px] flex items-center gap-2 max-[760px]:mb-[38px]">
             <span className="mr-3 inline-grid size-[52px] shrink-0 -rotate-[8deg] place-items-center align-middle drop-shadow-[0_4px_5px_#895add33]"><MascotIcon /></span>
@@ -41,7 +54,20 @@ export default function CourseDashboard({ name, role }: CourseDashboardProps) {
               </div>
             </div>
             <div className="grid grid-cols-3 gap-[25px] max-[1000px]:grid-cols-2 max-[760px]:grid-cols-1">
-              {courses.map(course => <CourseCard course={course} href={isTeacher ? "/teacher/Courses" : undefined} key={course.id} />)}
+              {displayedCourses.map(course => {
+                const isAvailableTeacherCourse = isTeacher && course.id === teacherCourse.id;
+                return (
+                  <CourseCard
+                    course={course}
+                    href={isAvailableTeacherCourse ? "/teacher/Courses" : undefined}
+                    showProgress={!isTeacher}
+                    onClick={isTeacher && !isAvailableTeacherCourse
+                      ? () => void messageApi.info(`“${course.title}” sắp ra mắt.`)
+                      : undefined}
+                    key={course.id}
+                  />
+                );
+              })}
             </div>
           </section>
         </div>

@@ -1,40 +1,50 @@
-import { ArrowRightOutlined, CheckCircleFilled, LockOutlined, UserOutlined } from "@ant-design/icons";
+import { ArrowRightOutlined, MailOutlined, ReadOutlined, TeamOutlined, UserOutlined } from "@ant-design/icons";
 import { Alert, Button, ConfigProvider, Input } from "antd";
 import Head from "next/head";
 import Image from "next/image";
 import { useRouter } from "next/router";
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { demoAccounts, getDashboardPath, useAuth } from "@/src/auth/AuthContext";
+import { getDashboardPath, useAuth } from "@/src/auth/AuthContext";
+import type { UserRole } from "@/src/auth/AuthContext";
 
 export default function LoginPage() {
   const router = useRouter();
-  const { login } = useAuth();
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
+  const { authenticateWithEmail } = useAuth();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [role, setRole] = useState<UserRole>("student");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
 
-  const submitLogin = (event: FormEvent<HTMLFormElement>) => {
+  const submitLogin = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const authenticatedUser = login(username, password);
-    if (!authenticatedUser) {
-      setError("Tài khoản hoặc mật khẩu không đúng.");
+    setError("");
+
+    const normalizedName = name.trim();
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!normalizedName || !normalizedEmail) {
+      setError("Vui lòng nhập đầy đủ họ tên và email.");
       return;
     }
 
-    setError("");
-    void router.push(getDashboardPath(authenticatedUser.role));
-  };
-
-  const chooseDemoAccount = (account: (typeof demoAccounts)[number]) => {
-    setUsername(account.username);
-    setPassword(account.password);
-    setError("");
+    setIsSubmitting(true);
+    try {
+      const user = await authenticateWithEmail(
+        { email: normalizedEmail, name: normalizedName },
+        role,
+      );
+      await router.push(getDashboardPath(user.role));
+    } catch (caughtError) {
+      setError(caughtError instanceof Error ? caughtError.message : "Xác thực thất bại. Vui lòng thử lại.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <>
-      <Head><title>EduOne</title></Head>
+      <Head><title>Đăng nhập · EduOne</title></Head>
       <ConfigProvider theme={{ token: { colorPrimary: "#7146ef", borderRadius: 12, fontFamily: "inherit" } }}>
         <main className="relative grid min-h-screen overflow-hidden bg-[radial-gradient(circle_at_20%_15%,#ffffff_0,transparent_28%),radial-gradient(circle_at_80%_85%,#f4cfff_0,transparent_30%),linear-gradient(145deg,#f4f7ff,#fff3fb)] lg:grid-cols-[1.05fr_.95fr]">
           <section className="relative hidden flex-col justify-between overflow-hidden p-14 lg:flex">
@@ -58,33 +68,37 @@ export default function LoginPage() {
                 <span className="text-xl font-extrabold text-[#2d3650]">EduOne</span>
               </div>
               <h2 className="text-3xl font-bold tracking-[-.04em] text-[#28324a]">Chào mừng trở lại!</h2>
-              <p className="mt-2 text-sm leading-6 text-[#72809a]">Đăng nhập bằng tài khoản học sinh hoặc giáo viên.</p>
+              <p className="mt-2 text-sm leading-6 text-[#72809a]">Nhập email, họ tên và chọn vai trò để tiếp tục.</p>
 
               <form className="mt-8 space-y-5" onSubmit={submitLogin}>
                 <label className="block">
-                  <span className="mb-2 block text-sm font-semibold text-[#47536b]">Tài khoản</span>
-                  <Input size="large" prefix={<UserOutlined className="text-[#9a8fc1]" />} placeholder="Nhập tài khoản" value={username} onChange={event => setUsername(event.target.value)} autoComplete="username" />
+                  <span className="mb-2 block text-sm font-semibold text-[#47536b]">Họ và tên</span>
+                  <Input size="large" prefix={<UserOutlined className="text-[#9a8fc1]" />} placeholder="Nguyễn Văn An" value={name} onChange={event => setName(event.target.value)} autoComplete="name" required />
                 </label>
                 <label className="block">
-                  <span className="mb-2 block text-sm font-semibold text-[#47536b]">Mật khẩu</span>
-                  <Input.Password size="large" prefix={<LockOutlined className="text-[#9a8fc1]" />} placeholder="Nhập mật khẩu" value={password} onChange={event => setPassword(event.target.value)} autoComplete="current-password" />
+                  <span className="mb-2 block text-sm font-semibold text-[#47536b]">Email</span>
+                  <Input size="large" type="email" prefix={<MailOutlined className="text-[#9a8fc1]" />} placeholder="ban@vidu.com" value={email} onChange={event => setEmail(event.target.value)} autoComplete="email" required />
                 </label>
-                {error && <Alert type="error" showIcon message={error} />}
-                <Button className="!mt-6 !h-12 !font-bold !shadow-[0_10px_24px_#7146ef35]" type="primary" htmlType="submit" size="large" block>
+
+                <div>
+                  <span className="mb-3 block text-sm font-semibold text-[#47536b]">Bạn tham gia với vai trò</span>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <Button className={`!h-auto !justify-start !rounded-2xl !p-4 !text-left ${role === "student" ? "!border-[#7146ef] !bg-[#f5f1ff]" : "!border-[#e7e1f8] !bg-[#faf9ff]"}`} type="default" htmlType="button" onClick={() => setRole("student")} icon={<ReadOutlined className="text-lg !text-[#7146ef]" />}>
+                      <span><strong className="block text-[#354159]">Học sinh</strong><small className="text-[#7a859b]">Tham gia và học khóa học</small></span>
+                    </Button>
+                    <Button className={`!h-auto !justify-start !rounded-2xl !p-4 !text-left ${role === "teacher" ? "!border-[#7146ef] !bg-[#f5f1ff]" : "!border-[#e7e1f8] !bg-[#faf9ff]"}`} type="default" htmlType="button" onClick={() => setRole("teacher")} icon={<TeamOutlined className="text-lg !text-[#7146ef]" />}>
+                      <span><strong className="block text-[#354159]">Giáo viên</strong><small className="text-[#7a859b]">Tạo và quản lý khóa học</small></span>
+                    </Button>
+                  </div>
+                </div>
+
+                {error && <Alert type="error" showIcon title={error} />}
+                <Button className="!mt-6 !h-12 !font-bold !shadow-[0_10px_24px_#7146ef35]" type="primary" htmlType="submit" size="large" block loading={isSubmitting}>
                   Đăng nhập <ArrowRightOutlined />
                 </Button>
               </form>
 
-              <div className="my-7 flex items-center gap-3 text-xs font-semibold text-[#9aa4b7] before:h-px before:flex-1 before:bg-[#e8e5f2] after:h-px after:flex-1 after:bg-[#e8e5f2]">TÀI KHOẢN DEMO</div>
-              <div className="grid gap-3 sm:grid-cols-2">
-                {demoAccounts.map(account => (
-                  <button className="group rounded-2xl border border-[#e7e1f8] bg-[#faf9ff] p-4 text-left transition duration-300 hover:-translate-y-0.5 hover:border-[#cfc0ff] hover:bg-[#f5f1ff]" type="button" key={account.role} onClick={() => chooseDemoAccount(account)}>
-                    <span className="flex items-center justify-between font-bold text-[#354159]">{account.label}<CheckCircleFilled className="text-[#cfc6e8] transition-colors group-hover:text-[var(--purple)]" /></span>
-                    <span className="mt-2 block text-xs text-[#7a859b]">{account.username} / {account.password}</span>
-                  </button>
-                ))}
-              </div>
-              <p className="mt-6 text-center text-xs leading-5 text-[#98a1b3]">Tài khoản demo được lưu cục bộ trên thiết bị này.</p>
+              <p className="mt-6 text-center text-xs leading-5 text-[#98a1b3]">Access token được lưu trên thiết bị sau khi xác thực thành công.</p>
             </div>
           </section>
         </main>

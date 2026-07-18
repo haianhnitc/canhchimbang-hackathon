@@ -1,25 +1,17 @@
 import { ArrowLeftOutlined, BookOutlined, CheckCircleFilled, FilePptOutlined, FileTextOutlined, PlusOutlined, QuestionCircleOutlined, ReadOutlined, RightOutlined, VideoCameraOutlined } from "@ant-design/icons";
-import { Input } from "antd";
+import { Alert, Input, Modal } from "antd";
 import Head from "next/head";
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { API_BASE_URL, useAuth } from "@/src/auth/AuthContext";
 import SlideCreator from "@/src/components/teacher/SlideCreator";
+import type { GeneratedSlide } from "@/src/components/teacher/SlideCreator";
 import TeacherCourseSidebar from "@/src/components/teacher/TeacherCourseSidebar";
+import VideoCreator from "@/src/components/teacher/VideoCreator";
+import type { GeneratedVideo } from "@/src/components/teacher/VideoCreator";
+import SectionQuizCreator from "@/src/components/teacher/SectionQuizCreator";
 import StudentLayout from "@/src/layouts/StudentLayout";
-import type { CourseMaterial, CourseMaterialType, CourseOutlineItem, TeacherCourseSection } from "@/src/types/teacher";
-
-const initialOutline: CourseOutlineItem[] = [
-  { id: "introduction", title: "Giới thiệu chung về khóa học", children: [] },
-  { id: "survey", title: "Khảo sát trước khóa học", children: [] },
-  {
-    id: "lesson-1",
-    title: "Bài 1. Sức mạnh của GenAI",
-    children: [
-      { id: "lesson-1-1", title: "1.1. AI và xu hướng truyền thông", children: [] },
-      { id: "lesson-1-2", title: "1.2. Ứng dụng AI trong công việc", children: [] },
-    ],
-  },
-];
+import type { CourseMaterial, CourseOutlineItem, LessonResponse, LessonSectionResponse, QuizQuestionResponse, TeacherCourseSection } from "@/src/types/teacher";
 
 const materialOptions = [
   { type: "video" as const, title: "Video", description: "Tải lên hoặc tạo bài giảng video", icon: VideoCameraOutlined, colors: "from-[#7864f4] to-[#9c8cff]", shadow: "shadow-[#7864f42b]" },
@@ -56,6 +48,12 @@ interface OutlineSetupDraft {
   reading: string;
 }
 
+interface DeleteOutlineTarget {
+  id: string;
+  title: string;
+  type: "lesson" | "section";
+}
+
 function findOutlineItem(items: CourseOutlineItem[], id: string): CourseOutlineItem | null {
   for (const item of items) {
     if (item.id === id) return item;
@@ -69,15 +67,180 @@ function updateOutlineItem(items: CourseOutlineItem[], id: string, update: (item
   return items.map(item => item.id === id ? update(item) : { ...item, children: updateOutlineItem(item.children, id, update) });
 }
 
+function removeOutlineItem(items: CourseOutlineItem[], id: string): CourseOutlineItem[] {
+  return items
+    .filter(item => item.id !== id)
+    .map(item => ({ ...item, children: removeOutlineItem(item.children, id) }));
+}
+
+function collectOutlineIds(item: CourseOutlineItem): string[] {
+  return [item.id, ...item.children.flatMap(collectOutlineIds)];
+}
+
+async function readApiError(response: Response, fallback: string) {
+  try {
+    const body = await response.json() as { error?: string; message?: string };
+    return body.message ?? body.error ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function MaterialCard({ material }: { material: CourseMaterial }) {
+  const icon = material.type === "summary" ? <FileTextOutlined />
+    : material.type === "reading" ? <ReadOutlined />
+      : material.type === "video" ? <VideoCameraOutlined />
+        : material.type === "slide" ? <FilePptOutlined />
+          : <QuestionCircleOutlined />;
+
+  return (
+    <article className="flex items-start gap-3 rounded-2xl border border-white bg-white/75 p-4" key={material.id}>
+      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[var(--lavender)] text-[var(--purple)]">{icon}</span>
+      <div className="min-w-0 flex-1">
+        <span className="block text-sm font-semibold text-[#4d5870]">{material.title}</span>
+        {material.content && <p className="mb-0 mt-2 whitespace-pre-wrap text-xs leading-5 text-[#7a859b]">{material.content}</p>}
+        {material.url && (
+          <a className="mt-3 inline-flex items-center gap-2 rounded-lg bg-[var(--lavender)] px-3 py-2 text-xs font-semibold text-[var(--purple)] transition hover:bg-[#e4dcff]" href={material.url} target="_blank" rel="noreferrer">
+            {material.type === "video" ? <VideoCameraOutlined /> : <FilePptOutlined />}
+            {material.type === "video" ? "Mở video" : "Mở slide"}
+          </a>
+        )}
+        {material.quiz && material.quiz.length > 0 && (
+          <div className="mt-3 space-y-2">
+            {material.quiz.map((question, index) => (
+              <details className="rounded-xl border border-[#ece7fa] bg-white/80 px-3 py-2" key={question.id}>
+                <summary className="cursor-pointer text-xs font-semibold leading-5 text-[#4d5870]">Câu {index + 1}: {question.question}</summary>
+                {question.options && <p className="mb-0 mt-2 whitespace-pre-wrap text-xs leading-5 text-[#7a859b]">{question.options}</p>}
+                <p className="mb-0 mt-2 text-xs font-semibold text-[#2a9d73]">Đáp án: {question.answer}</p>
+              </details>
+            ))}
+          </div>
+        )}
+      </div>
+      <span className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold ${material.status === "created" ? "bg-[#eefbf6] text-[#2a9d73]" : "bg-[#fff7e8] text-[#b57922]"}`}>
+        {material.status === "created" ? "Đã tạo" : "Bản nháp"}
+      </span>
+    </article>
+  );
+}
+
 export default function TeacherCoursesPage() {
+  const { accessToken, isLoading: isAuthLoading } = useAuth();
   const generatedId = useRef(0);
   const [sectionLabels, setSectionLabels] = useState({ home: "Trang chủ khóa học", live: "Phiên học trực tuyến", content: "Nội dung" });
-  const [outline, setOutline] = useState<CourseOutlineItem[]>(initialOutline);
+  const [outline, setOutline] = useState<CourseOutlineItem[]>([]);
+  const [isOutlineLoading, setIsOutlineLoading] = useState(true);
+  const [outlineError, setOutlineError] = useState("");
   const [selectedSection, setSelectedSection] = useState<TeacherCourseSection>("home");
   const [materials, setMaterials] = useState<Record<string, CourseMaterial[]>>({});
   const [setupEditorType, setSetupEditorType] = useState<TextMaterialType | null>(null);
   const [outlineSetupDrafts, setOutlineSetupDrafts] = useState<Record<string, OutlineSetupDraft>>({});
+  const [sectionDraftParents, setSectionDraftParents] = useState<Record<string, string>>({});
   const [slideCreatorOutlineId, setSlideCreatorOutlineId] = useState<string | null>(null);
+  const [videoCreatorSectionId, setVideoCreatorSectionId] = useState<string | null>(null);
+  const [quizCreatorSectionId, setQuizCreatorSectionId] = useState<string | null>(null);
+  const [isCreateLessonOpen, setIsCreateLessonOpen] = useState(false);
+  const [lessonTitle, setLessonTitle] = useState("");
+  const [isCreatingLesson, setIsCreatingLesson] = useState(false);
+  const [lessonCreateError, setLessonCreateError] = useState("");
+  const [isCreatingSection, setIsCreatingSection] = useState(false);
+  const [sectionCreateError, setSectionCreateError] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState<DeleteOutlineTarget | null>(null);
+  const [isDeletingOutline, setIsDeletingOutline] = useState(false);
+  const [deleteOutlineError, setDeleteOutlineError] = useState("");
+
+  useEffect(() => {
+    if (isAuthLoading) return;
+    if (!accessToken) return;
+
+    const controller = new AbortController();
+    const loadLessons = async () => {
+      setIsOutlineLoading(true);
+      setOutlineError("");
+      try {
+        const response = await fetch(`${API_BASE_URL}/lessons`, {
+          headers: {
+            "Accept": "*/*",
+            "Authorization": `Bearer ${accessToken}`,
+          },
+          signal: controller.signal,
+        });
+        if (!response.ok) {
+          throw new Error(response.status === 401
+            ? "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."
+            : "Không thể tải danh sách bài học.");
+        }
+
+        const lessons = await response.json() as LessonResponse[];
+        const loadedMaterials: Record<string, CourseMaterial[]> = {};
+        lessons.forEach(lesson => {
+          (lesson.sections ?? []).forEach(section => {
+            const sectionMaterials: CourseMaterial[] = [];
+            if (section.summary?.trim()) {
+              sectionMaterials.push({ id: `${section.id}-summary`, type: "summary", title: "Summary", content: section.summary, status: "created" });
+            }
+            if (section.content?.trim()) {
+              sectionMaterials.push({ id: `${section.id}-content`, type: "reading", title: "Nội dung", content: section.content, status: "created" });
+            }
+            if (section.videoUrl || section.videoAssetId) {
+              sectionMaterials.push({
+                id: section.videoAssetId ?? `${section.id}-video`,
+                type: "video",
+                title: "Video bài giảng",
+                url: section.videoUrl ?? undefined,
+                content: section.videoUrl ? undefined : "Video đang được xử lý.",
+                status: "created",
+              });
+            }
+            if (section.slideUrl || section.slideAssetId) {
+              sectionMaterials.push({
+                id: section.slideAssetId ?? `${section.id}-slide`,
+                type: "slide",
+                title: "Slide bài giảng",
+                url: section.slideUrl ?? undefined,
+                content: section.slideUrl ? undefined : "Slide đang được xử lý.",
+                status: "created",
+              });
+            }
+            if (section.quiz && section.quiz.length > 0) {
+              sectionMaterials.push({
+                id: `${section.id}-quiz`,
+                type: "quiz",
+                title: `Quiz (${section.quiz.length} câu hỏi)`,
+                quiz: section.quiz,
+                status: "created",
+              });
+            }
+            loadedMaterials[section.id] = sectionMaterials;
+          });
+        });
+        setOutline(lessons.map(lesson => ({
+          id: lesson.id,
+          title: lesson.title,
+          isSetupComplete: true,
+          children: (lesson.sections ?? []).map(section => ({
+            id: section.id,
+            title: section.title,
+            isSetupComplete: true,
+            children: [],
+          })),
+        })));
+        setMaterials(loadedMaterials);
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") return;
+        setOutlineError(error instanceof Error ? error.message : "Không thể tải danh sách bài học.");
+      } finally {
+        if (!controller.signal.aborted) setIsOutlineLoading(false);
+      }
+    };
+
+    void loadLessons();
+    return () => controller.abort();
+  }, [accessToken, isAuthLoading]);
+
+  const resolvedOutlineError = !isAuthLoading && !accessToken
+    ? "Không tìm thấy access token để tải bài học."
+    : outlineError;
 
   const selectedOutline = useMemo(() => findOutlineItem(outline, selectedSection), [outline, selectedSection]);
 
@@ -85,25 +248,124 @@ export default function TeacherCoursesPage() {
     setSectionLabels(current => ({ ...current, [section]: title }));
   };
 
-  const renameOutline = (id: string, title: string) => {
-    setOutline(current => updateOutlineItem(current, id, item => ({ ...item, title })));
-    setOutlineSetupDrafts(current => current[id]
-      ? { ...current, [id]: { ...current[id], title } }
-      : current);
+  const openCreateLesson = () => {
+    setLessonTitle("");
+    setLessonCreateError("");
+    setIsCreateLessonOpen(true);
   };
 
-  const addOutline = (parentId: string | null) => {
+  const createLesson = async () => {
+    const title = lessonTitle.trim();
+    if (!title) {
+      setLessonCreateError("Vui lòng nhập title của lesson.");
+      return;
+    }
+    if (!accessToken) {
+      setLessonCreateError("Không tìm thấy access token.");
+      return;
+    }
+
+    setIsCreatingLesson(true);
+    setLessonCreateError("");
+    try {
+      const response = await fetch(`${API_BASE_URL}/lessons`, {
+        method: "POST",
+        headers: {
+          "Accept": "*/*",
+          "Authorization": `Bearer ${accessToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ title }),
+      });
+      if (!response.ok) throw new Error(await readApiError(response, "Không thể tạo lesson."));
+
+      const lesson = await response.json() as LessonResponse;
+      setOutline(current => [...current, {
+        id: lesson.id,
+        title: lesson.title,
+        isSetupComplete: true,
+        children: [],
+      }]);
+      setSelectedSection(lesson.id);
+      setIsCreateLessonOpen(false);
+      setLessonTitle("");
+    } catch (error) {
+      setLessonCreateError(error instanceof Error ? error.message : "Không thể tạo lesson.");
+    } finally {
+      setIsCreatingLesson(false);
+    }
+  };
+
+  const addSectionDraft = (parentId: string) => {
     generatedId.current += 1;
-    const newItem: CourseOutlineItem = { id: `new-item-${generatedId.current}`, title: "Tiêu mục mới", children: [], isSetupComplete: false };
-    setOutline(current => parentId
-      ? updateOutlineItem(current, parentId, item => ({ ...item, children: [...item.children, newItem] }))
-      : [...current, newItem]);
+    const newItem: CourseOutlineItem = { id: `new-section-${generatedId.current}`, title: "Section mới", children: [], isSetupComplete: false };
+    setOutline(current => updateOutlineItem(current, parentId, item => ({ ...item, children: [...item.children, newItem] })));
     setOutlineSetupDrafts(current => ({
       ...current,
       [newItem.id]: { title: newItem.title, summary: "", reading: "" },
     }));
+    setSectionDraftParents(current => ({ ...current, [newItem.id]: parentId }));
+    setSectionCreateError("");
     setSetupEditorType(null);
     setSelectedSection(newItem.id);
+  };
+
+  const openDeleteOutline = (item: CourseOutlineItem, type: "lesson" | "section") => {
+    setDeleteOutlineError("");
+    setDeleteTarget({ id: item.id, title: item.title, type });
+  };
+
+  const deleteOutline = async () => {
+    if (!deleteTarget) return;
+    const targetItem = findOutlineItem(outline, deleteTarget.id);
+    const deletedIds = targetItem ? collectOutlineIds(targetItem) : [deleteTarget.id];
+    const isLocalDraft = deleteTarget.type === "section" && deleteTarget.id.startsWith("new-section-");
+
+    if (!isLocalDraft && !accessToken) {
+      setDeleteOutlineError("Không tìm thấy access token.");
+      return;
+    }
+
+    setIsDeletingOutline(true);
+    setDeleteOutlineError("");
+    try {
+      if (!isLocalDraft) {
+        const path = deleteTarget.type === "lesson"
+          ? `/lessons/${deleteTarget.id}`
+          : `/sections/${deleteTarget.id}`;
+        const response = await fetch(`${API_BASE_URL}${path}`, {
+          method: "DELETE",
+          headers: {
+            "Accept": "*/*",
+            "Authorization": `Bearer ${accessToken}`,
+          },
+        });
+        if (!response.ok) throw new Error(await readApiError(response, `Không thể xóa ${deleteTarget.type}.`));
+      }
+
+      setOutline(current => removeOutlineItem(current, deleteTarget.id));
+      setMaterials(current => {
+        const next = { ...current };
+        deletedIds.forEach(id => delete next[id]);
+        return next;
+      });
+      setOutlineSetupDrafts(current => {
+        const next = { ...current };
+        deletedIds.forEach(id => delete next[id]);
+        return next;
+      });
+      setSectionDraftParents(current => {
+        const next = { ...current };
+        deletedIds.forEach(id => delete next[id]);
+        return next;
+      });
+      if (deletedIds.includes(selectedSection)) setSelectedSection("content");
+      setDeleteTarget(null);
+    } catch (error) {
+      setDeleteOutlineError(error instanceof Error ? error.message : `Không thể xóa ${deleteTarget.type}.`);
+    } finally {
+      setIsDeletingOutline(false);
+    }
   };
 
   const updateOutlineSetupDraft = (id: string, field: keyof OutlineSetupDraft, value: string) => {
@@ -116,37 +378,105 @@ export default function TeacherCoursesPage() {
     }
   };
 
-  const completeOutlineSetup = () => {
+  const completeOutlineSetup = async () => {
     if (!selectedOutline) return;
     const draft = outlineSetupDrafts[selectedOutline.id];
+    const parentLessonId = sectionDraftParents[selectedOutline.id];
     const title = draft?.title.trim();
     const summary = draft?.summary.trim();
     const reading = draft?.reading.trim();
-    if (!title || !summary || !reading) return;
+    if (!title || !summary || !reading || !parentLessonId) return;
+    if (!accessToken) {
+      setSectionCreateError("Không tìm thấy access token.");
+      return;
+    }
 
-    generatedId.current += 1;
-    const summaryMaterial: CourseMaterial = { id: `summary-${generatedId.current}`, type: "summary", title: "Summary", content: summary };
-    generatedId.current += 1;
-    const readingMaterial: CourseMaterial = { id: `reading-${generatedId.current}`, type: "reading", title: "Bài đọc", content: reading };
+    setIsCreatingSection(true);
+    setSectionCreateError("");
+    try {
+      const response = await fetch(`${API_BASE_URL}/lessons/${parentLessonId}/sections`, {
+        method: "POST",
+        headers: {
+          "Accept": "*/*",
+          "Authorization": `Bearer ${accessToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ title, summary, content: reading }),
+      });
+      if (!response.ok) throw new Error(await readApiError(response, "Không thể tạo section."));
 
-    setOutline(current => updateOutlineItem(current, selectedOutline.id, item => ({ ...item, title, isSetupComplete: true })));
-    setMaterials(current => ({
-      ...current,
-      [selectedOutline.id]: [...(current[selectedOutline.id] ?? []), summaryMaterial, readingMaterial],
-    }));
-    setOutlineSetupDrafts(current => {
-      const next = { ...current };
-      delete next[selectedOutline.id];
-      return next;
-    });
-    setSetupEditorType(null);
+      const section = await response.json() as LessonSectionResponse;
+
+      generatedId.current += 1;
+      const summaryMaterial: CourseMaterial = { id: `summary-${generatedId.current}`, type: "summary", title: "Summary", content: summary, status: "created" };
+      generatedId.current += 1;
+      const readingMaterial: CourseMaterial = { id: `reading-${generatedId.current}`, type: "reading", title: "Nội dung", content: reading, status: "created" };
+
+      setOutline(current => updateOutlineItem(current, selectedOutline.id, item => ({ ...item, id: section.id, title: section.title, isSetupComplete: true })));
+      setMaterials(current => ({ ...current, [section.id]: [summaryMaterial, readingMaterial] }));
+      setOutlineSetupDrafts(current => {
+        const next = { ...current };
+        delete next[selectedOutline.id];
+        return next;
+      });
+      setSectionDraftParents(current => {
+        const next = { ...current };
+        delete next[selectedOutline.id];
+        return next;
+      });
+      setSetupEditorType(null);
+      setSelectedSection(section.id);
+    } catch (error) {
+      setSectionCreateError(error instanceof Error ? error.message : "Không thể tạo section.");
+    } finally {
+      setIsCreatingSection(false);
+    }
   };
 
-  const addMaterial = (type: CourseMaterialType, title: string, content?: string) => {
-    if (!selectedOutline) return;
-    generatedId.current += 1;
-    const newMaterial: CourseMaterial = { id: `${type}-${generatedId.current}`, type, title: `${title} mới`, content };
-    setMaterials(current => ({ ...current, [selectedOutline.id]: [...(current[selectedOutline.id] ?? []), newMaterial] }));
+  const saveGeneratedVideo = (sectionId: string, video: GeneratedVideo) => {
+    if (!video.url) return;
+    const videoMaterial: CourseMaterial = {
+      id: video.id,
+      type: "video",
+      title: "Video bài giảng",
+      url: video.url,
+      status: "created",
+    };
+    setMaterials(current => ({
+      ...current,
+      [sectionId]: [...(current[sectionId] ?? []).filter(material => material.type !== "video"), videoMaterial],
+    }));
+  };
+
+  const saveGeneratedSlide = (sectionId: string, slide: GeneratedSlide) => {
+    if (!slide.url) return;
+    const slideMaterial: CourseMaterial = {
+      id: slide.id,
+      type: "slide",
+      title: "Slide bài giảng",
+      url: slide.url,
+      status: "created",
+    };
+    setMaterials(current => ({
+      ...current,
+      [sectionId]: [...(current[sectionId] ?? []).filter(material => material.type !== "slide"), slideMaterial],
+    }));
+  };
+
+  const saveSectionQuiz = (sectionId: string, questions: QuizQuestionResponse[]) => {
+    setMaterials(current => {
+      const materialsWithoutQuiz = (current[sectionId] ?? []).filter(material => material.type !== "quiz");
+      if (questions.length === 0) return { ...current, [sectionId]: materialsWithoutQuiz };
+
+      const quizMaterial: CourseMaterial = {
+        id: `${sectionId}-quiz`,
+        type: "quiz",
+        title: `Quiz (${questions.length} câu hỏi)`,
+        quiz: questions,
+        status: "created",
+      };
+      return { ...current, [sectionId]: [...materialsWithoutQuiz, quizMaterial] };
+    });
   };
 
   const toggleSetupEditor = (type: TextMaterialType) => {
@@ -168,8 +498,11 @@ export default function TeacherCoursesPage() {
           selectedSection={selectedSection}
           onSelect={setSelectedSection}
           onRenameSection={renameSection}
-          onRenameOutline={renameOutline}
-          onAddOutline={addOutline}
+          onAddLesson={openCreateLesson}
+          onAddSection={addSectionDraft}
+          onDeleteOutline={openDeleteOutline}
+          isOutlineLoading={isAuthLoading || (Boolean(accessToken) && isOutlineLoading)}
+          outlineError={resolvedOutlineError}
         />
         <main className="overview-panel !p-0">
           <div className="sticky top-0 z-10 flex min-h-[72px] items-center justify-between border-b border-white/80 bg-white/70 px-7 backdrop-blur-xl">
@@ -268,17 +601,35 @@ export default function TeacherCoursesPage() {
                           );
                         })}
                       </div>
+                      {sectionCreateError && <Alert className="mt-5" type="error" showIcon title={sectionCreateError} />}
                       <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#efecf7] pt-5">
                         <span className="text-xs text-[#8791a5]">Cần hoàn thành đủ ba trường có dấu <span className="font-bold text-[#e4588b]">*</span></span>
-                        <button className="flex items-center gap-2 rounded-xl bg-[var(--purple)] px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-[#7146ef2b] transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0" type="button" onClick={completeOutlineSetup} disabled={!isSelectedSetupValid}>Hoàn tất và mở công cụ <RightOutlined className="text-xs" /></button>
+                        <button className="flex items-center gap-2 rounded-xl bg-[var(--purple)] px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-[#7146ef2b] transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0" type="button" onClick={() => void completeOutlineSetup()} disabled={!isSelectedSetupValid || isCreatingSection}>{isCreatingSection ? "Đang tạo section..." : "Hoàn tất và mở công cụ"} {!isCreatingSection && <RightOutlined className="text-xs" />}</button>
                       </div>
                     </div>
                   </div>
+                ) : quizCreatorSectionId === selectedOutline.id ? (
+                  <SectionQuizCreator
+                    sectionId={selectedOutline.id}
+                    sectionTitle={selectedOutline.title}
+                    accessToken={accessToken ?? ""}
+                    onBack={() => setQuizCreatorSectionId(null)}
+                    onChanged={questions => saveSectionQuiz(selectedOutline.id, questions)}
+                  />
+                ) : videoCreatorSectionId === selectedOutline.id ? (
+                  <VideoCreator
+                    sectionId={selectedOutline.id}
+                    accessToken={accessToken ?? ""}
+                    onBack={() => setVideoCreatorSectionId(null)}
+                    onCompleted={video => saveGeneratedVideo(selectedOutline.id, video)}
+                  />
                 ) : slideCreatorOutlineId === selectedOutline.id ? (
                   <SlideCreator
-                    lessonTitle={selectedOutline.title}
+                    sectionId={selectedOutline.id}
+                    sectionTitle={selectedOutline.title}
+                    accessToken={accessToken ?? ""}
                     onBack={() => setSlideCreatorOutlineId(null)}
-                    onSaveDraft={() => addMaterial("slide", "Slide")}
+                    onCompleted={slide => saveGeneratedSlide(selectedOutline.id, slide)}
                   />
                 ) : selectedOutlineHasChildren ? (
                   <div>
@@ -300,7 +651,11 @@ export default function TeacherCoursesPage() {
                       {materialOptions.map(option => {
                         const Icon = option.icon;
                         return (
-                          <button className={`featured-material-card featured-material-${option.type} group relative overflow-hidden rounded-3xl border border-white bg-white/90 p-5 text-left`} type="button" key={option.type} onClick={() => option.type === "slide" ? setSlideCreatorOutlineId(selectedOutline.id) : addMaterial(option.type, option.title)}>
+                          <button className={`featured-material-card featured-material-${option.type} group relative overflow-hidden rounded-3xl border border-white bg-white/90 p-5 text-left`} type="button" key={option.type} onClick={() => {
+                            if (option.type === "video") setVideoCreatorSectionId(selectedOutline.id);
+                            else if (option.type === "slide") setSlideCreatorOutlineId(selectedOutline.id);
+                            else setQuizCreatorSectionId(selectedOutline.id);
+                          }}>
                             <span className="featured-material-shine" aria-hidden="true" />
                             <span className="featured-material-badge"><span aria-hidden="true" /> Nổi bật</span>
                             <span className={`featured-material-icon grid size-12 place-items-center rounded-2xl bg-gradient-to-br ${option.colors} text-xl text-white shadow-lg ${option.shadow}`}><Icon /></span>
@@ -311,7 +666,7 @@ export default function TeacherCoursesPage() {
                         );
                       })}
                     </div>
-                    {currentMaterials.length > 0 && <div className="mt-8"><h3 className="mb-4 text-base font-semibold text-[#354159]">Tài nguyên trong tiêu mục</h3><div className="space-y-3">{currentMaterials.map(material => <div className="flex items-start gap-3 rounded-2xl border border-white bg-white/75 p-4" key={material.id}><span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[var(--lavender)] text-[var(--purple)]">{material.type === "summary" ? <FileTextOutlined /> : material.type === "reading" ? <ReadOutlined /> : material.type === "video" ? <VideoCameraOutlined /> : material.type === "slide" ? <FilePptOutlined /> : <QuestionCircleOutlined />}</span><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-[#4d5870]">{material.title}</span>{material.content && <span className="mt-1 line-clamp-2 block text-xs leading-5 text-[#7a859b]">{material.content}</span>}</span><span className="shrink-0 rounded-full bg-[#eefbf6] px-3 py-1 text-[11px] font-semibold text-[#2a9d73]">Bản nháp</span></div>)}</div></div>}
+                    {currentMaterials.length > 0 && <div className="mt-8"><h3 className="mb-4 text-base font-semibold text-[#354159]">Tài nguyên trong tiêu mục</h3><div className="space-y-3">{currentMaterials.map(material => <MaterialCard material={material} key={material.id} />)}</div></div>}
                   </>
                 )}
               </section>
@@ -319,6 +674,50 @@ export default function TeacherCoursesPage() {
           </div>
         </main>
       </StudentLayout>
+      <Modal
+        title="Tạo lesson mới"
+        open={isCreateLessonOpen}
+        okText="Tạo lesson"
+        cancelText="Hủy"
+        confirmLoading={isCreatingLesson}
+        okButtonProps={{ disabled: !lessonTitle.trim() }}
+        onOk={() => void createLesson()}
+        onCancel={() => {
+          if (isCreatingLesson) return;
+          setIsCreateLessonOpen(false);
+          setLessonCreateError("");
+        }}
+      >
+        <div className="space-y-4 py-3">
+          <label className="block">
+            <span className="mb-2 block text-sm font-semibold text-[#47536b]">Title lesson</span>
+            <Input size="large" value={lessonTitle} onChange={event => setLessonTitle(event.target.value)} placeholder="Nhập title của lesson" maxLength={150} showCount autoFocus onPressEnter={() => void createLesson()} />
+          </label>
+          {lessonCreateError && <Alert type="error" showIcon title={lessonCreateError} />}
+        </div>
+      </Modal>
+      <Modal
+        title={`Xóa ${deleteTarget?.type === "lesson" ? "lesson" : "section"}`}
+        open={Boolean(deleteTarget)}
+        okText="Xóa"
+        cancelText="Hủy"
+        confirmLoading={isDeletingOutline}
+        okButtonProps={{ danger: true }}
+        onOk={() => void deleteOutline()}
+        onCancel={() => {
+          if (isDeletingOutline) return;
+          setDeleteTarget(null);
+          setDeleteOutlineError("");
+        }}
+      >
+        <div className="space-y-4 py-2">
+          <p className="m-0 text-sm leading-6 text-[#5f6b82]">
+            Bạn có chắc muốn xóa <strong className="text-[#354159]">{deleteTarget?.title}</strong>?
+            {deleteTarget?.type === "lesson" && " Tất cả section thuộc lesson này cũng sẽ bị xóa."}
+          </p>
+          {deleteOutlineError && <Alert type="error" showIcon title={deleteOutlineError} />}
+        </div>
+      </Modal>
     </>
   );
 }
