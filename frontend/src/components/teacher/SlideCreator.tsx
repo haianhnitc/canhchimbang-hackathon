@@ -93,6 +93,12 @@ export default function SlideCreator({ sectionId, sectionTitle, accessToken, onB
     setIsPlanning(true);
     setError("");
     try {
+      const payload = {
+        sectionId,
+        numSlides,
+        stylePrompt: customStyle.trim() ? `${stylePrompt}. Yêu cầu bổ sung: ${customStyle.trim()}` : stylePrompt,
+        templateId: "lesson_default",
+      };
       const response = await fetch(`${API_BASE_URL}/slide-generation/plan`, {
         method: "POST",
         headers: {
@@ -100,14 +106,12 @@ export default function SlideCreator({ sectionId, sectionTitle, accessToken, onB
           "Authorization": `Bearer ${accessToken}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          sectionId,
-          numSlides,
-          stylePrompt: customStyle.trim() ? `${stylePrompt}. Yêu cầu bổ sung: ${customStyle.trim()}` : stylePrompt,
-          templateId: "lesson_default",
-        }),
+        body: JSON.stringify(payload),
       });
-      if (!response.ok) throw new Error(await readError(response, "Không thể tạo kế hoạch slide."));
+      if (!response.ok) {
+        const message = await readError(response, "Không thể tạo kế hoạch slide.");
+        throw new Error(message);
+      }
 
       const result = await response.json() as SlidePlan;
       if (!result.slides?.length) throw new Error("Backend không trả về slide nào trong kế hoạch.");
@@ -157,6 +161,7 @@ export default function SlideCreator({ sectionId, sectionTitle, accessToken, onB
     setIsGenerating(true);
     setError("");
     try {
+      const payload = { sectionId, plan };
       const response = await fetch(`${API_BASE_URL}/slide-generation/generate`, {
         method: "POST",
         headers: {
@@ -164,9 +169,12 @@ export default function SlideCreator({ sectionId, sectionTitle, accessToken, onB
           "Authorization": `Bearer ${accessToken}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ sectionId, plan }),
+        body: JSON.stringify(payload),
       });
-      if (!response.ok) throw new Error(await readError(response, "Không thể tạo file slide."));
+      if (!response.ok) {
+        const message = await readError(response, "Không thể tạo file slide.");
+        throw new Error(message);
+      }
 
       const result = await response.json() as GeneratedSlide;
       if (result.status === "FAILED") throw new Error(result.errorMessage || "Tạo slide thất bại.");

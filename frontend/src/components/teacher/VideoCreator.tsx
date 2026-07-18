@@ -43,14 +43,6 @@ async function readError(response: Response, fallback: string) {
   }
 }
 
-function logVideoApi(event: string, details: Record<string, unknown>) {
-  console.info(`[VideoCreator] ${event}`, details);
-}
-
-function logVideoApiError(event: string, details: Record<string, unknown>) {
-  console.error(`[VideoCreator] ${event}`, details);
-}
-
 export default function VideoCreator({ sectionId, accessToken, onBack, onCompleted }: VideoCreatorProps) {
   const isMounted = useRef(true);
   const [durationMinutes, setDurationMinutes] = useState(2);
@@ -75,7 +67,6 @@ export default function VideoCreator({ sectionId, accessToken, onBack, onComplet
         durationMinutes,
         requirement: requirement.trim() || null,
       };
-      logVideoApi("POST /video-generation/plan - request", { payload });
       const response = await fetch(`${API_BASE_URL}/video-generation/plan`, {
         method: "POST",
         headers: {
@@ -85,23 +76,15 @@ export default function VideoCreator({ sectionId, accessToken, onBack, onComplet
         },
         body: JSON.stringify(payload),
       });
-      logVideoApi("POST /video-generation/plan - response", {
-        status: response.status,
-        statusText: response.statusText,
-        requestId: response.headers.get("X-Request-Id"),
-      });
       if (!response.ok) {
         const message = await readError(response, "Không thể lập kế hoạch video.");
-        logVideoApiError("POST /video-generation/plan - failed", { status: response.status, message });
         throw new Error(message);
       }
 
       const result = await response.json() as VideoPlanResponse;
-      logVideoApi("POST /video-generation/plan - data", { result });
       if (!result.segments?.length) throw new Error("Backend không trả về segment nào.");
       setPlan(result);
     } catch (caughtError) {
-      logVideoApiError("Plan exception", { error: caughtError });
       setError(caughtError instanceof Error ? caughtError.message : "Không thể lập kế hoạch video.");
     } finally {
       setIsPlanning(false);
@@ -126,20 +109,12 @@ export default function VideoCreator({ sectionId, accessToken, onBack, onComplet
           "Authorization": `Bearer ${accessToken}`,
         },
       });
-      logVideoApi(`GET /video-generation/${id} - response`, {
-        attempt: attempt + 1,
-        status: response.status,
-        statusText: response.statusText,
-        requestId: response.headers.get("X-Request-Id"),
-      });
       if (!response.ok) {
         const message = await readError(response, "Không thể kiểm tra trạng thái video.");
-        logVideoApiError(`GET /video-generation/${id} - failed`, { attempt: attempt + 1, status: response.status, message });
         throw new Error(message);
       }
 
       const result = await response.json() as GeneratedVideo;
-      logVideoApi(`GET /video-generation/${id} - data`, { attempt: attempt + 1, result });
       setVideo(result);
       if (result.status === "COMPLETED") {
         setIsGenerating(false);
@@ -163,7 +138,6 @@ export default function VideoCreator({ sectionId, accessToken, onBack, onComplet
         segments: plan.segments,
         voice: voice.trim() || null,
       };
-      logVideoApi("POST /video-generation/generate - request", { payload });
       const response = await fetch(`${API_BASE_URL}/video-generation/generate`, {
         method: "POST",
         headers: {
@@ -173,19 +147,12 @@ export default function VideoCreator({ sectionId, accessToken, onBack, onComplet
         },
         body: JSON.stringify(payload),
       });
-      logVideoApi("POST /video-generation/generate - response", {
-        status: response.status,
-        statusText: response.statusText,
-        requestId: response.headers.get("X-Request-Id"),
-      });
       if (!response.ok) {
         const message = await readError(response, "Không thể bắt đầu tạo video.");
-        logVideoApiError("POST /video-generation/generate - failed", { status: response.status, message });
         throw new Error(message);
       }
 
       const result = await response.json() as GeneratedVideo;
-      logVideoApi("POST /video-generation/generate - data", { result });
       setVideo(result);
       if (result.status === "COMPLETED") {
         setIsGenerating(false);
@@ -196,7 +163,6 @@ export default function VideoCreator({ sectionId, accessToken, onBack, onComplet
       await pollVideo(result.id);
     } catch (caughtError) {
       if (!isMounted.current) return;
-      logVideoApiError("Generate exception", { error: caughtError });
       setIsGenerating(false);
       setError(caughtError instanceof Error ? caughtError.message : "Không thể tạo video.");
     }
