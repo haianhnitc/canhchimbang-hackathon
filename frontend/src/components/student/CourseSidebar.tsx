@@ -1,6 +1,7 @@
 import { CheckOutlined, ClockCircleOutlined, DownOutlined, LockFilled, MenuFoldOutlined, MenuUnfoldOutlined } from "@ant-design/icons";
 import { useState } from "react";
 import { cs101CourseOutline } from "@/src/data/student/courseOutline";
+import type { ResolvedCourseItemStatus } from "@/src/data/student/courseProgressStorage";
 import { courseGoals } from "@/src/data/student/mockData";
 import type { CourseView } from "@/src/types/student";
 import CourseArtwork from "./CourseArtwork";
@@ -12,8 +13,8 @@ interface CourseSidebarProps {
   onLessonSelect: (index: number) => void;
   onSectionSelect: (lessonIndex: number, sectionIndex: number) => void;
   completedGoals: { lesson: boolean; survey: boolean };
-  introductionCompleted: boolean;
-  completedMaterials: string[];
+  resolvedStatuses: Record<string, ResolvedCourseItemStatus>;
+  progress: number;
   selectedMaterial: { lessonIndex: number; sectionIndex: number } | null;
   isOpen: boolean;
   onToggle: () => void;
@@ -50,21 +51,13 @@ const courseSections = [
   })),
 ];
 
-export default function CourseSidebar({ view, onViewChange, selectedLesson, onLessonSelect, onSectionSelect, introductionCompleted, completedGoals, completedMaterials, selectedMaterial, isOpen, onToggle }: CourseSidebarProps) {
+export default function CourseSidebar({ view, onViewChange, selectedLesson, onLessonSelect, onSectionSelect, completedGoals, resolvedStatuses, progress, selectedMaterial, isOpen, onToggle }: CourseSidebarProps) {
   const [areGoalsOpen, setAreGoalsOpen] = useState(true);
   const [isContentOpen, setIsContentOpen] = useState(true);
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({ introduction: true, survey: true, "lesson-1": true });
   const [selectedItem, setSelectedItem] = useState("overview");
   const displayedGoals = courseGoals.map((goal, index) => ({ ...goal, status: index === 0 && completedGoals.lesson || index === 1 && completedGoals.survey ? "complete" : goal.status }));
   const completedGoalCount = displayedGoals.filter(goal => goal.status === "active" || goal.status === "complete").length;
-  const isMaterialAvailable = (lessonIndex: number, sectionIndex: number) => {
-    if (!completedGoals.survey) return false;
-    if (lessonIndex === 0 && sectionIndex === 0) return true;
-    if (sectionIndex > 0) return completedMaterials.includes(`${lessonIndex}-${sectionIndex - 1}`);
-    const previousLesson = cs101CourseOutline[lessonIndex - 1];
-    return Boolean(previousLesson && completedMaterials.includes(`${lessonIndex - 1}-${previousLesson.sectionTitles.length - 1}`));
-  };
-
   const toggleSection = (sectionId: string) => {
     setOpenSections(current => ({ ...current, [sectionId]: !current[sectionId] }));
   };
@@ -94,7 +87,7 @@ export default function CourseSidebar({ view, onViewChange, selectedLesson, onLe
       <div className="course-sidebar-content">
         <h2>Nhà báo 4.0: Làm chủ nội dung trong kỷ nguyên AI</h2>
         <p className="muted">Hết hạn: 14/08/2026, 11:29</p>
-        <div className="sidebar-progress-label">Tiến độ: 5%</div><div className="progress-track"><span style={{ width: "5%" }} /></div>
+        <div className="sidebar-progress-label">Tiến độ: {progress}%</div><div className="progress-track"><span style={{ width: `${progress}%` }} /></div>
         <div className="goal-box">
           <button className="goal-header" type="button" onClick={() => setAreGoalsOpen(current => !current)} aria-expanded={areGoalsOpen}>
             <span>Hoàn thành {completedGoalCount}/4 mục tiêu</span>
@@ -132,8 +125,7 @@ export default function CourseSidebar({ view, onViewChange, selectedLesson, onLe
                   <div className={`outline-items ${sectionOpen ? "open" : ""}`}>
                     <div>{section.children.map((item, sectionIndex) => {
                       const materialLessonIndex = section.lessonIndex - 2;
-                      const materialKey = `${materialLessonIndex}-${sectionIndex}`;
-                      const resolvedStatus = item.id === "overview" ? introductionCompleted ? "complete" : "plain" : item.id === "survey-item" ? completedGoals.survey ? "complete" : "plain" : completedMaterials.includes(materialKey) ? "complete" : isMaterialAvailable(materialLessonIndex, sectionIndex) ? "plain" : "locked";
+                      const resolvedStatus = resolvedStatuses[item.id] ?? item.status;
                       const isLocked = resolvedStatus === "locked";
                       const isSelected = item.id === "survey-item"
                         ? view === "survey"

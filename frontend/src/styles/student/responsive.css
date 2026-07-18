@@ -96,6 +96,45 @@
 
 @media (max-width:760px) {
 
+  .recommendation-panel {
+    top: 10px;
+    right: 10px;
+    bottom: 78px;
+    width: calc(100vw - 20px);
+    border-radius: 22px;
+  }
+
+  .recommendation-panel-header {
+    min-height: 76px;
+    padding: 12px 14px;
+  }
+
+  .recommendation-panel-mascot {
+    width: 46px;
+    height: 46px;
+    flex-basis: 46px;
+  }
+
+  .recommendation-panel-identity strong {
+    font-size: 13px;
+  }
+
+  .recommendation-panel-scroll {
+    padding: 12px;
+  }
+
+  .recommendation-profile-card {
+    padding: 16px;
+  }
+
+  .recommendation-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .recommendation-stage-card ul {
+    grid-template-columns: 1fr;
+  }
+
   .learning-frame,
   .learning-frame.has-mentor {
     display: block;

@@ -9,7 +9,14 @@ import {
   UserOutlined,
   WarningOutlined,
 } from "@ant-design/icons";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { API_BASE_URL } from "@/src/auth/AuthContext";
+import {
+  readCourseProgress,
+  sanitizeRecommendationData,
+  updateCourseProgress,
+} from "@/src/data/student/courseProgressStorage";
+import type { RecommendationData } from "@/src/data/student/courseProgressStorage";
 
 type QuestionType = "single" | "multiple" | "scale";
 
@@ -55,24 +62,125 @@ const questions: SurveyQuestion[] = [
 
 type SurveyAnswers = Record<string, string | string[]>;
 
-export default function PreCourseSurvey({ onBack, onComplete, onNext }: { onBack: () => void; onComplete: () => void; onNext: () => void }) {
+function hasAnswer(answer: string | string[] | undefined) {
+  return Array.isArray(answer) ? answer.length > 0 : typeof answer === "string" && answer.length > 0;
+}
+
+function sanitizeSurveyAnswers(value: Record<string, string | string[]>) {
+  const answers: SurveyAnswers = {};
+  questions.forEach(question => {
+    const answer = value[question.id];
+    if (question.type === "multiple" && Array.isArray(answer)) {
+      const selected = [...new Set(answer.filter(option => question.options?.includes(option)))];
+      const validSelected = question.maxChoices ? selected.slice(0, question.maxChoices) : selected;
+      if (validSelected.length > 0) answers[question.id] = validSelected;
+      return;
+    }
+    if (question.type === "scale" && typeof answer === "string" && Number(answer) >= 0 && Number(answer) <= 10 && Number.isInteger(Number(answer))) {
+      answers[question.id] = answer;
+      return;
+    }
+    if (question.type === "single" && typeof answer === "string" && question.options?.includes(answer)) answers[question.id] = answer;
+  });
+  return answers;
+}
+
+function getFurthestAvailableGroup(answers: SurveyAnswers) {
+  let furthestGroup = 0;
+  for (let index = 0; index < surveyGroups.length - 1; index += 1) {
+    const groupComplete = questions
+      .filter(question => question.group === surveyGroups[index].title)
+      .every(question => hasAnswer(answers[question.id]));
+    if (!groupComplete) break;
+    furthestGroup = index + 1;
+  }
+  return furthestGroup;
+}
+
+interface RecommendationResponse {
+  statusCode: number;
+  message: string;
+  data?: unknown;
+}
+
+async function readError(response: Response, fallback: string) {
+  try {
+    const body = await response.json() as { error?: string; message?: string; detail?: string };
+    return body.message ?? body.detail ?? body.error ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function formatSurveyLine(question: SurveyQuestion, answer: string | string[]) {
+  const normalizedAnswer = Array.isArray(answer) ? answer.join(";") : answer;
+  const codeBlock = (question.code ?? "").replace(/\n/g, "\\n");
+  return `${question.id}|${question.prompt}|${codeBlock}|${normalizedAnswer}`;
+}
+
+function buildSurveyText(answers: SurveyAnswers) {
+  return questions
+    .map(question => {
+      const answer = answers[question.id];
+      if (typeof answer === "undefined") return null;
+      return formatSurveyLine(question, answer);
+    })
+    .filter((line): line is string => Boolean(line))
+    .join("\n");
+}
+
+function createFallbackRecommendation(learnerProfile: string): RecommendationData {
+  return {
+    learner_profile: learnerProfile,
+    study_plan: [],
+    recommended_projects: [],
+    focus_topics: [],
+  };
+}
+
+function getInitialSurveyDraft(userId?: string) {
+  const storedProgress = userId ? readCourseProgress(userId) : undefined;
+  const storedDraft = storedProgress?.surveyDraft;
+  const answers = sanitizeSurveyAnswers(storedDraft?.answers ?? {});
+  const furthestGroup = getFurthestAvailableGroup(answers);
+  const activeGroup = Math.min(storedDraft?.activeGroup ?? 0, furthestGroup);
+  const allQuestionsAnswered = questions.every(question => hasAnswer(answers[question.id]));
+  return {
+    answers,
+    furthestGroup,
+    activeGroup,
+    isComplete: allQuestionsAnswered && (storedProgress?.surveyCompleted || storedDraft?.isComplete === true),
+  };
+}
+
+export default function PreCourseSurvey({ onBack, onComplete, onNext, accessToken, userId }: { onBack: () => void; onComplete: (recommendation: RecommendationData) => void; onNext: () => void; accessToken?: string | null; userId?: string }) {
   const surveyPanelRef = useRef<HTMLElement>(null);
-  const [activeGroup, setActiveGroup] = useState(0);
-  const [furthestGroup, setFurthestGroup] = useState(0);
-  const [answers, setAnswers] = useState<SurveyAnswers>({});
-  const [isComplete, setIsComplete] = useState(false);
+  const [initialDraft] = useState(() => getInitialSurveyDraft(userId));
+  const [activeGroup, setActiveGroup] = useState(initialDraft.activeGroup);
+  const [furthestGroup, setFurthestGroup] = useState(initialDraft.furthestGroup);
+  const [answers, setAnswers] = useState<SurveyAnswers>(initialDraft.answers);
+  const [isComplete, setIsComplete] = useState(initialDraft.isComplete);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   const currentGroup = surveyGroups[activeGroup];
   const currentQuestions = useMemo(() => questions.filter(question => question.group === currentGroup.title), [currentGroup.title]);
   const answeredCount = questions.filter(question => {
     const answer = answers[question.id];
-    return Array.isArray(answer) ? answer.length > 0 : typeof answer === "string" && answer.length > 0;
+    return hasAnswer(answer);
   }).length;
   const sectionComplete = currentQuestions.every(question => {
     const answer = answers[question.id];
-    return Array.isArray(answer) ? answer.length > 0 : typeof answer === "string" && answer.length > 0;
+    return hasAnswer(answer);
   });
   const progress = Math.round((answeredCount / questions.length) * 100);
+
+  useEffect(() => {
+    if (!userId) return;
+    updateCourseProgress(userId, {
+      surveyDraft: { answers, activeGroup, furthestGroup, isComplete, answeredCount, progress },
+    });
+  }, [activeGroup, answeredCount, answers, furthestGroup, isComplete, progress, userId]);
 
   const scrollSurveyToTop = () => {
     requestAnimationFrame(() => {
@@ -94,11 +202,41 @@ export default function PreCourseSurvey({ onBack, onComplete, onNext }: { onBack
     });
   };
 
-  const continueSurvey = () => {
+  const submitRecommendation = async () => {
+    const surveyText = buildSurveyText(answers);
+    const response = await fetch(`${API_BASE_URL}/recommendations/generate`, {
+      method: "POST",
+      headers: {
+        "Accept": "application/json",
+        ...(accessToken ? { "Authorization": `Bearer ${accessToken}` } : {}),
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ surveyText }),
+    });
+    if (!response.ok) throw new Error(await readError(response, "Không thể tạo gợi ý học tập cá nhân hóa."));
+    const result = await response.json() as RecommendationResponse;
+    return sanitizeRecommendationData(result.data)
+      ?? createFallbackRecommendation("Mình đã phân tích câu trả lời onboarding và sẽ đồng hành với lộ trình học phù hợp cho em.");
+  };
+
+  const continueSurvey = async () => {
     if (!sectionComplete) return;
     if (activeGroup === surveyGroups.length - 1) {
-      setIsComplete(true);
-      onComplete();
+      setSubmitError("");
+      setIsSubmitting(true);
+      try {
+        const recommendation = await submitRecommendation();
+        if (userId) updateCourseProgress(userId, { surveyDraft: { answers, activeGroup, furthestGroup, isComplete: true, answeredCount, progress } });
+        onComplete(recommendation);
+      } catch (caughtError) {
+        const fallbackRecommendation = createFallbackRecommendation("Mình đã ghi nhận câu trả lời onboarding của em và sẽ gợi ý lộ trình học phù hợp trong quá trình học.");
+        setSubmitError(caughtError instanceof Error ? caughtError.message : "Không thể tạo gợi ý cá nhân hóa ngay lúc này.");
+        if (userId) updateCourseProgress(userId, { surveyDraft: { answers, activeGroup, furthestGroup, isComplete: true, answeredCount, progress } });
+        onComplete(fallbackRecommendation);
+      } finally {
+        setIsSubmitting(false);
+        setIsComplete(true);
+      }
       return;
     }
     const nextGroup = activeGroup + 1;
@@ -116,6 +254,7 @@ export default function PreCourseSurvey({ onBack, onComplete, onNext }: { onBack
           <h1 className="mt-3 text-3xl font-semibold text-[#2f3a52]">Cảm ơn em đã chia sẻ!</h1>
           <p className="mx-auto mt-4 max-w-md text-sm leading-7 text-[#748099]">Câu trả lời sẽ giúp chúng tôi điều chỉnh nội dung, tốc độ và hình thức hỗ trợ phù hợp hơn với em.</p>
           <div className="mt-7 rounded-2xl bg-[#f6f4fc] p-4 text-sm font-semibold text-[#59657c]">Đã trả lời đầy đủ <strong className="text-[var(--purple)]">20/20 câu hỏi</strong></div>
+          {submitError && <div className="mt-4 rounded-xl border border-[#ffd9df] bg-[#fff3f5] px-4 py-3 text-xs text-[#c14b72]">{submitError}</div>}
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
             <button className="rounded-full border border-[#ddd6ef] bg-white px-5 py-3 text-sm font-semibold text-[#657087] transition hover:border-[#bdaef0] hover:text-[var(--purple)]" type="button" onClick={onBack}><LeftOutlined /> Về trang khóa học</button>
             <button className="showcase-button showcase-button-primary flex items-center gap-2 font-semibold" type="button" onClick={onNext}>Tiếp theo: Bài 1 <RightOutlined /></button>
@@ -195,7 +334,7 @@ export default function PreCourseSurvey({ onBack, onComplete, onNext }: { onBack
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-[18px] border border-white bg-white/85 p-3 shadow-[0_9px_26px_#5b4e830e]">
               <button className="rounded-lg border border-[#dddfea] bg-white px-3.5 py-2 text-xs font-semibold text-[#657087] transition hover:border-[#c6b8ef] disabled:opacity-40" type="button" disabled={activeGroup === 0} onClick={() => { setActiveGroup(group => group - 1); scrollSurveyToTop(); }}><LeftOutlined /> Phần trước</button>
               {!sectionComplete && <span className="text-[10px] text-[#d46a89]">Vui lòng trả lời tất cả câu hỏi trong phần này</span>}
-              <button className="showcase-button showcase-button-primary flex items-center gap-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-45" type="button" disabled={!sectionComplete} onClick={continueSurvey}>{activeGroup === surveyGroups.length - 1 ? "Hoàn thành khảo sát" : "Tiếp tục"} <RightOutlined /></button>
+              <button className="showcase-button showcase-button-primary flex items-center gap-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-45" type="button" disabled={!sectionComplete || isSubmitting} onClick={() => void continueSurvey()}>{activeGroup === surveyGroups.length - 1 ? (isSubmitting ? "Đang tạo gợi ý..." : "Hoàn thành khảo sát") : "Tiếp tục"} <RightOutlined /></button>
             </div>
           </section>
         </div>
