@@ -81,13 +81,23 @@ public final class VideoGeneratorModels {
         @JsonProperty("learning_objectives")
         private List<String> learningObjectives;
 
+        /** The AI returns each concept as {term, definition}, not a plain string. */
         @JsonProperty("key_concepts")
-        private List<String> keyConcepts;
+        private List<KeyConcept> keyConcepts;
 
         @JsonProperty("clarified_content")
         private String clarifiedContent;
 
         private List<TimelineSegment> segments;
+    }
+
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public static class KeyConcept {
+        private String term;
+        private String definition;
     }
 
     // ── Step 2: POST /videos/render ────────────────────────────────────────
