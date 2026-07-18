@@ -41,12 +41,13 @@ def _resolve_difficulty(
     return easy_val, medium_val, hard_val
 
 
-def generate_exam(request: GenerateExamRequest) -> list[dict]:
+def generate_exam(request: GenerateExamRequest) -> str:
     """
     Validate the request, resolve defaults, then run the 4-step pipeline.
 
     Returns:
-        Flat list of question dicts matching the API response schema.
+        Plain text with one "#Question: ... / #Option: ... / #Answer: ..."
+        block per question.
     """
     num_questions = request.num_questions
     figure = request.figure or 0

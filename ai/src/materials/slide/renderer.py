@@ -60,7 +60,7 @@ def _clone_paragraph(paragraph: _Paragraph) -> _Paragraph:
 def sync_paragraphs(shape: BaseShape, items: list[str]) -> None:
     """
     Make the text frame have exactly len(items) paragraphs, each holding one
-    string, reusing the first paragraph's run formatting as the template for
+    string, reusing the last paragraph's run formatting as the template for
     any paragraphs that need to be cloned.
     """
     tf = shape.text_frame
@@ -70,11 +70,9 @@ def sync_paragraphs(shape: BaseShape, items: list[str]) -> None:
     if not items:
         items = [""]
 
-    # Grow: clone the template paragraph until there are enough.
     while len(paragraphs) < len(items):
         paragraphs.append(_clone_paragraph(paragraphs[-1]))
 
-    # Shrink: drop trailing paragraphs beyond what's needed.
     for extra in paragraphs[len(items):]:
         extra._p.getparent().remove(extra._p)
     paragraphs = paragraphs[: len(items)]

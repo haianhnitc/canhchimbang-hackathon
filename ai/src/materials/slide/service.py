@@ -51,8 +51,8 @@ def render_slide_plan(plan: SlidePlan) -> dict:
     # The plan may have been edited by the frontend after step 1 — re-validate it
     # against the manifest (skip the exact-count check, since editing can add or
     # remove slides) so a corrupted plan fails clearly instead of crashing the
-    # renderer mid-deck.
-    errors = validate_plan(plan, manifest, num_slides=None)
+    # renderer mid-deck. Chapter structure (num_slide_sections) is still enforced.
+    errors = validate_plan(plan, manifest, num_slides=None, num_slide_sections=plan.num_slide_sections)
     if errors:
         raise ValueError("Invalid SlidePlan:\n" + "\n".join(errors))
 

@@ -11,6 +11,6 @@ router = APIRouter(prefix="/exams", tags=["exams"])
 
 @router.post("/generate", response_model=ExamResponse)
 async def generate_exam_api(request: GenerateExamRequest) -> JSONResponse:
-    questions = generate_exam(request)
-    response = ExamResponse(status_code=200, message="success", data=questions)
+    exam_text = generate_exam(request)
+    response = ExamResponse(status_code=200, message="success", data=exam_text)
     return JSONResponse(status_code=200, content=response.model_dump())
