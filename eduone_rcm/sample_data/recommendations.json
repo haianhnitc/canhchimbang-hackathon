@@ -1,0 +1,413 @@
+[
+  {
+    "recommendation_id": "REC_80eb600e77",
+    "learner_id": "S006",
+    "case_id": "PR_PREREQUISITE_GAP",
+    "reason_codes": [
+      "REPEATED_ERROR",
+      "LOW_PREREQUISITE_MASTERY",
+      "COUNTER_NOT_UPDATED"
+    ],
+    "evidence": {
+      "current_competency_id": "C09_WHILE",
+      "prerequisite_competency_id": "C03_VARIABLE",
+      "prerequisite_mastery": 0.32,
+      "prerequisite_confidence": 0.82,
+      "misconception_code": "COUNTER_NOT_UPDATED",
+      "same_error_count": 2
+    },
+    "recommended_activity": {
+      "activity_id": "REM_VARIABLE_UPDATE_01",
+      "title": "Bổ trợ: Cập nhật biến đếm từng bước",
+      "activity_type": "GUIDED_PRACTICE",
+      "lesson_id": "L01",
+      "target_competency_ids": [
+        "C03_VARIABLE"
+      ],
+      "estimated_minutes": 5,
+      "supported_formats": [
+        "CODE_EXAMPLE",
+        "GUIDED_PRACTICE"
+      ]
+    },
+    "model_version": "RULE_ENGINE_V1",
+    "status": "COMPLETED",
+    "created_at": "2026-07-18T09:35:01.937310+00:00",
+    "updated_at": "2026-07-18T09:35:01.951674+00:00",
+    "popup": {
+      "title": "Ôn lại một bước nền tảng",
+      "message": "Vy, khó khăn hiện tại có thể đến từ một kiến thức nền chưa chắc. Hãy hoàn thành “Bổ trợ: Cập nhật biến đếm từng bước” trước khi quay lại bài đang làm.",
+      "tone": "SUPPORTIVE",
+      "estimated_minutes": 5,
+      "primary_action": {
+        "label": "Bắt đầu ngay",
+        "action": "OPEN_ACTIVITY",
+        "activity_id": "REM_VARIABLE_UPDATE_01"
+      },
+      "secondary_action": {
+        "label": "Để sau",
+        "action": "DISMISS"
+      }
+    }
+  },
+  {
+    "recommendation_id": "REC_bbe8dc2b4a",
+    "learner_id": "S006",
+    "case_id": "PR_PREREQUISITE_GAP",
+    "reason_codes": [
+      "REPEATED_ERROR",
+      "LOW_PREREQUISITE_MASTERY",
+      "COUNTER_NOT_UPDATED"
+    ],
+    "evidence": {
+      "current_competency_id": "C09_WHILE",
+      "prerequisite_competency_id": "C03_VARIABLE",
+      "prerequisite_mastery": 0.32,
+      "prerequisite_confidence": 0.82,
+      "misconception_code": "COUNTER_NOT_UPDATED",
+      "same_error_count": 2
+    },
+    "recommended_activity": {
+      "activity_id": "REM_VARIABLE_UPDATE_01",
+      "title": "Bổ trợ: Cập nhật biến đếm từng bước",
+      "activity_type": "GUIDED_PRACTICE",
+      "lesson_id": "L01",
+      "target_competency_ids": [
+        "C03_VARIABLE"
+      ],
+      "estimated_minutes": 5,
+      "supported_formats": [
+        "CODE_EXAMPLE",
+        "GUIDED_PRACTICE"
+      ]
+    },
+    "model_version": "RULE_ENGINE_V1",
+    "status": "SHOWN",
+    "created_at": "2026-07-18T09:41:17.933715+00:00",
+    "updated_at": "2026-07-18T09:41:17.933715+00:00",
+    "popup": {
+      "title": "Ôn lại một bước nền tảng",
+      "message": "Vy, khó khăn hiện tại có thể đến từ một kiến thức nền chưa chắc. Hãy hoàn thành “Bổ trợ: Cập nhật biến đếm từng bước” trước khi quay lại bài đang làm.",
+      "tone": "SUPPORTIVE",
+      "estimated_minutes": 5,
+      "primary_action": {
+        "label": "Bắt đầu ngay",
+        "action": "OPEN_ACTIVITY",
+        "activity_id": "REM_VARIABLE_UPDATE_01"
+      },
+      "secondary_action": {
+        "label": "Để sau",
+        "action": "DISMISS"
+      }
+    }
+  },
+  {
+    "recommendation_id": "REC_9c738e0e8e",
+    "learner_id": "S006",
+    "case_id": "PR_PREREQUISITE_GAP",
+    "reason_codes": [
+      "REPEATED_ERROR",
+      "LOW_PREREQUISITE_MASTERY",
+      "COUNTER_NOT_UPDATED"
+    ],
+    "evidence": {
+      "current_competency_id": "C09_WHILE",
+      "prerequisite_competency_id": "C03_VARIABLE",
+      "prerequisite_mastery": 0.32,
+      "prerequisite_confidence": 0.82,
+      "misconception_code": "COUNTER_NOT_UPDATED",
+      "same_error_count": 2
+    },
+    "recommended_activity": {
+      "activity_id": "REM_VARIABLE_UPDATE_01",
+      "title": "Bổ trợ: Cập nhật biến đếm từng bước",
+      "activity_type": "GUIDED_PRACTICE",
+      "lesson_id": "L01",
+      "target_competency_ids": [
+        "C03_VARIABLE"
+      ],
+      "estimated_minutes": 5,
+      "supported_formats": [
+        "CODE_EXAMPLE",
+        "GUIDED_PRACTICE"
+      ]
+    },
+    "model_version": "RULE_ENGINE_V1",
+    "status": "ACCEPTED",
+    "created_at": "2026-07-18T09:41:24.229079+00:00",
+    "updated_at": "2026-07-18T09:43:01.018234+00:00",
+    "popup": {
+      "title": "Ôn lại một bước nền tảng",
+      "message": "Vy, khó khăn hiện tại có thể đến từ một kiến thức nền chưa chắc. Hãy hoàn thành “Bổ trợ: Cập nhật biến đếm từng bước” trước khi quay lại bài đang làm.",
+      "tone": "SUPPORTIVE",
+      "estimated_minutes": 5,
+      "primary_action": {
+        "label": "Bắt đầu ngay",
+        "action": "OPEN_ACTIVITY",
+        "activity_id": "REM_VARIABLE_UPDATE_01"
+      },
+      "secondary_action": {
+        "label": "Để sau",
+        "action": "DISMISS"
+      }
+    }
+  },
+  {
+    "recommendation_id": "REC_288794a040",
+    "learner_id": "S001",
+    "case_id": "PR_POST_REMEDIATION_CHECK",
+    "reason_codes": [
+      "REMEDIATION_COMPLETED",
+      "NEED_NEW_MASTERY_CHECK"
+    ],
+    "evidence": {
+      "activity_id": "REM_VARIABLE_UPDATE_01",
+      "competency_id": "C03_VARIABLE",
+      "score": 0.8
+    },
+    "recommended_activity": {
+      "activity_id": "CHECK_VARIABLE_UPDATE_01",
+      "title": "Kiểm tra lại cách cập nhật biến",
+      "activity_type": "MASTERY_CHECK",
+      "lesson_id": "L01",
+      "target_competency_ids": [
+        "C03_VARIABLE"
+      ],
+      "estimated_minutes": 3,
+      "supported_formats": [
+        "QUIZ"
+      ]
+    },
+    "model_version": "RULE_ENGINE_V1",
+    "status": "SHOWN",
+    "created_at": "2026-07-18T10:01:44.348544+00:00",
+    "updated_at": "2026-07-18T10:01:44.348544+00:00",
+    "popup": {
+      "title": "Kiểm tra lại kiến thức",
+      "message": "Minh, em vừa hoàn thành bài bổ trợ. Hãy làm bài kiểm tra ngắn “Kiểm tra lại cách cập nhật biến” để xác nhận kết quả.",
+      "cta": {
+        "text": "Kiểm tra ngay",
+        "type": "OPEN_ACTIVITY",
+        "activity_id": "CHECK_VARIABLE_UPDATE_01",
+        "url": "/courses/cs101/practice/CHECK_VARIABLE_UPDATE_01"
+      }
+    }
+  },
+  {
+    "recommendation_id": "REC_85f83c9b15",
+    "learner_id": "S002",
+    "case_id": "PR_CURRENT_FIRST_ERROR",
+    "reason_codes": [
+      "FIRST_OBSERVED_ERROR"
+    ],
+    "evidence": {
+      "competency_id": "C09_WHILE",
+      "attempt_number": 1,
+      "error_code": "WRONG_ANSWER",
+      "misconception_code": "WHILE_CONDITION_CONFUSION"
+    },
+    "recommended_activity": {
+      "activity_id": "ACT_L02_S10",
+      "title": "Yêu cầu 3: Giới hạn số lần nhập sai với vòng lặp while",
+      "activity_type": "CORE_SECTION",
+      "lesson_id": "L02",
+      "target_competency_ids": [
+        "C03_VARIABLE",
+        "C07_IF_ELSE",
+        "C09_WHILE"
+      ],
+      "estimated_minutes": 10,
+      "supported_formats": [
+        "TEXT_SUMMARY"
+      ]
+    },
+    "model_version": "RULE_ENGINE_V1",
+    "status": "SHOWN",
+    "created_at": "2026-07-18T10:01:44.359906+00:00",
+    "updated_at": "2026-07-18T10:01:44.359906+00:00",
+    "popup": {
+      "title": "Thử xem lại một chút nhé",
+      "message": "Lan, đây mới là lần đầu em gặp khó ở nội dung này. Hãy xem lại “Yêu cầu 3: Giới hạn số lần nhập sai với vòng lặp while” rồi thử lại nhé.",
+      "cta": {
+        "text": "Xem lại nội dung",
+        "type": "OPEN_ACTIVITY",
+        "activity_id": "ACT_L02_S10",
+        "url": "/courses/cs101/lessons/L02/activities/ACT_L02_S10"
+      }
+    }
+  },
+  {
+    "recommendation_id": "REC_4424bbb9db",
+    "learner_id": "S003",
+    "case_id": "LP_NEXT_CORE_LESSON",
+    "reason_codes": [
+      "CURRENT_CONTENT_PASSED",
+      "MASTERY_THRESHOLD_REACHED"
+    ],
+    "evidence": {
+      "competency_id": "C09_WHILE",
+      "mastery": 0.82,
+      "confidence": 0.86,
+      "score": 0.9,
+      "event_type": "MASTERY_CHECK_COMPLETED"
+    },
+    "recommended_activity": {
+      "activity_id": "ACT_L03_S03",
+      "title": "Khái niệm Mảng (Array/List)",
+      "activity_type": "CORE_SECTION",
+      "lesson_id": "L03",
+      "target_competency_ids": [
+        "C03_VARIABLE",
+        "C10_LIST",
+        "C15_FUNCTION",
+        "C16_DEBUGGING"
+      ],
+      "estimated_minutes": 10,
+      "supported_formats": [
+        "TEXT_SUMMARY"
+      ]
+    },
+    "model_version": "RULE_ENGINE_V1",
+    "status": "SHOWN",
+    "created_at": "2026-07-18T10:01:44.373825+00:00",
+    "updated_at": "2026-07-18T10:01:44.373825+00:00",
+    "popup": {
+      "title": "Em đã sẵn sàng học tiếp",
+      "message": "Rất tốt, Nam! Nội dung tiếp theo dành cho em là “Khái niệm Mảng (Array/List)”.",
+      "cta": {
+        "text": "Học bài tiếp theo",
+        "type": "OPEN_ACTIVITY",
+        "activity_id": "ACT_L03_S03",
+        "url": "/courses/cs101/lessons/L03/activities/ACT_L03_S03"
+      }
+    }
+  },
+  {
+    "recommendation_id": "REC_2d2141ef21",
+    "learner_id": "S004",
+    "case_id": "PR_REPEATED_MISCONCEPTION",
+    "reason_codes": [
+      "REPEATED_MISCONCEPTION",
+      "ACCUMULATOR_NOT_UPDATED"
+    ],
+    "evidence": {
+      "competency_id": "C12_AGGREGATION",
+      "misconception_code": "ACCUMULATOR_NOT_UPDATED",
+      "same_error_count": 2
+    },
+    "recommended_activity": {
+      "activity_id": "REM_FOR_AGGREGATION_01",
+      "title": "Bổ trợ: Tính tổng bằng vòng lặp for",
+      "activity_type": "GUIDED_PRACTICE",
+      "lesson_id": "L03",
+      "target_competency_ids": [
+        "C11_FOR",
+        "C12_AGGREGATION"
+      ],
+      "estimated_minutes": 8,
+      "supported_formats": [
+        "CODE_EXAMPLE",
+        "GUIDED_PRACTICE"
+      ]
+    },
+    "model_version": "RULE_ENGINE_V1",
+    "status": "SHOWN",
+    "created_at": "2026-07-18T10:01:44.383136+00:00",
+    "updated_at": "2026-07-18T10:01:44.383136+00:00",
+    "popup": {
+      "title": "Có một lỗi đang lặp lại",
+      "message": "Hà, em đã gặp cùng một lỗi 2 lần. Bài “Bổ trợ: Tính tổng bằng vòng lặp for” sẽ giúp em luyện lại phần kiến thức này.",
+      "cta": {
+        "text": "Luyện tập ngay",
+        "type": "OPEN_ACTIVITY",
+        "activity_id": "REM_FOR_AGGREGATION_01",
+        "url": "/courses/cs101/practice/REM_FOR_AGGREGATION_01"
+      }
+    }
+  },
+  {
+    "recommendation_id": "REC_786b74abc1",
+    "learner_id": "S005",
+    "case_id": "LP_ONBOARDING_START",
+    "reason_codes": [
+      "NO_LEARNING_HISTORY",
+      "COLD_START_PROFILE_AVAILABLE"
+    ],
+    "evidence": {
+      "current_lesson_id": "L02",
+      "initial_diagnostic_score": 0.0,
+      "initial_diagnostic_confidence": 0.25,
+      "technical_readiness": "Đã cài nhưng đang lỗi",
+      "prior_programming": "Chưa từng học"
+    },
+    "recommended_activity": {
+      "activity_id": "ACT_L01_S04",
+      "title": "Giới thiệu và Cài đặt Thonny",
+      "activity_type": "CORE_SECTION",
+      "lesson_id": "L01",
+      "target_competency_ids": [
+        "C01_THONNY"
+      ],
+      "estimated_minutes": 10,
+      "supported_formats": [
+        "TEXT_SUMMARY"
+      ]
+    },
+    "model_version": "RULE_ENGINE_V1",
+    "status": "SHOWN",
+    "created_at": "2026-07-18T10:01:44.392174+00:00",
+    "updated_at": "2026-07-18T10:01:44.392174+00:00",
+    "popup": {
+      "title": "Chuẩn bị trước khi bắt đầu",
+      "message": "An, em nên hoàn thành “Giới thiệu và Cài đặt Thonny” trước. Bước này giúp em sẵn sàng học Python thuận lợi hơn.",
+      "cta": {
+        "text": "Bắt đầu chuẩn bị",
+        "type": "OPEN_ACTIVITY",
+        "activity_id": "ACT_L01_S04",
+        "url": "/courses/cs101/lessons/L01/activities/ACT_L01_S04"
+      }
+    }
+  },
+  {
+    "recommendation_id": "REC_e103b19360",
+    "learner_id": "S006",
+    "case_id": "PR_REPEATED_MISCONCEPTION",
+    "reason_codes": [
+      "REPEATED_MISCONCEPTION",
+      "COUNTER_NOT_UPDATED"
+    ],
+    "evidence": {
+      "competency_id": "C09_WHILE",
+      "misconception_code": "COUNTER_NOT_UPDATED",
+      "same_error_count": 2
+    },
+    "recommended_activity": {
+      "activity_id": "REM_VARIABLE_UPDATE_01",
+      "title": "Bổ trợ: Cập nhật biến đếm từng bước",
+      "activity_type": "GUIDED_PRACTICE",
+      "lesson_id": "L01",
+      "target_competency_ids": [
+        "C03_VARIABLE"
+      ],
+      "estimated_minutes": 5,
+      "supported_formats": [
+        "CODE_EXAMPLE",
+        "GUIDED_PRACTICE"
+      ]
+    },
+    "model_version": "RULE_ENGINE_V1",
+    "status": "SHOWN",
+    "created_at": "2026-07-18T10:01:44.401215+00:00",
+    "updated_at": "2026-07-18T10:01:44.401215+00:00",
+    "popup": {
+      "title": "Có một lỗi đang lặp lại",
+      "message": "Vy, em đã gặp cùng một lỗi 2 lần. Bài “Bổ trợ: Cập nhật biến đếm từng bước” sẽ giúp em luyện lại phần kiến thức này.",
+      "cta": {
+        "text": "Luyện tập ngay",
+        "type": "OPEN_ACTIVITY",
+        "activity_id": "REM_VARIABLE_UPDATE_01",
+        "url": "/courses/cs101/practice/REM_VARIABLE_UPDATE_01"
+      }
+    }
+  }
+]

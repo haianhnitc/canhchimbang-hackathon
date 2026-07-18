@@ -1,0 +1,218 @@
+[
+  {
+    "competency_id": "C01_THONNY",
+    "name": "Cài đặt và sử dụng Thonny",
+    "lesson_id": "L01",
+    "prerequisite_ids": []
+  },
+  {
+    "competency_id": "C02_PRINT_INPUT",
+    "name": "Câu lệnh print và input",
+    "lesson_id": "L01",
+    "prerequisite_ids": []
+  },
+  {
+    "competency_id": "C03_VARIABLE",
+    "name": "Biến, phép gán và cập nhật biến",
+    "lesson_id": "L01",
+    "prerequisite_ids": [
+      "C02_PRINT_INPUT"
+    ]
+  },
+  {
+    "competency_id": "C04_DATA_TYPES",
+    "name": "Kiểu dữ liệu int, float, str, bool",
+    "lesson_id": "L01",
+    "prerequisite_ids": [
+      "C03_VARIABLE"
+    ]
+  },
+  {
+    "competency_id": "C05_TYPE_CONVERSION",
+    "name": "Chuyển đổi kiểu dữ liệu",
+    "lesson_id": "L01",
+    "prerequisite_ids": [
+      "C04_DATA_TYPES"
+    ]
+  },
+  {
+    "competency_id": "C06_OPERATORS",
+    "name": "Phép toán và toán tử",
+    "lesson_id": "L01",
+    "prerequisite_ids": [
+      "C03_VARIABLE",
+      "C04_DATA_TYPES"
+    ]
+  },
+  {
+    "competency_id": "C07_IF_ELSE",
+    "name": "Câu điều kiện if/else và elif",
+    "lesson_id": "L02",
+    "prerequisite_ids": [
+      "C03_VARIABLE",
+      "C04_DATA_TYPES"
+    ]
+  },
+  {
+    "competency_id": "C08_BOOLEAN_LOGIC",
+    "name": "Kết hợp điều kiện and/or",
+    "lesson_id": "L02",
+    "prerequisite_ids": [
+      "C07_IF_ELSE"
+    ]
+  },
+  {
+    "competency_id": "C09_WHILE",
+    "name": "Vòng lặp while và điều kiện dừng",
+    "lesson_id": "L02",
+    "prerequisite_ids": [
+      "C03_VARIABLE",
+      "C07_IF_ELSE"
+    ]
+  },
+  {
+    "competency_id": "C10_LIST",
+    "name": "Danh sách, index, len, append, pop",
+    "lesson_id": "L03",
+    "prerequisite_ids": [
+      "C03_VARIABLE"
+    ]
+  },
+  {
+    "competency_id": "C11_FOR",
+    "name": "Vòng lặp for",
+    "lesson_id": "L03",
+    "prerequisite_ids": [
+      "C10_LIST"
+    ]
+  },
+  {
+    "competency_id": "C12_AGGREGATION",
+    "name": "Tính tổng, min, max trên danh sách",
+    "lesson_id": "L03",
+    "prerequisite_ids": [
+      "C11_FOR",
+      "C03_VARIABLE"
+    ]
+  },
+  {
+    "competency_id": "C13_LINEAR_SEARCH",
+    "name": "Tìm kiếm tuần tự và break",
+    "lesson_id": "L04",
+    "prerequisite_ids": [
+      "C10_LIST",
+      "C11_FOR",
+      "C07_IF_ELSE"
+    ]
+  },
+  {
+    "competency_id": "C14_MENU_PROGRAM",
+    "name": "Chương trình menu với while và if-elif",
+    "lesson_id": "L04",
+    "prerequisite_ids": [
+      "C09_WHILE",
+      "C07_IF_ELSE"
+    ]
+  },
+  {
+    "competency_id": "C15_FUNCTION",
+    "name": "Hàm, tham số và giá trị trả về",
+    "lesson_id": "L04",
+    "prerequisite_ids": [
+      "C03_VARIABLE"
+    ]
+  },
+  {
+    "competency_id": "C16_DEBUGGING",
+    "name": "Đọc lỗi và gỡ lỗi chương trình",
+    "lesson_id": "L01",
+    "prerequisite_ids": [
+      "C02_PRINT_INPUT"
+    ]
+  },
+  {
+    "competency_id": "C17_SCRATCH_ANIMATION",
+    "name": "Thiết kế hoạt họa trên Scratch",
+    "lesson_id": "L05",
+    "prerequisite_ids": []
+  },
+  {
+    "competency_id": "C18_DICTIONARY",
+    "name": "Từ điển trong Python",
+    "lesson_id": "L05",
+    "prerequisite_ids": [
+      "C10_LIST",
+      "C03_VARIABLE"
+    ]
+  },
+  {
+    "competency_id": "C19_GENAI",
+    "name": "Sử dụng GenAI có kiểm tra kết quả",
+    "lesson_id": "L05",
+    "prerequisite_ids": []
+  },
+  {
+    "competency_id": "C20_TKINTER_CANVAS",
+    "name": "Tkinter, Canvas và hệ tọa độ",
+    "lesson_id": "L06",
+    "prerequisite_ids": [
+      "C15_FUNCTION"
+    ]
+  },
+  {
+    "competency_id": "C21_GUI_WIDGETS",
+    "name": "Label, Button, Entry và xử lý sự kiện",
+    "lesson_id": "L06",
+    "prerequisite_ids": [
+      "C20_TKINTER_CANVAS",
+      "C15_FUNCTION"
+    ]
+  },
+  {
+    "competency_id": "C22_GAME_DATA",
+    "name": "Dữ liệu game bằng dictionary và list",
+    "lesson_id": "L06",
+    "prerequisite_ids": [
+      "C18_DICTIONARY",
+      "C10_LIST"
+    ]
+  },
+  {
+    "competency_id": "C23_GAME_LOGIC",
+    "name": "Di chuyển, va chạm và trạng thái game",
+    "lesson_id": "L06",
+    "prerequisite_ids": [
+      "C07_IF_ELSE",
+      "C15_FUNCTION",
+      "C20_TKINTER_CANVAS"
+    ]
+  },
+  {
+    "competency_id": "C24_SCENE_MODEL",
+    "name": "Mô hình nhiều màn chơi bằng dictionary",
+    "lesson_id": "L07",
+    "prerequisite_ids": [
+      "C18_DICTIONARY",
+      "C22_GAME_DATA"
+    ]
+  },
+  {
+    "competency_id": "C25_SCENE_NAVIGATION",
+    "name": "Nút lựa chọn và chuyển màn",
+    "lesson_id": "L07",
+    "prerequisite_ids": [
+      "C11_FOR",
+      "C15_FUNCTION",
+      "C21_GUI_WIDGETS"
+    ]
+  },
+  {
+    "competency_id": "C26_FINAL_PROJECT",
+    "name": "Thiết kế, hoàn thiện và trình bày dự án",
+    "lesson_id": "L07",
+    "prerequisite_ids": [
+      "C23_GAME_LOGIC",
+      "C24_SCENE_MODEL"
+    ]
+  }
+]

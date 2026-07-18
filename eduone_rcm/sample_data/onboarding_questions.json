@@ -1,0 +1,179 @@
+[
+  {
+    "question_id": "Q01",
+    "group": "PROFILE_CONDITION",
+    "output_field": "age_band",
+    "competency_ids": [],
+    "correct_answer": null
+  },
+  {
+    "question_id": "Q02",
+    "group": "PROFILE_CONDITION",
+    "output_field": "grade_band",
+    "competency_ids": [],
+    "correct_answer": null
+  },
+  {
+    "question_id": "Q03",
+    "group": "PROFILE_CONDITION",
+    "output_field": "prior_programming",
+    "competency_ids": [
+      "C02_PRINT_INPUT",
+      "C03_VARIABLE",
+      "C04_DATA_TYPES",
+      "C05_TYPE_CONVERSION",
+      "C07_IF_ELSE",
+      "C09_WHILE",
+      "C10_LIST",
+      "C11_FOR"
+    ],
+    "correct_answer": null
+  },
+  {
+    "question_id": "Q04",
+    "group": "PROFILE_CONDITION",
+    "output_field": "independence_level",
+    "competency_ids": [
+      "C11_FOR",
+      "C16_DEBUGGING",
+      "C26_FINAL_PROJECT"
+    ],
+    "correct_answer": null
+  },
+  {
+    "question_id": "Q05",
+    "group": "PROFILE_CONDITION",
+    "output_field": "genai_experience",
+    "competency_ids": [
+      "C19_GENAI"
+    ],
+    "correct_answer": null
+  },
+  {
+    "question_id": "Q06",
+    "group": "PROFILE_CONDITION",
+    "output_field": "device_constraint",
+    "competency_ids": [
+      "C01_THONNY"
+    ],
+    "correct_answer": null
+  },
+  {
+    "question_id": "Q07",
+    "group": "PROFILE_CONDITION",
+    "output_field": "technical_readiness",
+    "competency_ids": [
+      "C01_THONNY"
+    ],
+    "correct_answer": null
+  },
+  {
+    "question_id": "Q08",
+    "group": "PROFILE_CONDITION",
+    "output_field": "internet_stability",
+    "competency_ids": [],
+    "correct_answer": null
+  },
+  {
+    "question_id": "Q09",
+    "group": "PROFILE_CONDITION",
+    "output_field": "available_time",
+    "competency_ids": [],
+    "correct_answer": null
+  },
+  {
+    "question_id": "Q10",
+    "group": "GOAL_LEARNING",
+    "output_field": "goal_vector",
+    "competency_ids": [],
+    "correct_answer": null
+  },
+  {
+    "question_id": "Q11",
+    "group": "GOAL_LEARNING",
+    "output_field": "project_goal",
+    "competency_ids": [],
+    "correct_answer": null
+  },
+  {
+    "question_id": "Q12",
+    "group": "GOAL_LEARNING",
+    "output_field": "interest_vector",
+    "competency_ids": [],
+    "correct_answer": null
+  },
+  {
+    "question_id": "Q13",
+    "group": "GOAL_LEARNING",
+    "output_field": "preferred_content_format",
+    "competency_ids": [],
+    "correct_answer": null
+  },
+  {
+    "question_id": "Q14",
+    "group": "GOAL_LEARNING",
+    "output_field": "preferred_help_type",
+    "competency_ids": [],
+    "correct_answer": null
+  },
+  {
+    "question_id": "Q15",
+    "group": "RISK_RETENTION",
+    "output_field": "initial_risk_factors",
+    "competency_ids": [],
+    "correct_answer": null
+  },
+  {
+    "question_id": "Q16",
+    "group": "RISK_RETENTION",
+    "output_field": "completion_intent",
+    "competency_ids": [],
+    "correct_answer": null
+  },
+  {
+    "question_id": "Q17",
+    "group": "DIAGNOSTIC",
+    "output_field": "mastery_input_type",
+    "competency_ids": [
+      "C02_PRINT_INPUT",
+      "C03_VARIABLE",
+      "C04_DATA_TYPES",
+      "C05_TYPE_CONVERSION"
+    ],
+    "correct_answer": "B"
+  },
+  {
+    "question_id": "Q18",
+    "group": "DIAGNOSTIC",
+    "output_field": "mastery_condition",
+    "competency_ids": [
+      "C07_IF_ELSE",
+      "C08_BOOLEAN_LOGIC"
+    ],
+    "correct_answer": "B"
+  },
+  {
+    "question_id": "Q19",
+    "group": "DIAGNOSTIC",
+    "output_field": "mastery_while_debug",
+    "competency_ids": [
+      "C09_WHILE",
+      "C16_DEBUGGING"
+    ],
+    "correct_answer": "B"
+  },
+  {
+    "question_id": "Q20",
+    "group": "DIAGNOSTIC",
+    "output_field": "mastery_code_composite",
+    "competency_ids": [
+      "C06_OPERATORS",
+      "C07_IF_ELSE",
+      "C10_LIST",
+      "C11_FOR",
+      "C12_AGGREGATION",
+      "C16_DEBUGGING"
+    ],
+    "correct_answer": "A"
+  }
+]

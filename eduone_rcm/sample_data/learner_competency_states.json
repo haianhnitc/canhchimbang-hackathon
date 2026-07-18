@@ -1,0 +1,155 @@
+[
+  {
+    "learner_id": "S001",
+    "competency_id": "C03_VARIABLE",
+    "mastery": 0.62,
+    "confidence": 0.58,
+    "attempt_count": 3,
+    "last_misconception_code": "COUNTER_NOT_UPDATED",
+    "updated_at": "2026-07-18T10:30:00+07:00"
+  },
+  {
+    "learner_id": "S001",
+    "competency_id": "C09_WHILE",
+    "mastery": 0.4,
+    "confidence": 0.42,
+    "attempt_count": 1,
+    "last_misconception_code": null,
+    "updated_at": "2026-07-18T10:30:00+07:00"
+  },
+  {
+    "learner_id": "S002",
+    "competency_id": "C03_VARIABLE",
+    "mastery": 0.78,
+    "confidence": 0.72,
+    "attempt_count": 5,
+    "last_misconception_code": null,
+    "updated_at": "2026-07-18T10:00:00+07:00"
+  },
+  {
+    "learner_id": "S002",
+    "competency_id": "C07_IF_ELSE",
+    "mastery": 0.75,
+    "confidence": 0.7,
+    "attempt_count": 4,
+    "last_misconception_code": null,
+    "updated_at": "2026-07-18T10:00:00+07:00"
+  },
+  {
+    "learner_id": "S002",
+    "competency_id": "C09_WHILE",
+    "mastery": 0.58,
+    "confidence": 0.35,
+    "attempt_count": 1,
+    "last_misconception_code": "WHILE_CONDITION_CONFUSION",
+    "updated_at": "2026-07-18T10:00:00+07:00"
+  },
+  {
+    "learner_id": "S003",
+    "competency_id": "C03_VARIABLE",
+    "mastery": 0.9,
+    "confidence": 0.85,
+    "attempt_count": 8,
+    "last_misconception_code": null,
+    "updated_at": "2026-07-18T10:05:00+07:00"
+  },
+  {
+    "learner_id": "S003",
+    "competency_id": "C07_IF_ELSE",
+    "mastery": 0.86,
+    "confidence": 0.82,
+    "attempt_count": 7,
+    "last_misconception_code": null,
+    "updated_at": "2026-07-18T10:05:00+07:00"
+  },
+  {
+    "learner_id": "S003",
+    "competency_id": "C09_WHILE",
+    "mastery": 0.82,
+    "confidence": 0.86,
+    "attempt_count": 5,
+    "last_misconception_code": null,
+    "updated_at": "2026-07-18T10:40:00+07:00"
+  },
+  {
+    "learner_id": "S004",
+    "competency_id": "C10_LIST",
+    "mastery": 0.76,
+    "confidence": 0.72,
+    "attempt_count": 5,
+    "last_misconception_code": null,
+    "updated_at": "2026-07-18T10:15:00+07:00"
+  },
+  {
+    "learner_id": "S004",
+    "competency_id": "C11_FOR",
+    "mastery": 0.73,
+    "confidence": 0.68,
+    "attempt_count": 4,
+    "last_misconception_code": null,
+    "updated_at": "2026-07-18T10:15:00+07:00"
+  },
+  {
+    "learner_id": "S004",
+    "competency_id": "C12_AGGREGATION",
+    "mastery": 0.36,
+    "confidence": 0.76,
+    "attempt_count": 3,
+    "last_misconception_code": "ACCUMULATOR_NOT_UPDATED",
+    "updated_at": "2026-07-18T10:15:00+07:00"
+  },
+  {
+    "learner_id": "S005",
+    "competency_id": "C05_TYPE_CONVERSION",
+    "mastery": 0.25,
+    "confidence": 0.25,
+    "attempt_count": 1,
+    "last_misconception_code": "INPUT_NOT_CONVERTED",
+    "updated_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S005",
+    "competency_id": "C07_IF_ELSE",
+    "mastery": 0.25,
+    "confidence": 0.25,
+    "attempt_count": 1,
+    "last_misconception_code": "AND_OR_CONFUSION",
+    "updated_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S005",
+    "competency_id": "C09_WHILE",
+    "mastery": 0.25,
+    "confidence": 0.25,
+    "attempt_count": 1,
+    "last_misconception_code": "WHILE_CONDITION_CONFUSION",
+    "updated_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S006",
+    "competency_id": "C03_VARIABLE",
+    "mastery": 0.592,
+    "confidence": 0.9,
+    "attempt_count": 6,
+    "last_misconception_code": null,
+    "updated_at": "2026-07-18T09:46:53.971603+00:00"
+  },
+  {
+    "learner_id": "S006",
+    "competency_id": "C07_IF_ELSE",
+    "mastery": 0.78,
+    "confidence": 0.74,
+    "attempt_count": 5,
+    "last_misconception_code": null,
+    "updated_at": "2026-07-18T10:25:00+07:00"
+  },
+  {
+    "learner_id": "S006",
+    "competency_id": "C09_WHILE",
+    "mastery": 0.38,
+    "confidence": 0.81,
+    "attempt_count": 4,
+    "last_misconception_code": "COUNTER_NOT_UPDATED",
+    "updated_at": "2026-07-18T10:25:00+07:00"
+  }
+]
