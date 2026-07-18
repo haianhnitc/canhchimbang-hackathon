@@ -24,8 +24,6 @@ import vn.eduone.auth.service.AuthService;
 import vn.eduone.auth.service.JwtService;
 import vn.eduone.auth.service.RefreshTokenService;
 import vn.eduone.logging.LokiLoggerUtil;
-
-import java.util.Map;
 import java.util.UUID;
 
 @Slf4j
@@ -96,7 +94,7 @@ public class AuthController {
 
             // Rotate: revoke old token, issue a fresh pair
             refreshTokenService.revoke(req.getRefreshToken());
-            String newAccess  = jwtService.generateAccessToken(user);
+            String newAccess = jwtService.generateAccessToken(user);
             String newRefresh = refreshTokenService.createRefreshToken(user);
 
             return ResponseEntity.ok(TokenRefreshResponse.builder()
@@ -142,7 +140,9 @@ public class AuthController {
 
     // ─── Request bodies ───────────────────────────────────────────────────────
 
-    @Data @NoArgsConstructor @AllArgsConstructor
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
     public static class RefreshRequest {
         private String refreshToken;
     }

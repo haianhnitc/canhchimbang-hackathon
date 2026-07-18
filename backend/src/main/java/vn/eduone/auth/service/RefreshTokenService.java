@@ -15,7 +15,6 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.LocalDateTime;
 import java.util.HexFormat;
-import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -41,7 +40,7 @@ public class RefreshTokenService {
     @Transactional
     public String createRefreshToken(User user) {
         String rawToken = jwtService.generateRefreshToken(user);
-        String hash     = sha256(rawToken);
+        String hash = sha256(rawToken);
 
         RefreshToken entity = RefreshToken.builder()
                 .userId(user.getId())
@@ -102,8 +101,7 @@ public class RefreshTokenService {
                     lokiLoggerUtil.warn(RefreshTokenService.class,
                             "Attempted to revoke unknown refresh token",
                             lokiLoggerUtil.context("tokenHash", hash));
-                }
-        );
+                });
     }
 
     /** Revokes ALL refresh tokens for a user (logout from all devices). */
