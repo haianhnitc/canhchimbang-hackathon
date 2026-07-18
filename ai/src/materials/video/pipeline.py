@@ -1,0 +1,199 @@
+"""
+pipeline.py (video)
+────────────────────
+End-to-end lecture → video pipeline:
+
+  Step 1 → Content clarification (JSON object): expand the raw lecture_content
+           into a full, detailed lecture (title, objectives, key concepts, body).
+  Step 2 → Timeline planning (JSON array): split the clarified content into
+           ordered segments, each with a narration script + visual notes.
+  Step 3 → Per segment:
+             a. Synthesize narration audio (edge-tts) → real audio duration.
+             b. Generate + self-heal a Manim scene targeting that duration.
+             c. Pad video/audio to matching length, mux into one clip.
+  Step 4 → Concatenate all segment clips, then mix in quiet looping background
+           music under the narration to produce the final video.
+
+Only Step 2's output uses the shared JSON-array retry helper (src.core.json_utils)
+since Step 1 returns a single object; Step 3's Manim retry loop lives in
+manim_codegen.py (code, not JSON, so it needs its own recovery strategy).
+"""
+
+from __future__ import annotations
+
+import json
+import uuid
+from pathlib import Path
+
+from src import config
+from src.core import LLMClient
+from src.core.json_utils import call_with_retry
+
+from . import media_utils, tts
+from .manim_codegen import generate_and_render_scene
+
+PROMPTS_DIR = Path(__file__).parent / "prompts"
+_PHASE_1 = PROMPTS_DIR / "phase_1_content_clarification.md"
+_PHASE_2 = PROMPTS_DIR / "phase_2_timeline.md"
+
+_CLARIFY_REQUIRED_FIELDS = ("title", "learning_objectives", "key_concepts", "clarified_content")
+_TIMELINE_REQUIRED_FIELDS = ["index", "title", "narration_script", "visual_notes"]
+
+_CONTENT_JSON_SYSTEM_PROMPT = (
+    "Bạn là trợ lý tạo nội dung giáo dục. Trả lời CHỈ bằng một JSON object hợp lệ, "
+    "không có markdown fence, không có văn bản nào khác."
+)
+
+
+def _read_prompt(path: Path) -> str:
+    return path.read_text(encoding="utf-8")
+
+
+def _estimate_segment_count(duration_minutes: int) -> int:
+    """Never fewer than 3 (intro/body/summary); see VIDEO_SEGMENT_TARGET_SECONDS
+    for why segments are kept short (one focused idea each, not several)."""
+    return max(3, round(duration_minutes * 60 / config.VIDEO_SEGMENT_TARGET_SECONDS))
+
+
+def _clarify_content(client: LLMClient, topic: str, lecture_content: str, requirement: str) -> dict:
+    prompt = (
+        _read_prompt(_PHASE_1)
+        .replace("{topic}", topic)
+        .replace("{lecture_content}", lecture_content)
+        .replace("{additional_requirements}", requirement)
+    )
+
+    last_exc: Exception | None = None
+    for _ in range(3):
+        try:
+            data = client.call_json(
+                system_prompt=_CONTENT_JSON_SYSTEM_PROMPT,
+                user_prompt=prompt,
+                temperature=config.CONTENT_TEMPERATURE,
+            )
+            missing = [f for f in _CLARIFY_REQUIRED_FIELDS if f not in data]
+            if missing:
+                raise ValueError(f"Content clarification response missing field(s): {missing}")
+            return data
+        except ValueError as exc:
+            last_exc = exc
+
+    raise ValueError(f"Content clarification failed after 3 attempt(s). Last error: {last_exc}")
+
+
+def _build_timeline(client: LLMClient, clarified: dict, duration_minutes: int, requirement: str) -> list[dict]:
+    segment_count = _estimate_segment_count(duration_minutes)
+    prompt = (
+        _read_prompt(_PHASE_2)
+        .replace("{title}", clarified["title"])
+        .replace("{learning_objectives}", json.dumps(clarified["learning_objectives"], ensure_ascii=False))
+        .replace("{key_concepts}", json.dumps(clarified["key_concepts"], ensure_ascii=False))
+        .replace("{clarified_content}", clarified["clarified_content"])
+        .replace("{duration_minutes}", str(duration_minutes))
+        .replace("{target_segment_count}", str(segment_count))
+        .replace("{additional_requirements}", requirement)
+    )
+    return call_with_retry(client, prompt, "Timeline", _TIMELINE_REQUIRED_FIELDS)
+
+
+def run_pipeline(
+    topic: str,
+    lecture_content: str,
+    duration_minutes: int,
+    requirement: str | None = None,
+    voice: str | None = None,
+    client: LLMClient | None = None,
+) -> dict:
+    """
+    Execute the full lecture → video pipeline and return a manifest dict:
+      {job_id, title, learning_objectives, segments, output_path, total_duration_seconds}
+
+    Raises ValueError if content/timeline generation or any segment's Manim
+    render exhausts its retries.
+    """
+    client = client or LLMClient()
+    requirement = requirement or ""
+
+    clarified = _clarify_content(client, topic, lecture_content, requirement)
+    timeline = _build_timeline(client, clarified, duration_minutes, requirement)
+
+    job_id = uuid.uuid4().hex[:10]
+    # Must be absolute: render_scene() runs manim with cwd=job_dir, so a
+    # relative job_dir would get re-joined onto itself for any path built
+    # from it (e.g. "output/videos/<id>/scenes/x.py" resolved against a cwd
+    # of ".../output/videos/<id>" becomes ".../output/videos/<id>/output/videos/<id>/scenes/x.py").
+    job_dir = (config.VIDEO_OUTPUT_DIR / job_id).resolve()
+    job_dir.mkdir(parents=True, exist_ok=True)
+
+    segments_out: list[dict] = []
+    clip_paths: list[Path] = []
+    cursor = 0.0
+
+    for seg in timeline:
+        index = seg["index"]
+        title = seg.get("title", f"Segment {index}")
+        narration = seg["narration_script"]
+        visual_notes = seg.get("visual_notes", "")
+
+        audio_path = job_dir / "audio" / f"segment_{index}.mp3"
+        tts.synthesize(narration, audio_path, voice)
+        audio_duration = media_utils.probe_duration(audio_path)
+
+        video_path, _code, attempts = generate_and_render_scene(
+            client=client,
+            segment={"title": title, "narration_script": narration, "visual_notes": visual_notes},
+            target_duration=audio_duration,
+            job_dir=job_dir,
+            index=index,
+        )
+
+        # Never let the video cut narration short: the final clip is always
+        # at least as long as the audio (video is padded up if it fell short).
+        video_duration = media_utils.probe_duration(video_path)
+        final_duration = max(video_duration, audio_duration)
+
+        padded_video = job_dir / "padded" / f"segment_{index}.mp4"
+        padded_audio = job_dir / "padded" / f"segment_{index}.aac"
+        media_utils.pad_video_to_duration(video_path, final_duration, padded_video)
+        media_utils.pad_audio_to_duration(audio_path, final_duration, padded_audio)
+
+        clip_path = job_dir / "clips" / f"segment_{index}.mp4"
+        media_utils.mux_video_audio(padded_video, padded_audio, clip_path)
+
+        start_time, cursor = cursor, cursor + final_duration
+
+        segments_out.append({
+            "index": index,
+            "title": title,
+            "narration_script": narration,
+            "visual_notes": visual_notes,
+            "planned_duration_seconds": seg.get("planned_duration_seconds"),
+            "audio_duration_seconds": round(audio_duration, 2),
+            "video_duration_seconds": round(final_duration, 2),
+            "start_time_seconds": round(start_time, 2),
+            "end_time_seconds": round(cursor, 2),
+            "render_attempts": attempts,
+            "manim_scene_path": str((job_dir / "scenes" / f"segment_{index}.py").resolve()),
+            "clip_path": str(clip_path.resolve()),
+        })
+        clip_paths.append(clip_path)
+
+    concat_path = job_dir / "concat.mp4"
+    media_utils.concat_clips(clip_paths, concat_path)
+
+    final_path = job_dir / "final.mp4"
+    media_utils.add_background_music(
+        concat_path,
+        config.BACKGROUND_MUSIC_PATH,
+        final_path,
+        volume=config.BACKGROUND_MUSIC_VOLUME,
+    )
+
+    return {
+        "job_id": job_id,
+        "title": clarified["title"],
+        "learning_objectives": clarified["learning_objectives"],
+        "segments": segments_out,
+        "output_path": str(final_path.resolve()),
+        "total_duration_seconds": round(cursor, 2),
+    }
