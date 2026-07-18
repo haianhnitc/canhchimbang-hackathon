@@ -3,4 +3,5 @@ __pycache__/
 *.py[cod]
 AGENTS.md
 .env
-output/
+.claude
+/artifacts/
