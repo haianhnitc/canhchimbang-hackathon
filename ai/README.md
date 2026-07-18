@@ -323,21 +323,22 @@ inside `metadata`.
 
 ### `POST /recommendations/generate`
 
-Analyzes a student's pre-course onboarding survey answers and returns a personalized
-learner profile + study plan. Request body:
+Analyzes a student's onboarding survey answers — taken once at signup, before the
+student has picked any course — and returns a personalized learner profile + study
+plan. Request body:
 
 ```json
 {
-  "survey_text": "Q01|Em thuộc nhóm tuổi nào?||15–16\nQ02|Em đang học lớp nào?||Lớp 10\n...",
-  "course_name": "Nhập môn lập trình Python"
+  "survey_text": "Q01|Em thuộc nhóm tuổi nào?||15–16\nQ02|Em đang học lớp nào?||Lớp 10\n..."
 }
 ```
 
 `survey_text` is the raw onboarding survey, one answered question per line —
 `Q<id>|<question>|<code snippet or empty>|<answer>`, multi-choice answers
 `;`-separated (this is the format the frontend's `PreCourseSurvey` component's
-`Q01`–`Q20` answers serialize to). `course_name` defaults to
-`"Nhập môn lập trình Python"` if omitted.
+`Q01`–`Q20` answers serialize to). There's no `course_name`/course identifier in
+the request — this recommendation is a general programming-learning-path
+suggestion, not tied to any specific course's name or content.
 
 Successful response:
 
@@ -617,8 +618,8 @@ this is a single LLM call (`run_pipeline()` in
 [pipeline.py](src/materials/recommendation/pipeline.py)), not a multi-step chain.
 
 ```
-Step 1 →  The raw survey_text (Q01-Q20 pipe-delimited answers) + course_name are
-          injected into prompts/recommendation.md, which instructs the model to:
+Step 1 →  The raw survey_text (Q01-Q20 pipe-delimited answers) is injected into
+          prompts/recommendation.md, which instructs the model to:
             - read every answer (profile, experience, availability, goals, interests,
               learning style, stated risks, confidence score)
             - independently judge the Q17-Q20 code-diagnostic answers as right/wrong

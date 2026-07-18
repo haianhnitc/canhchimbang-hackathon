@@ -11,14 +11,11 @@ class GenerateRecommendationRequest(BaseModel):
     survey_text: str = Field(
         ..., min_length=1,
         description=(
-            "Raw pre-course onboarding survey, one answered question per line: "
+            "Raw onboarding survey, taken once at signup before the student has "
+            "picked any course. One answered question per line: "
             "'Q<id>|<question>|<code snippet or empty>|<answer>'. Multiple-choice "
             "answers are ';'-separated."
         ),
-    )
-    course_name: Optional[str] = Field(
-        default=None,
-        description="Name of the course the student is onboarding into.",
     )
 
 
@@ -42,16 +39,16 @@ class RecommendationData(BaseModel):
     )
     estimated_completion_weeks: int = Field(
         ..., ge=1,
-        description="Estimated number of weeks to complete the course at the recommended pace.",
+        description="Estimated number of weeks to complete the recommended learning path at that pace.",
     )
     study_plan: list[StudyPlanStage] = Field(..., min_length=1)
     recommended_projects: list[str] = Field(
         ..., min_length=1,
-        description="End-of-course project ideas tailored to the student's stated goals/interests.",
+        description="End-goal project ideas tailored to the student's stated goals/interests.",
     )
     focus_topics: list[str] = Field(
         ..., min_length=1,
-        description="Topics to lean into during the course based on the student's interests.",
+        description="Topics to lean into throughout the learning path based on the student's interests.",
     )
 
 

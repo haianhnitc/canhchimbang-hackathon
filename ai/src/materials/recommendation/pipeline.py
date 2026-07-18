@@ -9,9 +9,8 @@ self-repair retry loop if the model's JSON doesn't validate against the
 response schema (mirrors the slide pipeline's validator-retry pattern).
 
 Data flow:
-  Prompt (survey_text + course_name) → LLM JSON → validated against
-  RecommendationData → return, or retry once with the validation error fed
-  back to the model.
+  Prompt (survey_text) → LLM JSON → validated against RecommendationData →
+  return, or retry once with the validation error fed back to the model.
 """
 
 from __future__ import annotations
@@ -42,7 +41,6 @@ def _read_prompt(path: Path) -> str:
 
 def run_pipeline(
     survey_text: str,
-    course_name: str,
     client: LLMClient | None = None,
 ) -> RecommendationData:
     """
@@ -59,7 +57,6 @@ def run_pipeline(
     )
     user_prompt = (
         _read_prompt(_RECOMMENDATION_PROMPT)
-        .replace("{course_name}", course_name)
         .replace("{survey_text}", survey_text)
     )
 
