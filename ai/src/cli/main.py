@@ -19,9 +19,10 @@ from pathlib import Path
 from src.materials.exam.schemas import GenerateExamRequest
 from src.materials.exam.service import generate_exam
 from src.materials.slide.manifest_writer import generate_manifest, save_manifest
-from src.materials.slide.registry import TEMPLATES_DIR
+from src.materials.slide.registry import TEMPLATES_DIR, resolve_template
+from src.materials.slide.renderer import render_deck
 from src.materials.slide.schemas import GenerateSlideRequest, LessonInput
-from src.materials.slide.service import plan_slide_deck, render_slide_plan
+from src.materials.slide.service import plan_slide_deck
 from src.materials.video.schemas import GenerateVideoRequest
 from src.materials.video.service import generate_video
 
@@ -137,7 +138,9 @@ def _run_slide(args: argparse.Namespace) -> None:
     )
     try:
         plan = plan_slide_deck(request)
-        deck_bytes, artifact_path = render_slide_plan(plan)
+        # CLI renders locally only — the /slides/generate API path additionally
+        # uploads to Cloudinary (render_slide_plan), which this offline tool skips.
+        deck_bytes = render_deck(plan, resolve_template(plan.template_id))
     except (ValueError, KeyError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         sys.exit(1)
@@ -145,7 +148,6 @@ def _run_slide(args: argparse.Namespace) -> None:
     with open(args.output, "wb") as f:
         f.write(deck_bytes)
     print(f"Slides saved to: {args.output}", file=sys.stderr)
-    print(f"Artifact copy saved to: {artifact_path}", file=sys.stderr)
 
 
 def _run_template(args: argparse.Namespace) -> None:
