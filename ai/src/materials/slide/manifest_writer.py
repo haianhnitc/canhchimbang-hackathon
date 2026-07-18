@@ -126,4 +126,10 @@ def save_manifest(manifest: TemplateManifest, path: Path) -> None:
 
 
 def load_manifest(path: Path) -> TemplateManifest:
-    return TemplateManifest.model_validate_json(path.read_text(encoding="utf-8"))
+    manifest = TemplateManifest.model_validate_json(path.read_text(encoding="utf-8"))
+    # The stored pptx_path may be a non-portable string (e.g. a Windows-style,
+    # relative path written when the manifest was authored). The .pptx always
+    # sits next to its .manifest.json, so resolve it from the manifest's own
+    # location — works on any OS and regardless of the current working directory.
+    manifest.pptx_path = path.with_name(path.name.replace(".manifest.json", ".pptx"))
+    return manifest
