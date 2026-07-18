@@ -72,7 +72,24 @@ class SlidePlan(BaseModel):
 # ── Response ───────────────────────────────────────────────────────────────────
 
 class SlideResponse(BaseModel):
-    """Fixed API response model for error cases (success streams pptx bytes instead)."""
+    """
+    Fixed API response model for POST /slides/generate (success and failure).
+
+    Mirrors the video service's VideoResponse: the AI renders the deck, uploads
+    the .pptx to Cloudinary itself, and hands the backend only the URL +
+    metadata — the backend persists this and never touches the file bytes.
+    """
     status_code: int
     message: str
-    data: Optional[list] = Field(default=None)
+    job_id: Optional[str] = Field(default=None, description="Render job id (also the Cloudinary public_id)")
+    asset: Optional[dict] = Field(
+        default=None,
+        description=(
+            "Cloudinary upload result: {provider, url, public_id, resource_type, "
+            "bytes, format, duration_seconds, width, height}"
+        ),
+    )
+    metadata: Optional[dict] = Field(
+        default=None,
+        description="Type-specific extras for the backend to store as JSON: {template_id, slide_count}",
+    )
