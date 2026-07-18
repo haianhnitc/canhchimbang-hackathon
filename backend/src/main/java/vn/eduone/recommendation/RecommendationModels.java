@@ -2,7 +2,6 @@ package vn.eduone.recommendation;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.JsonNode;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -38,10 +37,11 @@ public final class RecommendationModels {
 
         /**
          * Structured recommendation (learner_profile, weekly_study_hours,
-         * study_plan, recommended_projects, focus_topics). Kept as a raw node and
-         * passed straight through to the frontend so the backend never breaks when
-         * the AI adds or renames fields.
+         * study_plan, recommended_projects, focus_topics). Held as a plain Object
+         * (Jackson maps it to a Map/List) and passed straight through to the
+         * frontend, so the backend never breaks when the AI adds or renames fields
+         * — and it serializes back to real JSON rather than a JsonNode's bean shape.
          */
-        private JsonNode data;
+        private Object data;
     }
 }

@@ -1,6 +1,5 @@
 package vn.eduone.recommendation.controller;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -28,7 +27,7 @@ public class RecommendationController {
     public ResponseEntity<RecommendationResponseDTO> generate(
             @Valid @RequestBody GenerateRecommendationRequestDTO request) {
 
-        JsonNode data = recommendationService.recommend(request.getSurveyText());
+        Object data = recommendationService.recommend(request.getSurveyText());
         return ResponseEntity.ok(RecommendationResponseDTO.builder()
                 .statusCode(200)
                 .message("success")
