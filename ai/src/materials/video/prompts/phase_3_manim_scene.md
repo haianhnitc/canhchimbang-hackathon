@@ -47,6 +47,12 @@ visual_notes (mô tả những gì cần thể hiện trên màn hình):
   TUYỆT ĐỐI KHÔNG dùng màu tối/xỉn cho chữ (ví dụ không tự pha `color="#2d4a2d"` hay các mã màu
   xám-xanh tối tương tự) — kể cả với comment code (`# ...`), vẫn phải dùng một trong các màu
   sáng ở trên (ví dụ `GREEN` hoặc `GREEN_B`), KHÔNG dùng xanh lá tối/xỉn dễ bị chìm vào nền.
+  KHÔNG dùng hậu tố `_D`/`_E` của bất kỳ màu nào (các hậu tố này TỐI hơn, không phải sáng hơn).
+  KHÔNG dùng `.set_opacity(...)`/`.fade(...)` với giá trị làm mờ chữ xuống dưới 0.7 để "làm mờ"
+  hay "giảm nhấn mạnh" một dòng chữ (ví dụ để phân biệt comment với code) — dù màu vẫn là màu
+  sáng, opacity thấp (như 0.25) khiến chữ gần như biến mất trên nền đen. Muốn giảm nhấn mạnh
+  một dòng chữ, hãy dùng cỡ chữ nhỏ hơn hoặc màu xám sáng (`GRAY_A`/`GRAY_B`, KHÔNG phải `GRAY_D`/
+  `GRAY_E`) thay vì giảm opacity.
 - KHÔNG cố vẽ lại logo/biểu tượng thương hiệu thật (ví dụ logo Google, Uber...) bằng các hình
   khối/`Text` cơ bản của Manim — kết quả luôn bị vỡ hình, chồng chữ lem nhem vì đó không phải
   việc Manim làm tốt. Nếu cần nhắc đến tên thương hiệu, chỉ cần viết tên bằng `Text` bình
@@ -56,6 +62,11 @@ visual_notes (mô tả những gì cần thể hiện trên màn hình):
     mobject nào đang hiển thị — dùng `.arrange(...)`, `.next_to(..., buff=...)`,
     `VGroup(...).arrange(DOWN, buff=0.3)` để xếp các phần tử cách nhau đủ khoảng trống thay vì
     tự tính toạ độ tay.
+  + Khi ghép nhiều `Text(...)` cạnh nhau bằng `.arrange(RIGHT, ...)` (ví dụ code và comment trên
+    cùng một dòng): KHÔNG dùng `buff=0` và KHÔNG trông chờ dấu cách ở cuối chuỗi (ví dụ
+    `Text('x = 10  ')`) để tạo khoảng cách — Manim cắt bỏ khoảng trắng thừa khi tính kích thước
+    của `Text`, nên `buff=0` sẽ khiến hai `Text` dính sát nhau dù chuỗi có dấu cách. Luôn dùng
+    `buff` dương rõ ràng, ví dụ `.arrange(RIGHT, buff=0.3)`.
   + Mọi mobject PHẢI nằm trong khung hình: `config.frame_width` (~14.2) và `config.frame_height`
     (~8.0) là kích thước khung. KHÔNG tự phán đoán "dòng này chắc vừa khung" — dòng code hoặc
     câu văn bản dài (ví dụ `tuoi = int(input("Nhập tuổi của bạn: "))`) rất dễ ước lượng sai và
