@@ -15,9 +15,14 @@ SKELETON_TEMPERATURE: float = 0.5   # More deterministic for structure
 ANSWER_TEMPERATURE: float = 0.3     # Low temp for answer accuracy
 EXPLANATION_TEMPERATURE: float = 0.4
 
-MAX_TOKENS: int = 4096 
+MAX_TOKENS: int = 4096
 EXPLANATION_MAX_TOKENS: int = 1024   # Hard cap for explanation step
 EXPLANATION_MAX_COT_CHARS: int = 800  # Prompt-level instruction limit for chain_of_thought
+
+# ── Onboarding recommendation pipeline (materials/recommendation) ────────────
+RECOMMENDATION_TEMPERATURE: float = 0.6  # some creativity in phrasing/plan, still grounded
+RECOMMENDATION_MAX_TOKENS: int = 2048
+RECOMMENDATION_REGEN_LIMIT: int = 2  # retries on invalid/incomplete JSON before giving up
 
 # ── Pipeline behaviour ────────────────────────────────────────────────────────
 # When Answer 1 ≠ Answer 2, what should the pipeline do?
