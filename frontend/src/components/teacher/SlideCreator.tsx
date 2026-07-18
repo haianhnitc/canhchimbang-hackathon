@@ -28,6 +28,8 @@ interface SlidePlanItem {
 
 interface SlidePlan {
   template_id: string;
+  num_slides: number;
+  num_slide_sections: number;
   slides: SlidePlanItem[];
 }
 
@@ -63,7 +65,12 @@ async function readError(response: Response, fallback: string) {
     const body = await response.json() as { error?: string; message?: string; detail?: string };
     return body.message ?? body.detail ?? body.error ?? fallback;
   } catch {
-    return fallback;
+    try {
+      const text = await response.text();
+      return text || fallback;
+    } catch {
+      return fallback;
+    }
   }
 }
 
@@ -78,8 +85,23 @@ function getSlideTitle(slide: SlidePlanItem, index: number) {
   return title || `Slide ${index + 1}`;
 }
 
+function countSlideSections(slides: SlidePlanItem[]) {
+  return slides.filter(slide => slide.layout_id === "section_header").length;
+}
+
+function normalizeSlidePlan(rawPlan: SlidePlan) {
+  const slideCount = rawPlan.slides?.length ?? 0;
+  const sectionCount = countSlideSections(rawPlan.slides ?? []);
+  return {
+    ...rawPlan,
+    num_slides: rawPlan.num_slides ?? slideCount,
+    num_slide_sections: rawPlan.num_slide_sections ?? Math.max(1, sectionCount),
+  };
+}
+
 export default function SlideCreator({ sectionId, sectionTitle, accessToken, onBack, onCompleted }: SlideCreatorProps) {
   const [numSlides, setNumSlides] = useState(6);
+  const [numSlideSections, setNumSlideSections] = useState(1);
   const [stylePrompt, setStylePrompt] = useState(styleOptions[0].value);
   const [customStyle, setCustomStyle] = useState("");
   const [plan, setPlan] = useState<SlidePlan | null>(null);
@@ -93,12 +115,6 @@ export default function SlideCreator({ sectionId, sectionTitle, accessToken, onB
     setIsPlanning(true);
     setError("");
     try {
-      const payload = {
-        sectionId,
-        numSlides,
-        stylePrompt: customStyle.trim() ? `${stylePrompt}. Yêu cầu bổ sung: ${customStyle.trim()}` : stylePrompt,
-        templateId: "lesson_default",
-      };
       const response = await fetch(`${API_BASE_URL}/slide-generation/plan`, {
         method: "POST",
         headers: {
@@ -106,16 +122,19 @@ export default function SlideCreator({ sectionId, sectionTitle, accessToken, onB
           "Authorization": `Bearer ${accessToken}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+          sectionId,
+          numSlides,
+          numSlideSections,
+          stylePrompt: customStyle.trim() ? `${stylePrompt}. Yêu cầu bổ sung: ${customStyle.trim()}` : stylePrompt,
+          templateId: "lesson_default",
+        }),
       });
-      if (!response.ok) {
-        const message = await readError(response, "Không thể tạo kế hoạch slide.");
-        throw new Error(message);
-      }
+      if (!response.ok) throw new Error(await readError(response, "Không thể tạo kế hoạch slide."));
 
       const result = await response.json() as SlidePlan;
       if (!result.slides?.length) throw new Error("Backend không trả về slide nào trong kế hoạch.");
-      setPlan(result);
+      setPlan(normalizeSlidePlan(result));
       setActiveSlide(0);
       setGeneratedSlide(null);
     } catch (caughtError) {
@@ -161,7 +180,7 @@ export default function SlideCreator({ sectionId, sectionTitle, accessToken, onB
     setIsGenerating(true);
     setError("");
     try {
-      const payload = { sectionId, plan };
+      const normalizedPlan = normalizeSlidePlan(plan);
       const response = await fetch(`${API_BASE_URL}/slide-generation/generate`, {
         method: "POST",
         headers: {
@@ -169,12 +188,9 @@ export default function SlideCreator({ sectionId, sectionTitle, accessToken, onB
           "Authorization": `Bearer ${accessToken}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ sectionId, plan: normalizedPlan }),
       });
-      if (!response.ok) {
-        const message = await readError(response, "Không thể tạo file slide.");
-        throw new Error(message);
-      }
+      if (!response.ok) throw new Error(await readError(response, "Không thể tạo file slide."));
 
       const result = await response.json() as GeneratedSlide;
       if (result.status === "FAILED") throw new Error(result.errorMessage || "Tạo slide thất bại.");
@@ -250,7 +266,7 @@ export default function SlideCreator({ sectionId, sectionTitle, accessToken, onB
     <div className="overflow-hidden rounded-3xl border border-[#dfd8f5] bg-white/90 shadow-[0_20px_55px_#5b4e8318]">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#e9e4f5] bg-gradient-to-r from-[#f3efff] via-white to-[#fff0f8] px-6 py-5"><div className="flex items-center gap-3"><Button icon={<ArrowLeftOutlined />} onClick={onBack} aria-label="Quay lại" /><span className="grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-[#7864f4] to-[#e868b5] text-xl text-white shadow-lg"><FilePptOutlined /></span><div><span className="text-[11px] font-bold tracking-[0.16em] text-[var(--purple)]">AI SLIDE STUDIO</span><h3 className="mb-0 mt-1 text-xl font-semibold text-[#303b53]">Tạo Slide cho {sectionTitle}</h3></div></div><Tag color="purple">2 bước</Tag></div>
       <div className="grid gap-7 p-6 lg:grid-cols-[1fr_300px]">
-        <section><h4 className="m-0 text-lg font-semibold text-[#354159]">Thiết lập bài trình chiếu</h4><p className="mt-2 text-sm leading-6 text-[#7a859b]">Backend tự lấy summary/content của section. Bạn chỉ cần chọn số lượng và phong cách thể hiện.</p>{error && <Alert className="mt-5" type="error" showIcon title={error} closable onClose={() => setError("")} />}<div className="mt-6 space-y-6"><label className="block"><span className="mb-2 block text-sm font-semibold text-[#4d5870]">Số lượng slide</span><InputNumber className="!w-full" size="large" min={1} max={20} value={numSlides} onChange={value => setNumSlides(value ?? 6)} /></label><label className="block"><span className="mb-2 block text-sm font-semibold text-[#4d5870]">Phong cách trình bày</span><Select className="w-full" size="large" value={stylePrompt} options={styleOptions} onChange={setStylePrompt} /></label><label className="block"><span className="mb-2 block text-sm font-semibold text-[#4d5870]">Yêu cầu bổ sung <span className="font-normal text-[#9aa2b2]">(không bắt buộc)</span></span><Input.TextArea value={customStyle} onChange={event => setCustomStyle(event.target.value)} placeholder="Ví dụ: Màu sắc trẻ trung, tập trung vào ví dụ Python, hạn chế đoạn văn dài..." autoSize={{ minRows: 5, maxRows: 10 }} maxLength={1000} showCount /></label><Button className="!h-12 !font-bold" type="primary" block icon={<RocketOutlined />} onClick={() => void createPlan()}>Tạo kế hoạch Slide</Button></div></section>
+        <section><h4 className="m-0 text-lg font-semibold text-[#354159]">Thiết lập bài trình chiếu</h4><p className="mt-2 text-sm leading-6 text-[#7a859b]">Backend tự lấy summary/content của section. Bạn chỉ cần chọn số lượng slide, số chương và phong cách thể hiện.</p>{error && <Alert className="mt-5" type="error" showIcon title={error} closable onClose={() => setError("")} />}<div className="mt-6 space-y-6"><label className="block"><span className="mb-2 block text-sm font-semibold text-[#4d5870]">Số lượng slide</span><InputNumber className="!w-full" size="large" min={6} max={20} value={numSlides} onChange={value => setNumSlides(value ?? 6)} /></label><label className="block"><span className="mb-2 block text-sm font-semibold text-[#4d5870]">Số chương (num_slide_sections)</span><InputNumber className="!w-full" size="large" min={1} max={10} value={numSlideSections} onChange={value => setNumSlideSections(value ?? 1)} /></label><label className="block"><span className="mb-2 block text-sm font-semibold text-[#4d5870]">Phong cách trình bày</span><Select className="w-full" size="large" value={stylePrompt} options={styleOptions} onChange={setStylePrompt} /></label><label className="block"><span className="mb-2 block text-sm font-semibold text-[#4d5870]">Yêu cầu bổ sung <span className="font-normal text-[#9aa2b2]">(không bắt buộc)</span></span><Input.TextArea value={customStyle} onChange={event => setCustomStyle(event.target.value)} placeholder="Ví dụ: Màu sắc trẻ trung, tập trung vào ví dụ Python, hạn chế đoạn văn dài..." autoSize={{ minRows: 5, maxRows: 10 }} maxLength={1000} showCount /></label><Button className="!h-12 !font-bold" type="primary" block icon={<RocketOutlined />} onClick={() => void createPlan()}>Tạo kế hoạch Slide</Button></div></section>
         <aside className="h-fit rounded-3xl bg-gradient-to-br from-[#6f52d9] via-[#8567e9] to-[#d967ae] p-6 text-white shadow-xl shadow-[#7146ef24]"><FilePptOutlined className="text-4xl" /><h4 className="mb-0 mt-5 text-lg font-semibold">Quy trình thông minh</h4><div className="mt-5 space-y-5">{[{ step: "01", title: "AI lập kế hoạch", text: "Phân tích nội dung và chọn layout phù hợp." }, { step: "02", title: "Bạn kiểm duyệt", text: "Chỉnh tiêu đề, bullet và thứ tự từng slide." }, { step: "03", title: "Xuất PowerPoint", text: "Render và lưu file trực tiếp vào section." }].map(item => <div className="flex gap-3" key={item.step}><span className="grid size-8 shrink-0 place-items-center rounded-xl bg-white/15 text-[10px] font-bold">{item.step}</span><div><strong className="block text-sm">{item.title}</strong><span className="mt-1 block text-xs leading-5 text-white/70">{item.text}</span></div></div>)}</div></aside>
       </div>
     </div>
