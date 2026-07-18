@@ -5,11 +5,13 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { API_BASE_URL, useAuth } from "@/src/auth/AuthContext";
 import SlideCreator from "@/src/components/teacher/SlideCreator";
+import type { GeneratedSlide } from "@/src/components/teacher/SlideCreator";
 import TeacherCourseSidebar from "@/src/components/teacher/TeacherCourseSidebar";
 import VideoCreator from "@/src/components/teacher/VideoCreator";
 import type { GeneratedVideo } from "@/src/components/teacher/VideoCreator";
+import SectionQuizCreator from "@/src/components/teacher/SectionQuizCreator";
 import StudentLayout from "@/src/layouts/StudentLayout";
-import type { CourseMaterial, CourseMaterialType, CourseOutlineItem, LessonResponse, LessonSectionResponse, TeacherCourseSection } from "@/src/types/teacher";
+import type { CourseMaterial, CourseOutlineItem, LessonResponse, LessonSectionResponse, QuizQuestionResponse, TeacherCourseSection } from "@/src/types/teacher";
 
 const materialOptions = [
   { type: "video" as const, title: "Video", description: "Tải lên hoặc tạo bài giảng video", icon: VideoCameraOutlined, colors: "from-[#7864f4] to-[#9c8cff]", shadow: "shadow-[#7864f42b]" },
@@ -136,6 +138,7 @@ export default function TeacherCoursesPage() {
   const [sectionDraftParents, setSectionDraftParents] = useState<Record<string, string>>({});
   const [slideCreatorOutlineId, setSlideCreatorOutlineId] = useState<string | null>(null);
   const [videoCreatorSectionId, setVideoCreatorSectionId] = useState<string | null>(null);
+  const [quizCreatorSectionId, setQuizCreatorSectionId] = useState<string | null>(null);
   const [isCreateLessonOpen, setIsCreateLessonOpen] = useState(false);
   const [lessonTitle, setLessonTitle] = useState("");
   const [isCreatingLesson, setIsCreatingLesson] = useState(false);
@@ -430,13 +433,6 @@ export default function TeacherCoursesPage() {
     }
   };
 
-  const addMaterial = (type: CourseMaterialType, title: string, content?: string) => {
-    if (!selectedOutline) return;
-    generatedId.current += 1;
-    const newMaterial: CourseMaterial = { id: `${type}-${generatedId.current}`, type, title: `${title} mới`, content };
-    setMaterials(current => ({ ...current, [selectedOutline.id]: [...(current[selectedOutline.id] ?? []), newMaterial] }));
-  };
-
   const saveGeneratedVideo = (sectionId: string, video: GeneratedVideo) => {
     if (!video.url) return;
     const videoMaterial: CourseMaterial = {
@@ -450,6 +446,37 @@ export default function TeacherCoursesPage() {
       ...current,
       [sectionId]: [...(current[sectionId] ?? []).filter(material => material.type !== "video"), videoMaterial],
     }));
+  };
+
+  const saveGeneratedSlide = (sectionId: string, slide: GeneratedSlide) => {
+    if (!slide.url) return;
+    const slideMaterial: CourseMaterial = {
+      id: slide.id,
+      type: "slide",
+      title: "Slide bài giảng",
+      url: slide.url,
+      status: "created",
+    };
+    setMaterials(current => ({
+      ...current,
+      [sectionId]: [...(current[sectionId] ?? []).filter(material => material.type !== "slide"), slideMaterial],
+    }));
+  };
+
+  const saveSectionQuiz = (sectionId: string, questions: QuizQuestionResponse[]) => {
+    setMaterials(current => {
+      const materialsWithoutQuiz = (current[sectionId] ?? []).filter(material => material.type !== "quiz");
+      if (questions.length === 0) return { ...current, [sectionId]: materialsWithoutQuiz };
+
+      const quizMaterial: CourseMaterial = {
+        id: `${sectionId}-quiz`,
+        type: "quiz",
+        title: `Quiz (${questions.length} câu hỏi)`,
+        quiz: questions,
+        status: "created",
+      };
+      return { ...current, [sectionId]: [...materialsWithoutQuiz, quizMaterial] };
+    });
   };
 
   const toggleSetupEditor = (type: TextMaterialType) => {
@@ -581,6 +608,14 @@ export default function TeacherCoursesPage() {
                       </div>
                     </div>
                   </div>
+                ) : quizCreatorSectionId === selectedOutline.id ? (
+                  <SectionQuizCreator
+                    sectionId={selectedOutline.id}
+                    sectionTitle={selectedOutline.title}
+                    accessToken={accessToken ?? ""}
+                    onBack={() => setQuizCreatorSectionId(null)}
+                    onChanged={questions => saveSectionQuiz(selectedOutline.id, questions)}
+                  />
                 ) : videoCreatorSectionId === selectedOutline.id ? (
                   <VideoCreator
                     sectionId={selectedOutline.id}
@@ -590,9 +625,11 @@ export default function TeacherCoursesPage() {
                   />
                 ) : slideCreatorOutlineId === selectedOutline.id ? (
                   <SlideCreator
-                    lessonTitle={selectedOutline.title}
+                    sectionId={selectedOutline.id}
+                    sectionTitle={selectedOutline.title}
+                    accessToken={accessToken ?? ""}
                     onBack={() => setSlideCreatorOutlineId(null)}
-                    onSaveDraft={() => addMaterial("slide", "Slide")}
+                    onCompleted={slide => saveGeneratedSlide(selectedOutline.id, slide)}
                   />
                 ) : selectedOutlineHasChildren ? (
                   <div>
@@ -614,7 +651,11 @@ export default function TeacherCoursesPage() {
                       {materialOptions.map(option => {
                         const Icon = option.icon;
                         return (
-                          <button className={`featured-material-card featured-material-${option.type} group relative overflow-hidden rounded-3xl border border-white bg-white/90 p-5 text-left`} type="button" key={option.type} onClick={() => option.type === "video" ? setVideoCreatorSectionId(selectedOutline.id) : option.type === "slide" ? setSlideCreatorOutlineId(selectedOutline.id) : addMaterial(option.type, option.title)}>
+                          <button className={`featured-material-card featured-material-${option.type} group relative overflow-hidden rounded-3xl border border-white bg-white/90 p-5 text-left`} type="button" key={option.type} onClick={() => {
+                            if (option.type === "video") setVideoCreatorSectionId(selectedOutline.id);
+                            else if (option.type === "slide") setSlideCreatorOutlineId(selectedOutline.id);
+                            else setQuizCreatorSectionId(selectedOutline.id);
+                          }}>
                             <span className="featured-material-shine" aria-hidden="true" />
                             <span className="featured-material-badge"><span aria-hidden="true" /> Nổi bật</span>
                             <span className={`featured-material-icon grid size-12 place-items-center rounded-2xl bg-gradient-to-br ${option.colors} text-xl text-white shadow-lg ${option.shadow}`}><Icon /></span>

@@ -1,182 +1,249 @@
 import {
+  ArrowDownOutlined,
   ArrowLeftOutlined,
+  ArrowUpOutlined,
   CheckCircleFilled,
-  CloudUploadOutlined,
+  CloudDownloadOutlined,
   DeleteOutlined,
-  DownOutlined,
-  EditOutlined,
-  ExportOutlined,
-  EyeOutlined,
-  FilePdfOutlined,
-  FileTextOutlined,
-  LockOutlined,
-  PictureOutlined,
+  FilePptOutlined,
+  LayoutOutlined,
   PlusOutlined,
   ReloadOutlined,
-  SaveOutlined,
-  SafetyCertificateOutlined,
-  UpOutlined,
+  RocketOutlined,
 } from "@ant-design/icons";
-import { Input, Select } from "antd";
+import { Alert, Button, Input, InputNumber, Select, Tag } from "antd";
 import { useState } from "react";
+import { API_BASE_URL } from "@/src/auth/AuthContext";
+import Loading from "@/src/components/shared/Loading";
 
-const steps = ["Thiết lập", "Dàn ý", "Nội dung Slide", "Chất lượng", "Xem trước & Xuất"];
-
-const sourceOptions = [
-  { id: "lms", title: "Nội dung LMS", description: "Dùng nội dung đã có trong khóa học", icon: FileTextOutlined, comingSoon: true },
-  { id: "pdf", title: "PDF / Word", description: "Tải tài liệu từ thiết bị", icon: FilePdfOutlined, comingSoon: true },
-  { id: "transcript", title: "Video transcript", description: "Dán nội dung transcript video", icon: CloudUploadOutlined, comingSoon: true },
-  { id: "text", title: "Nhập văn bản", description: "Nhập hoặc dán nội dung trực tiếp", icon: EditOutlined, comingSoon: false },
-];
-
-const defaultOutline = [
-  "Mở đầu và mục tiêu bài học",
-  "Khái niệm cốt lõi",
-  "Quy trình và ví dụ minh họa",
-  "Bài tập áp dụng",
-  "Tóm tắt và câu hỏi ôn tập",
-];
-
-const initialSlides = [
-  { title: "Sức mạnh của GenAI", content: "Khám phá cách AI tạo sinh thay đổi quy trình sản xuất nội dung và truyền thông.", locked: false },
-  { title: "Mục tiêu bài học", content: "Nhận diện các ứng dụng chính, đánh giá cơ hội và áp dụng GenAI có trách nhiệm.", locked: false },
-  { title: "Khái niệm cốt lõi", content: "GenAI học từ dữ liệu để tạo văn bản, hình ảnh, âm thanh và nhiều loại nội dung mới.", locked: false },
-];
-
-interface SlideCreatorProps {
-  lessonTitle: string;
-  onBack: () => void;
-  onSaveDraft: () => void;
+interface SlidePlaceholder {
+  key: string;
+  content: string[];
 }
 
-export default function SlideCreator({ lessonTitle, onBack, onSaveDraft }: SlideCreatorProps) {
-  const [currentStep, setCurrentStep] = useState(0);
-  const [sourceType, setSourceType] = useState("text");
-  const [sourceText, setSourceText] = useState("");
-  const [slideCount, setSlideCount] = useState("12");
-  const [style, setStyle] = useState("Hiện đại");
-  const [outline, setOutline] = useState(defaultOutline);
-  const [slides, setSlides] = useState(initialSlides);
+interface SlidePlanItem {
+  layout_id: string;
+  placeholders: SlidePlaceholder[];
+}
+
+interface SlidePlan {
+  template_id: string;
+  slides: SlidePlanItem[];
+}
+
+export interface GeneratedSlide {
+  id: string;
+  sectionId: string;
+  status: "PROCESSING" | "COMPLETED" | "FAILED";
+  url: string | null;
+  fileSizeBytes: number | null;
+  errorMessage: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface SlideCreatorProps {
+  sectionId: string;
+  sectionTitle: string;
+  accessToken: string;
+  onBack: () => void;
+  onCompleted: (slide: GeneratedSlide) => void;
+}
+
+const styleOptions = [
+  { value: "Hiện đại, rõ ràng, sử dụng ít chữ và ưu tiên ví dụ trực quan", label: "Hiện đại" },
+  { value: "Tối giản, nhiều khoảng trắng, mỗi slide chỉ truyền tải một thông điệp", label: "Tối giản" },
+  { value: "Học thuật, có cấu trúc chặt chẽ và thuật ngữ chính xác", label: "Học thuật" },
+  { value: "Sinh động, gần gũi với học sinh và có nhiều tình huống minh họa", label: "Sinh động" },
+  { value: "Kể chuyện, dẫn dắt nội dung theo hành trình từ vấn đề đến giải pháp", label: "Kể chuyện" },
+];
+
+async function readError(response: Response, fallback: string) {
+  try {
+    const body = await response.json() as { error?: string; message?: string; detail?: string };
+    return body.message ?? body.detail ?? body.error ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function formatBytes(bytes: number | null) {
+  if (!bytes) return "Tệp PPTX đã được lưu vào section";
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function getSlideTitle(slide: SlidePlanItem, index: number) {
+  const title = slide.placeholders.find(item => /title|heading/i.test(item.key))?.content?.find(Boolean);
+  return title || `Slide ${index + 1}`;
+}
+
+export default function SlideCreator({ sectionId, sectionTitle, accessToken, onBack, onCompleted }: SlideCreatorProps) {
+  const [numSlides, setNumSlides] = useState(6);
+  const [stylePrompt, setStylePrompt] = useState(styleOptions[0].value);
+  const [customStyle, setCustomStyle] = useState("");
+  const [plan, setPlan] = useState<SlidePlan | null>(null);
   const [activeSlide, setActiveSlide] = useState(0);
-  const [draftSaved, setDraftSaved] = useState(false);
-  const [qualityChecked, setQualityChecked] = useState(false);
-  const [notice, setNotice] = useState("");
+  const [generatedSlide, setGeneratedSlide] = useState<GeneratedSlide | null>(null);
+  const [isPlanning, setIsPlanning] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [error, setError] = useState("");
 
-  const selectSource = (id: string) => {
-    setSourceType(id);
+  const createPlan = async () => {
+    setIsPlanning(true);
+    setError("");
+    try {
+      const response = await fetch(`${API_BASE_URL}/slide-generation/plan`, {
+        method: "POST",
+        headers: {
+          "Accept": "application/json",
+          "Authorization": `Bearer ${accessToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          sectionId,
+          numSlides,
+          stylePrompt: customStyle.trim() ? `${stylePrompt}. Yêu cầu bổ sung: ${customStyle.trim()}` : stylePrompt,
+          templateId: "lesson_default",
+        }),
+      });
+      if (!response.ok) throw new Error(await readError(response, "Không thể tạo kế hoạch slide."));
+
+      const result = await response.json() as SlidePlan;
+      if (!result.slides?.length) throw new Error("Backend không trả về slide nào trong kế hoạch.");
+      setPlan(result);
+      setActiveSlide(0);
+      setGeneratedSlide(null);
+    } catch (caughtError) {
+      setError(caughtError instanceof Error ? caughtError.message : "Không thể tạo kế hoạch slide.");
+    } finally {
+      setIsPlanning(false);
+    }
   };
 
-  const moveOutline = (index: number, direction: -1 | 1) => {
-    const target = index + direction;
-    if (target < 0 || target >= outline.length) return;
-    setOutline(current => {
-      const next = [...current];
-      [next[index], next[target]] = [next[target], next[index]];
-      return next;
+  const updatePlaceholder = (placeholderIndex: number, content: string) => {
+    setPlan(current => current ? {
+      ...current,
+      slides: current.slides.map((slide, slideIndex) => slideIndex === activeSlide ? {
+        ...slide,
+        placeholders: slide.placeholders.map((placeholder, index) => index === placeholderIndex
+          ? { ...placeholder, content: content.split("\n") }
+          : placeholder),
+      } : slide),
+    } : null);
+  };
+
+  const moveSlide = (from: number, direction: -1 | 1) => {
+    if (!plan) return;
+    const to = from + direction;
+    if (to < 0 || to >= plan.slides.length) return;
+    setPlan(current => {
+      if (!current) return current;
+      const slides = [...current.slides];
+      [slides[from], slides[to]] = [slides[to], slides[from]];
+      return { ...current, slides };
     });
+    setActiveSlide(to);
   };
 
-  const updateSlide = (field: "title" | "content", value: string) => {
-    setSlides(current => current.map((slide, index) => index === activeSlide ? { ...slide, [field]: value } : slide));
+  const deleteSlide = (index: number) => {
+    if (!plan || plan.slides.length === 1) return;
+    setPlan(current => current ? { ...current, slides: current.slides.filter((_, slideIndex) => slideIndex !== index) } : null);
+    setActiveSlide(current => Math.max(0, Math.min(current > index ? current - 1 : current, plan.slides.length - 2)));
   };
 
-  const saveDraft = () => {
-    if (!draftSaved) onSaveDraft();
-    setDraftSaved(true);
-    setNotice("Đã lưu bản nháp Slide");
+  const generateSlide = async () => {
+    if (!plan?.slides.length) return;
+    setIsGenerating(true);
+    setError("");
+    try {
+      const response = await fetch(`${API_BASE_URL}/slide-generation/generate`, {
+        method: "POST",
+        headers: {
+          "Accept": "application/json",
+          "Authorization": `Bearer ${accessToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ sectionId, plan }),
+      });
+      if (!response.ok) throw new Error(await readError(response, "Không thể tạo file slide."));
+
+      const result = await response.json() as GeneratedSlide;
+      if (result.status === "FAILED") throw new Error(result.errorMessage || "Tạo slide thất bại.");
+      if (!result.url) throw new Error("Backend đã xử lý nhưng không trả về đường dẫn slide.");
+      setGeneratedSlide(result);
+      onCompleted(result);
+    } catch (caughtError) {
+      setError(caughtError instanceof Error ? caughtError.message : "Không thể tạo file slide.");
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
-  const exportSlide = (format: string) => {
-    setNotice(format === "LMS" ? "Slide đã sẵn sàng để xuất bản lên LMS" : `Đang chuẩn bị file ${format}`);
-  };
+  if (isPlanning) {
+    return (
+      <div className="relative grid min-h-[480px] place-items-center overflow-hidden rounded-3xl border border-[#ddd4fa] bg-gradient-to-br from-[#f6f2ff] via-white to-[#fff0f8] p-8 text-center shadow-[0_18px_50px_#5b4e8315]">
+        <div className="max-w-lg"><span className="mx-auto mb-6 grid size-20 place-items-center rounded-3xl bg-gradient-to-br from-[#7864f4] to-[#e868b5] text-4xl text-white shadow-xl"><LayoutOutlined /></span><Loading size="lg" label="AI đang xây dựng kế hoạch slide..." /><h3 className="mt-7 text-xl font-semibold text-[#354159]">Đang thiết kế mạch nội dung</h3><p className="mt-3 text-sm leading-6 text-[#748099]">AI đang đọc nội dung “{sectionTitle}”, chọn bố cục và phân bổ thông tin cho từng slide.</p></div>
+      </div>
+    );
+  }
+
+  if (isGenerating) {
+    return (
+      <div className="relative grid min-h-[500px] place-items-center overflow-hidden rounded-3xl border border-[#ddd4fa] bg-gradient-to-br from-[#f4f0ff] via-white to-[#fff0f8] p-8 text-center shadow-[0_18px_50px_#5b4e8315]">
+        <div className="absolute inset-x-0 bottom-0 h-2 overflow-hidden bg-[#ece6ff]"><span className="block h-full w-2/5 animate-pulse rounded-full bg-gradient-to-r from-[#7864f4] to-[#e868b5]" /></div>
+        <div className="max-w-lg"><span className="mx-auto mb-6 grid size-20 place-items-center rounded-3xl bg-gradient-to-br from-[#7864f4] to-[#e868b5] text-4xl text-white shadow-xl"><FilePptOutlined /></span><Loading size="lg" label="Đang render file PowerPoint..." /><h3 className="mt-7 text-xl font-semibold text-[#354159]">Slide sắp sẵn sàng</h3><p className="mt-3 text-sm leading-6 text-[#748099]">Hệ thống đang dựng {plan?.slides.length} slide, áp dụng template và tải file lên kho lưu trữ. Vui lòng giữ trang này mở.</p></div>
+      </div>
+    );
+  }
+
+  if (generatedSlide?.url) {
+    return (
+      <div className="overflow-hidden rounded-3xl border border-[#d9d0ff] bg-white/90 shadow-[0_20px_55px_#5b4e8318]">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#ebe7f7] bg-gradient-to-r from-[#f2eeff] to-[#fff0f8] px-6 py-5"><div><span className="flex items-center gap-2 text-xs font-bold text-[#2a9d73]"><CheckCircleFilled /> HOÀN TẤT</span><h3 className="mb-0 mt-1.5 text-xl font-semibold text-[#354159]">Slide bài giảng đã sẵn sàng</h3></div><Button icon={<ArrowLeftOutlined />} onClick={onBack}>Quay lại công cụ</Button></div>
+        <div className="grid gap-6 p-6 md:grid-cols-[220px_1fr]">
+          <div className="grid aspect-[4/3] place-items-center rounded-3xl bg-gradient-to-br from-[#6f52d9] via-[#8a68ed] to-[#e868b5] text-white shadow-xl"><div className="text-center"><FilePptOutlined className="text-6xl" /><strong className="mt-4 block text-lg">PowerPoint</strong><span className="mt-1 block text-xs text-white/75">{plan?.slides.length ?? numSlides} slides</span></div></div>
+          <div className="flex flex-col justify-center"><h4 className="m-0 text-lg font-semibold text-[#354159]">{sectionTitle}</h4><p className="mt-3 text-sm leading-6 text-[#748099]">File đã được liên kết với section và có thể mở hoặc tải xuống để tiếp tục chỉnh sửa trong PowerPoint.</p><div className="mt-2 flex flex-wrap gap-2"><Tag color="purple">{formatBytes(generatedSlide.fileSizeBytes)}</Tag><Tag color="green">{generatedSlide.status}</Tag></div><div className="mt-6 flex flex-wrap gap-3"><Button type="primary" size="large" icon={<CloudDownloadOutlined />} href={generatedSlide.url} target="_blank">Mở / Tải Slide</Button><Button size="large" icon={<ReloadOutlined />} onClick={() => setGeneratedSlide(null)}>Tạo lại</Button></div></div>
+        </div>
+      </div>
+    );
+  }
+
+  if (plan) {
+    const currentSlide = plan.slides[activeSlide];
+    return (
+      <div className="space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-[#ded5ff] bg-gradient-to-r from-[#f4f0ff] via-white to-[#fff1f8] p-5 shadow-[0_14px_40px_#5b4e8312]"><div><span className="text-[11px] font-bold tracking-[0.16em] text-[var(--purple)]">SLIDE STORYBOARD</span><h3 className="mb-0 mt-1.5 text-xl font-semibold text-[#354159]">Kiểm tra và chỉnh sửa kế hoạch</h3></div><div className="flex flex-wrap gap-2"><Tag color="purple">{plan.slides.length} slides</Tag><Tag>{plan.template_id}</Tag></div></div>
+
+        {error && <Alert type="error" showIcon title={error} closable onClose={() => setError("")} />}
+
+        <div className="grid min-h-[520px] gap-5 lg:grid-cols-[270px_1fr]">
+          <aside className="h-fit rounded-3xl border border-[#e1daf5] bg-[#f8f6fd] p-3 lg:sticky lg:top-24">
+            <div className="mb-3 flex items-center justify-between px-2"><span className="text-xs font-bold tracking-wider text-[#71658e]">DANH SÁCH SLIDE</span><Button type="text" size="small" icon={<ReloadOutlined />} onClick={() => void createPlan()} aria-label="Tạo lại kế hoạch" /></div>
+            <div className="max-h-[560px] space-y-2 overflow-y-auto pr-1">{plan.slides.map((slide, index) => <button className={`group w-full rounded-2xl border p-3 text-left transition ${activeSlide === index ? "border-[#a891ed] bg-white shadow-[0_8px_22px_#7146ef18]" : "border-transparent hover:border-[#ddd4f7] hover:bg-white/70"}`} type="button" key={`${slide.layout_id}-${index}`} onClick={() => setActiveSlide(index)}><span className="flex items-center justify-between"><span className="text-[10px] font-bold text-[var(--purple)]">SLIDE {index + 1}</span><LayoutOutlined className="text-[#aca2c3]" /></span><strong className="mt-1.5 line-clamp-2 block text-xs leading-5 text-[#536078]">{getSlideTitle(slide, index)}</strong><span className="mt-1 block truncate text-[10px] text-[#9a93ab]">{slide.layout_id}</span></button>)}</div>
+          </aside>
+
+          <section className="overflow-hidden rounded-3xl border border-[#dfd8f4] bg-white shadow-[0_16px_45px_#5b4e8310]">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#ebe7f5] bg-[#fbfaff] px-5 py-4"><div><span className="text-[10px] font-bold tracking-wider text-[var(--purple)]">SLIDE {activeSlide + 1}</span><h4 className="mb-0 mt-1 text-base font-semibold text-[#354159]">{getSlideTitle(currentSlide, activeSlide)}</h4></div><div className="flex gap-1"><Button type="text" icon={<ArrowUpOutlined />} disabled={activeSlide === 0} onClick={() => moveSlide(activeSlide, -1)} aria-label="Di chuyển slide lên" /><Button type="text" icon={<ArrowDownOutlined />} disabled={activeSlide === plan.slides.length - 1} onClick={() => moveSlide(activeSlide, 1)} aria-label="Di chuyển slide xuống" /><Button type="text" danger icon={<DeleteOutlined />} disabled={plan.slides.length === 1} onClick={() => deleteSlide(activeSlide)} aria-label="Xóa slide" /></div></div>
+            <div className="space-y-5 p-5">
+              <div className="rounded-2xl bg-gradient-to-br from-[#6f52d9] via-[#8668e9] to-[#d967ae] p-6 text-white shadow-lg"><span className="text-[10px] font-bold tracking-[.18em] text-white/65">BỐ CỤC</span><strong className="mt-2 block text-lg">{currentSlide.layout_id}</strong><p className="mb-0 mt-2 text-xs leading-5 text-white/75">Nội dung dưới đây sẽ được đặt vào các vùng tương ứng của template PowerPoint.</p></div>
+              {currentSlide.placeholders?.length ? currentSlide.placeholders.map((placeholder, index) => <label className="block" key={`${placeholder.key}-${index}`}><span className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-[#665a80]"><span className="grid size-6 place-items-center rounded-lg bg-[var(--lavender)] text-[10px] text-[var(--purple)]">{index + 1}</span>{placeholder.key}</span><Input.TextArea value={(placeholder.content ?? []).join("\n")} onChange={event => updatePlaceholder(index, event.target.value)} autoSize={{ minRows: placeholder.content?.length > 2 ? 5 : 3, maxRows: 12 }} placeholder={`Nhập nội dung cho ${placeholder.key}...`} /></label>) : <Alert type="info" showIcon title="Layout này không có placeholder văn bản để chỉnh sửa." />}
+              <div className="rounded-2xl border border-dashed border-[#d7cdf4] bg-[#faf8ff] px-4 py-3 text-xs leading-5 text-[#776d8f]"><PlusOutlined className="mr-2 text-[var(--purple)]" />Mỗi dòng trong ô nội dung sẽ trở thành một đoạn hoặc bullet riêng trên slide.</div>
+            </div>
+          </section>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#e1daf5] bg-white/90 p-4"><Button icon={<ArrowLeftOutlined />} onClick={() => setPlan(null)}>Đổi thiết lập</Button><Button className="!h-12 !px-7 !font-bold" type="primary" icon={<RocketOutlined />} onClick={() => void generateSlide()}>Xác nhận & Tạo PowerPoint</Button></div>
+      </div>
+    );
+  }
 
   return (
     <div className="overflow-hidden rounded-3xl border border-[#dfd8f5] bg-white/90 shadow-[0_20px_55px_#5b4e8318]">
-      <div className="border-b border-[#e9e4f5] bg-gradient-to-r from-[#f3efff] via-white to-[#eef9ff] px-6 py-5">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <button className="grid size-10 place-items-center rounded-xl border border-[#ddd5ef] bg-white text-[#657087] transition hover:border-[#baa8f4] hover:text-[var(--purple)]" type="button" onClick={onBack} aria-label="Quay lại danh sách công cụ"><ArrowLeftOutlined /></button>
-            <div><span className="text-[11px] font-bold tracking-[0.16em] text-[var(--purple)]">BẮT ĐẦU TẠO SLIDE</span><h3 className="mb-0 mt-1 text-xl font-semibold text-[#303b53]">Tạo Slide</h3><p className="mb-0 mt-1 text-xs text-[#7d879b]">{lessonTitle}</p></div>
-          </div>
-          <button className="flex items-center gap-2 rounded-xl border border-[#d9d2eb] bg-white px-4 py-2.5 text-sm font-semibold text-[#59657c] transition hover:border-[#bcaaf3] hover:text-[var(--purple)]" type="button" onClick={saveDraft}><SaveOutlined /> {draftSaved ? "Đã lưu bản nháp" : "Lưu bản nháp"}</button>
-        </div>
-      </div>
-
-      <div className="overflow-x-auto border-b border-[#ebe7f4] bg-[#fcfbff] px-6 py-4">
-        <div className="flex min-w-[760px] items-center">
-          {steps.map((step, index) => (
-            <div className="flex flex-1 items-center last:flex-none" key={step}>
-              <button className={`flex items-center gap-2 border-0 bg-transparent text-xs font-semibold ${index === currentStep ? "text-[var(--purple)]" : index < currentStep ? "text-[#2a9d73]" : "text-[#9aa2b2]"}`} type="button" onClick={() => index <= currentStep && setCurrentStep(index)}>
-                <span className={`grid size-7 place-items-center rounded-full ${index === currentStep ? "bg-[var(--purple)] text-white shadow-md shadow-[#7146ef35]" : index < currentStep ? "bg-[#e9faf3] text-[#2a9d73]" : "bg-[#eceef4]"}`}>{index < currentStep ? <CheckCircleFilled /> : index + 1}</span>{step}
-              </button>
-              {index < steps.length - 1 && <span className={`mx-3 h-px flex-1 ${index < currentStep ? "bg-[#8fd9be]" : "bg-[#dddfea]"}`} />}
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="p-6 max-[640px]:p-4">
-        {currentStep === 0 && (
-          <section>
-            <div className="mb-5"><h4 className="m-0 text-lg font-semibold text-[#354159]">Thiết lập Slide</h4><p className="mt-2 text-sm text-[#7a859b]">Chọn nguồn nội dung và thiết lập yêu cầu để AI tạo dàn ý phù hợp.</p></div>
-            <h5 className="mb-3 text-sm font-semibold text-[#4d5870]">Chọn tài liệu nguồn</h5>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {sourceOptions.map(option => { const Icon = option.icon; return <button className={`relative rounded-2xl border p-4 text-left transition ${option.comingSoon ? "cursor-not-allowed border-[#e5e6ec] bg-[#f6f6f9] opacity-70" : sourceType === option.id ? "border-[#9d83ee] bg-[#f4f0ff] shadow-[0_10px_25px_#7146ef18] hover:-translate-y-0.5" : "border-[#e3e5ed] bg-white hover:-translate-y-0.5 hover:border-[#cdbff5]"}`} type="button" key={option.id} onClick={() => selectSource(option.id)} disabled={option.comingSoon}>{option.comingSoon && <span className="absolute right-3 top-3 rounded-full bg-[#ececf2] px-2 py-1 text-[9px] font-bold uppercase tracking-wide text-[#858c9b]">Sắp ra mắt</span>}<Icon className={`text-xl ${option.comingSoon ? "text-[#a9aeba]" : "text-[var(--purple)]"}`} /><strong className="mt-3 block text-sm text-[#414d65]">{option.title}</strong><span className="mt-1 block text-xs leading-5 text-[#838da0]">{option.description}</span></button>; })}
-            </div>
-            <div className="mt-5 rounded-2xl border border-dashed border-[#cfc4ed] bg-[#faf8ff] p-5">
-              <Input.TextArea value={sourceText} onChange={event => setSourceText(event.target.value)} placeholder="Nhập hoặc dán nội dung nguồn tại đây..." autoSize={{ minRows: 5, maxRows: 10 }} showCount maxLength={20000} />
-            </div>
-            <div className="mt-5 grid gap-5 rounded-2xl border border-[#ebe7f4] bg-[#fcfbff] p-5 sm:grid-cols-2">
-              <label><span className="mb-2 block text-sm font-semibold text-[#4d5870]">Số Slide</span><Input size="large" type="number" min={5} max={50} value={slideCount} onChange={event => setSlideCount(event.target.value)} /></label>
-              <label><span className="mb-2 block text-sm font-semibold text-[#4d5870]">Phong cách</span><Select className="w-full" size="large" value={style} onChange={setStyle} options={["Hiện đại", "Tối giản", "Học thuật", "Kể chuyện", "Sinh động"].map(value => ({ value, label: value }))} /></label>
-            </div>
-          </section>
-        )}
-
-        {currentStep === 1 && (
-          <section>
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div><h4 className="m-0 text-lg font-semibold text-[#354159]">Kiểm tra dàn ý AI tạo</h4><p className="mt-2 text-sm text-[#7a859b]">Thêm mục, xóa, di chuyển hoặc tạo lại trước khi xác nhận.</p></div><button className="rounded-xl border border-[#d9d2eb] bg-white px-4 py-2.5 text-sm font-semibold text-[var(--purple)]" type="button" onClick={() => setOutline([...defaultOutline].reverse())}><ReloadOutlined /> Tạo lại</button></div>
-            <div className="space-y-3">{outline.map((item, index) => <div className="flex items-center gap-3 rounded-2xl border border-[#e4e2ec] bg-white p-3" key={`${item}-${index}`}><span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[var(--lavender)] text-xs font-bold text-[var(--purple)]">{index + 1}</span><Input className="min-w-0 flex-1" variant="borderless" value={item} onChange={event => setOutline(current => current.map((value, itemIndex) => itemIndex === index ? event.target.value : value))} /><button className="text-[#8b93a4] disabled:opacity-25" type="button" disabled={index === 0} onClick={() => moveOutline(index, -1)} aria-label="Di chuyển lên"><UpOutlined /></button><button className="text-[#8b93a4] disabled:opacity-25" type="button" disabled={index === outline.length - 1} onClick={() => moveOutline(index, 1)} aria-label="Di chuyển xuống"><DownOutlined /></button><button className="text-[#d9657e]" type="button" onClick={() => setOutline(current => current.filter((_, itemIndex) => itemIndex !== index))} aria-label="Xóa mục"><DeleteOutlined /></button></div>)}</div>
-            <button className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[#cfc4ed] bg-[#faf8ff] py-3 text-sm font-semibold text-[var(--purple)]" type="button" onClick={() => setOutline(current => [...current, "Mục mới"])}><PlusOutlined /> Thêm mục</button>
-          </section>
-        )}
-
-        {currentStep === 2 && (
-          <section>
-            <div className="mb-5"><h4 className="m-0 text-lg font-semibold text-[#354159]">Chỉnh nội dung từng Slide</h4><p className="mt-2 text-sm text-[#7a859b]">Viết lại, rút gọn, thêm ví dụ, tạo hình hoặc khóa nội dung.</p></div>
-            <div className="grid min-h-[430px] gap-4 lg:grid-cols-[220px_1fr]">
-              <div className="space-y-2 rounded-2xl bg-[#f5f2fb] p-3">{slides.map((slide, index) => <button className={`w-full rounded-xl p-3 text-left transition ${activeSlide === index ? "bg-white shadow-sm ring-1 ring-[#cabcf2]" : "hover:bg-white/70"}`} type="button" key={`${slide.title}-${index}`} onClick={() => setActiveSlide(index)}><span className="text-[10px] font-bold text-[var(--purple)]">SLIDE {index + 1}</span><strong className="mt-1 line-clamp-2 block text-xs leading-5 text-[#536078]">{slide.title}</strong></button>)}</div>
-              <div className="rounded-2xl border border-[#e4e1ed] bg-white p-5">
-                <div className="mb-4 flex flex-wrap gap-2"><button className="rounded-lg bg-[#f3efff] px-3 py-2 text-xs font-semibold text-[var(--purple)]" type="button" onClick={() => updateSlide("content", `Phiên bản viết lại: ${slides[activeSlide].content}`)}><ReloadOutlined /> Viết lại</button><button className="rounded-lg bg-[#f3efff] px-3 py-2 text-xs font-semibold text-[var(--purple)]" type="button" onClick={() => updateSlide("content", slides[activeSlide].content.split(".")[0])}>Rút gọn</button><button className="rounded-lg bg-[#f3efff] px-3 py-2 text-xs font-semibold text-[var(--purple)]" type="button" onClick={() => updateSlide("content", `${slides[activeSlide].content}\n\nVí dụ: Ứng dụng vào một tình huống thực tế.`)}>Thêm ví dụ</button><button className="rounded-lg bg-[#fff2f7] px-3 py-2 text-xs font-semibold text-[#d45c91]" type="button"><PictureOutlined /> Tạo hình</button><button className="rounded-lg bg-[#eefbf6] px-3 py-2 text-xs font-semibold text-[#2a9d73]" type="button" onClick={() => setSlides(current => current.map((slide, index) => index === activeSlide ? { ...slide, locked: !slide.locked } : slide))}><LockOutlined /> {slides[activeSlide].locked ? "Đã khóa" : "Khóa nội dung"}</button></div>
-                <Input value={slides[activeSlide].title} onChange={event => updateSlide("title", event.target.value)} size="large" className="mb-4 font-semibold" disabled={slides[activeSlide].locked} />
-                <Input.TextArea value={slides[activeSlide].content} onChange={event => updateSlide("content", event.target.value)} autoSize={{ minRows: 10, maxRows: 18 }} disabled={slides[activeSlide].locked} />
-                <div className="mt-4 flex justify-end"><button className="rounded-xl bg-[var(--purple)] px-5 py-2.5 text-sm font-semibold text-white" type="button" onClick={() => setNotice(`Đã lưu chỉnh sửa Slide ${activeSlide + 1}`)}><SaveOutlined /> Lưu chỉnh sửa</button></div>
-              </div>
-            </div>
-          </section>
-        )}
-
-        {currentStep === 3 && (
-          <section>
-            <div className="mb-5"><h4 className="m-0 text-lg font-semibold text-[#354159]">Kiểm tra chất lượng</h4><p className="mt-2 text-sm text-[#7a859b]">Kiểm tra lỗi nội dung, code, nguồn và accessibility trước khi xuất bản.</p></div>
-            <div className="grid gap-4 sm:grid-cols-2">{["Nội dung và chính tả", "Code và công thức", "Trích dẫn nguồn", "Accessibility"].map((item, index) => <div className="flex items-center gap-4 rounded-2xl border border-[#e5e3ec] bg-white p-5" key={item}><span className={`grid size-11 place-items-center rounded-xl text-lg ${qualityChecked ? "bg-[#eafaf4] text-[#2a9d73]" : "bg-[#f0edf8] text-[#8c7daf]"}`}>{qualityChecked ? <CheckCircleFilled /> : <SafetyCertificateOutlined />}</span><span className="flex-1"><strong className="block text-sm text-[#4c5870]">{item}</strong><span className="mt-1 block text-xs text-[#8791a5]">{qualityChecked ? index === 2 ? "2 nguồn đã được xác minh" : "Không phát hiện lỗi" : "Chưa kiểm tra"}</span></span></div>)}</div>
-            <div className="mt-5 flex justify-end"><button className="rounded-xl bg-[var(--purple)] px-5 py-3 text-sm font-semibold text-white shadow-md shadow-[#7146ef2b]" type="button" onClick={() => setQualityChecked(true)}><SafetyCertificateOutlined /> {qualityChecked ? "Kiểm tra lại" : "Bắt đầu kiểm tra"}</button></div>
-          </section>
-        )}
-
-        {currentStep === 4 && (
-          <section>
-            <div className="mb-5"><h4 className="m-0 text-lg font-semibold text-[#354159]">Xem trước và xuất bản</h4><p className="mt-2 text-sm text-[#7a859b]">Xem toàn bộ Slide như học sinh trước khi xuất bản hoặc xuất file.</p></div>
-            <div className="overflow-hidden rounded-3xl bg-gradient-to-br from-[#6f52d9] via-[#8567e9] to-[#4faed8] p-8 text-white shadow-[0_22px_50px_#6547c735] sm:p-12"><span className="text-xs font-bold tracking-[.2em] text-white/70">SLIDE 1 / {slides.length}</span><h5 className="mt-6 max-w-2xl text-3xl font-semibold leading-tight">{slides[0].title}</h5><p className="mt-4 max-w-2xl text-base leading-7 text-white/85">{slides[0].content}</p><div className="mt-10 flex gap-2"><span className="h-1.5 w-8 rounded-full bg-white" />{slides.slice(1).map((_, index) => <span className="h-1.5 w-3 rounded-full bg-white/35" key={index} />)}</div></div>
-            <button className="mt-4 flex items-center gap-2 text-sm font-semibold text-[var(--purple)]" type="button"><EyeOutlined /> Xem trước toàn màn hình</button>
-            <div className="mt-8 border-t border-[#ebe7f4] pt-6"><h5 className="m-0 text-base font-semibold text-[#3f4b63]">Xuất bản hoặc xuất file</h5><div className="mt-4 grid gap-3 sm:grid-cols-3"><button className="rounded-xl bg-[var(--purple)] px-4 py-3 text-sm font-semibold text-white shadow-md shadow-[#7146ef2b]" type="button" onClick={() => exportSlide("LMS")}><CheckCircleFilled /> Xuất bản lên LMS</button><button className="rounded-xl border border-[#d9d2eb] bg-white px-4 py-3 text-sm font-semibold text-[#59657c]" type="button" onClick={() => exportSlide("PPTX")}><ExportOutlined /> Xuất PPTX</button><button className="rounded-xl border border-[#d9d2eb] bg-white px-4 py-3 text-sm font-semibold text-[#59657c]" type="button" onClick={() => exportSlide("PDF")}><ExportOutlined /> Xuất PDF</button></div></div>
-          </section>
-        )}
-
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[#ebe7f4] pt-5">
-          <span className="text-xs font-medium text-[#2a9d73]">{notice}</span>
-          <div className="ml-auto flex gap-3"><button className="rounded-xl border border-[#d9d2eb] bg-white px-4 py-2.5 text-sm font-semibold text-[#657087] disabled:opacity-40" type="button" disabled={currentStep === 0} onClick={() => setCurrentStep(step => step - 1)}>Quay lại</button>{currentStep < steps.length - 1 && <button className="rounded-xl bg-[var(--purple)] px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-[#7146ef2b] disabled:cursor-not-allowed disabled:opacity-45" type="button" disabled={currentStep === 0 && !sourceText.trim()} onClick={() => setCurrentStep(step => step + 1)}>{currentStep === 0 ? "Tạo dàn ý" : currentStep === 1 ? "Xác nhận dàn ý" : currentStep === 2 ? "Lưu và kiểm tra" : "Tiếp tục"}</button>}</div>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#e9e4f5] bg-gradient-to-r from-[#f3efff] via-white to-[#fff0f8] px-6 py-5"><div className="flex items-center gap-3"><Button icon={<ArrowLeftOutlined />} onClick={onBack} aria-label="Quay lại" /><span className="grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-[#7864f4] to-[#e868b5] text-xl text-white shadow-lg"><FilePptOutlined /></span><div><span className="text-[11px] font-bold tracking-[0.16em] text-[var(--purple)]">AI SLIDE STUDIO</span><h3 className="mb-0 mt-1 text-xl font-semibold text-[#303b53]">Tạo Slide cho {sectionTitle}</h3></div></div><Tag color="purple">2 bước</Tag></div>
+      <div className="grid gap-7 p-6 lg:grid-cols-[1fr_300px]">
+        <section><h4 className="m-0 text-lg font-semibold text-[#354159]">Thiết lập bài trình chiếu</h4><p className="mt-2 text-sm leading-6 text-[#7a859b]">Backend tự lấy summary/content của section. Bạn chỉ cần chọn số lượng và phong cách thể hiện.</p>{error && <Alert className="mt-5" type="error" showIcon title={error} closable onClose={() => setError("")} />}<div className="mt-6 space-y-6"><label className="block"><span className="mb-2 block text-sm font-semibold text-[#4d5870]">Số lượng slide</span><InputNumber className="!w-full" size="large" min={1} max={20} value={numSlides} onChange={value => setNumSlides(value ?? 6)} /></label><label className="block"><span className="mb-2 block text-sm font-semibold text-[#4d5870]">Phong cách trình bày</span><Select className="w-full" size="large" value={stylePrompt} options={styleOptions} onChange={setStylePrompt} /></label><label className="block"><span className="mb-2 block text-sm font-semibold text-[#4d5870]">Yêu cầu bổ sung <span className="font-normal text-[#9aa2b2]">(không bắt buộc)</span></span><Input.TextArea value={customStyle} onChange={event => setCustomStyle(event.target.value)} placeholder="Ví dụ: Màu sắc trẻ trung, tập trung vào ví dụ Python, hạn chế đoạn văn dài..." autoSize={{ minRows: 5, maxRows: 10 }} maxLength={1000} showCount /></label><Button className="!h-12 !font-bold" type="primary" block icon={<RocketOutlined />} onClick={() => void createPlan()}>Tạo kế hoạch Slide</Button></div></section>
+        <aside className="h-fit rounded-3xl bg-gradient-to-br from-[#6f52d9] via-[#8567e9] to-[#d967ae] p-6 text-white shadow-xl shadow-[#7146ef24]"><FilePptOutlined className="text-4xl" /><h4 className="mb-0 mt-5 text-lg font-semibold">Quy trình thông minh</h4><div className="mt-5 space-y-5">{[{ step: "01", title: "AI lập kế hoạch", text: "Phân tích nội dung và chọn layout phù hợp." }, { step: "02", title: "Bạn kiểm duyệt", text: "Chỉnh tiêu đề, bullet và thứ tự từng slide." }, { step: "03", title: "Xuất PowerPoint", text: "Render và lưu file trực tiếp vào section." }].map(item => <div className="flex gap-3" key={item.step}><span className="grid size-8 shrink-0 place-items-center rounded-xl bg-white/15 text-[10px] font-bold">{item.step}</span><div><strong className="block text-sm">{item.title}</strong><span className="mt-1 block text-xs leading-5 text-white/70">{item.text}</span></div></div>)}</div></aside>
       </div>
     </div>
   );
