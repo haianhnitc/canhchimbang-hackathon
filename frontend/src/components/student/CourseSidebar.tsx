@@ -1,12 +1,13 @@
 import { CheckOutlined, ClockCircleOutlined, DownOutlined, LockFilled, MenuFoldOutlined, MenuUnfoldOutlined } from "@ant-design/icons";
 import { useState } from "react";
-import { cs101CourseOutline } from "@/src/data/student/courseOutline";
 import type { ResolvedCourseItemStatus } from "@/src/data/student/courseProgressStorage";
 import { courseGoals } from "@/src/data/student/mockData";
 import type { CourseView } from "@/src/types/student";
+import type { LessonResponse } from "@/src/types/teacher";
 import CourseArtwork from "./CourseArtwork";
 
 interface CourseSidebarProps {
+  lessons: LessonResponse[];
   view: CourseView;
   onViewChange: (view: CourseView) => void;
   selectedLesson: number;
@@ -35,29 +36,26 @@ const preservedCourseSections = [
   },
 ] as const;
 
-const courseSections = [
-  ...preservedCourseSections,
-  ...cs101CourseOutline.map((lesson, lessonIndex) => ({
-    id: `lesson-${lessonIndex + 1}`,
-    lessonIndex: lessonIndex + 2,
-    title: lesson.lessonTitle,
-    children: lesson.sectionTitles.map((sectionTitle, sectionIndex) => ({
-      id: `lesson-${lessonIndex + 1}-section-${sectionIndex + 1}`,
-      title: sectionTitle,
-      status: lessonIndex === 0
-        ? sectionIndex === 0 ? "complete" as const : "plain" as const
-        : "locked" as const,
-    })),
-  })),
-];
-
-export default function CourseSidebar({ view, onViewChange, selectedLesson, onLessonSelect, onSectionSelect, completedGoals, resolvedStatuses, progress, selectedMaterial, isOpen, onToggle }: CourseSidebarProps) {
+export default function CourseSidebar({ lessons, view, onViewChange, selectedLesson, onLessonSelect, onSectionSelect, completedGoals, resolvedStatuses, progress, selectedMaterial, isOpen, onToggle }: CourseSidebarProps) {
   const [areGoalsOpen, setAreGoalsOpen] = useState(true);
   const [isContentOpen, setIsContentOpen] = useState(true);
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({ introduction: true, survey: true, "lesson-1": true });
   const [selectedItem, setSelectedItem] = useState("overview");
   const displayedGoals = courseGoals.map((goal, index) => ({ ...goal, status: index === 0 && completedGoals.lesson || index === 1 && completedGoals.survey ? "complete" : goal.status }));
   const completedGoalCount = displayedGoals.filter(goal => goal.status === "active" || goal.status === "complete").length;
+  const courseSections = [
+    ...preservedCourseSections,
+    ...lessons.map((lesson, lessonIndex) => ({
+      id: `lesson-${lessonIndex + 1}`,
+      lessonIndex: lessonIndex + 2,
+      title: lesson.title,
+      children: lesson.sections.map((section, sectionIndex) => ({
+        id: `lesson-${lessonIndex + 1}-section-${sectionIndex + 1}`,
+        title: section.title,
+        status: lessonIndex === 0 && sectionIndex === 0 ? "plain" as const : "locked" as const,
+      })),
+    })),
+  ];
   const toggleSection = (sectionId: string) => {
     setOpenSections(current => ({ ...current, [sectionId]: !current[sectionId] }));
   };
@@ -77,7 +75,7 @@ export default function CourseSidebar({ view, onViewChange, selectedLesson, onLe
     <aside className={`course-sidebar ${isOpen ? "" : "collapsed"}`}>
       <div className="course-sidebar-top">
         <div className="course-preview">
-          <CourseArtwork kind="news" compact />
+          <CourseArtwork kind="education" compact />
           <div className="time-strip"><span><ClockCircleOutlined aria-hidden="true" /> Thời gian học</span><strong>04 : 00</strong></div>
         </div>
         <button onClick={onToggle} aria-label={isOpen ? "Thu gọn thanh khóa học" : "Mở rộng thanh khóa học"} aria-expanded={isOpen}>
@@ -85,8 +83,8 @@ export default function CourseSidebar({ view, onViewChange, selectedLesson, onLe
         </button>
       </div>
       <div className="course-sidebar-content">
-        <h2>Nhà báo 4.0: Làm chủ nội dung trong kỷ nguyên AI</h2>
-        <p className="muted">Hết hạn: 14/08/2026, 11:29</p>
+        <h2>2025 CS 101 - Nhập môn Khoa học Máy tính với Python</h2>
+        <p className="muted">Nội dung được đồng bộ từ khóa học</p>
         <div className="sidebar-progress-label">Tiến độ: {progress}%</div><div className="progress-track"><span style={{ width: `${progress}%` }} /></div>
         <div className="goal-box">
           <button className="goal-header" type="button" onClick={() => setAreGoalsOpen(current => !current)} aria-expanded={areGoalsOpen}>

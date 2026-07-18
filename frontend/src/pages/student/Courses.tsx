@@ -10,21 +10,17 @@ import MascotIcon from "@/src/components/student/MascotIcon";
 import PreCourseSurvey from "@/src/components/student/PreCourseSurvey";
 import RecommendationPanel from "@/src/components/student/RecommendationPanel";
 import StudentLayout from "@/src/layouts/StudentLayout";
-import { useAuth } from "@/src/auth/AuthContext";
-import { cs101CourseOutline } from "@/src/data/student/courseOutline";
+import { API_BASE_URL, useAuth } from "@/src/auth/AuthContext";
 import {
-  calculateCourseProgress,
   readCourseProgress,
-  resolveCourseItemStatuses,
   updateCourseProgress,
 } from "@/src/data/student/courseProgressStorage";
 import type { RecommendationData } from "@/src/data/student/courseProgressStorage";
 import type { CourseView } from "@/src/types/student";
-
-const totalCourseMaterials = cs101CourseOutline.reduce((total, lesson) => total + lesson.sectionTitles.length, 0);
+import type { LessonResponse } from "@/src/types/teacher";
 
 export default function StudentCoursesPage() {
-  const { accessToken, user } = useAuth();
+  const { accessToken, user, isLoading: isAuthLoading } = useAuth();
   const [initialProgress] = useState(() => user ? readCourseProgress(user.id) : null);
   const [view, setView] = useState<CourseView>("overview");
   const [selectedLesson, setSelectedLesson] = useState(0);
@@ -37,15 +33,58 @@ export default function StudentCoursesPage() {
   const [showRecommendationToast, setShowRecommendationToast] = useState(false);
   const [completedMaterials, setCompletedMaterials] = useState<string[]>(initialProgress?.completedMaterials ?? []);
   const [showCompletionPopup, setShowCompletionPopup] = useState(false);
-  const completedGoals = { lesson: completedMaterials.length === totalCourseMaterials, survey: surveyCompleted };
+  const [lessons, setLessons] = useState<LessonResponse[]>([]);
+  const [isLessonsLoading, setIsLessonsLoading] = useState(true);
+  const [lessonsError, setLessonsError] = useState("");
+  const totalCourseMaterials = useMemo(() => lessons.reduce((total, lesson) => total + lesson.sections.length, 0), [lessons]);
+  const completedGoals = { lesson: totalCourseMaterials > 0 && completedMaterials.length >= totalCourseMaterials, survey: surveyCompleted };
   const resolvedStatuses = useMemo(
-    () => resolveCourseItemStatuses(introductionCompleted, surveyCompleted, completedMaterials),
-    [completedMaterials, introductionCompleted, surveyCompleted],
+    () => {
+      const completed = new Set(completedMaterials);
+      const statuses: Record<string, "complete" | "plain" | "locked"> = { overview: introductionCompleted ? "complete" : "plain", "survey-item": surveyCompleted ? "complete" : "plain" };
+      lessons.forEach((lesson, lessonIndex) => lesson.sections.forEach((_, sectionIndex) => {
+        const key = `${lessonIndex}-${sectionIndex}`;
+        const previousLesson = lessons[lessonIndex - 1];
+        const available = surveyCompleted && (lessonIndex === 0 && sectionIndex === 0 || sectionIndex > 0 && completed.has(`${lessonIndex}-${sectionIndex - 1}`) || sectionIndex === 0 && Boolean(previousLesson && completed.has(`${lessonIndex - 1}-${previousLesson.sections.length - 1}`)));
+        statuses[`lesson-${lessonIndex + 1}-section-${sectionIndex + 1}`] = completed.has(key) ? "complete" : available ? "plain" : "locked";
+      }));
+      return statuses;
+    },
+    [completedMaterials, introductionCompleted, lessons, surveyCompleted],
   );
-  const courseProgress = calculateCourseProgress(introductionCompleted, surveyCompleted, completedMaterials);
+  const courseProgress = Math.round((Number(introductionCompleted) + Number(surveyCompleted) + completedMaterials.length) / Math.max(1, totalCourseMaterials + 2) * 100);
+
+  useEffect(() => {
+    if (isAuthLoading) return;
+    if (!accessToken) {
+      setIsLessonsLoading(false);
+      setLessonsError("Không tìm thấy phiên đăng nhập để tải nội dung khóa học.");
+      return;
+    }
+    const controller = new AbortController();
+    const loadLessons = async () => {
+      setIsLessonsLoading(true);
+      setLessonsError("");
+      try {
+        const response = await fetch(`${API_BASE_URL}/lessons`, { headers: { "Accept": "application/json", "Authorization": `Bearer ${accessToken}` }, signal: controller.signal });
+        if (!response.ok) throw new Error(response.status === 401 ? "Phiên đăng nhập đã hết hạn." : "Không thể tải nội dung khóa học.");
+        const result = await response.json() as LessonResponse[];
+        if (!Array.isArray(result)) throw new Error("Dữ liệu bài học không đúng định dạng.");
+        setLessons(result);
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") return;
+        setLessonsError(error instanceof Error ? error.message : "Không thể tải nội dung khóa học.");
+      } finally {
+        if (!controller.signal.aborted) setIsLessonsLoading(false);
+      }
+    };
+    void loadLessons();
+    return () => controller.abort();
+  }, [accessToken, isAuthLoading]);
 
   useEffect(() => {
     if (!user?.id) return;
+    if (isLessonsLoading) return;
     updateCourseProgress(user.id, {
       introductionCompleted,
       surveyCompleted,
@@ -55,7 +94,7 @@ export default function StudentCoursesPage() {
       resolvedStatuses,
       progress: courseProgress,
     });
-  }, [completedMaterials, courseProgress, introductionCompleted, recommendation, resolvedStatuses, surveyCompleted, user?.id]);
+  }, [completedMaterials, courseProgress, introductionCompleted, isLessonsLoading, recommendation, resolvedStatuses, surveyCompleted, user?.id]);
 
   useEffect(() => {
     if (!showRecommendationToast) return;
@@ -81,14 +120,14 @@ export default function StudentCoursesPage() {
     <title>EduOne</title>
   </Head>
     <StudentLayout className={`learning-frame ${view === "survey" ? "survey-view" : ""} ${isSidebarOpen ? "" : "sidebar-collapsed"}`}>
-      <CourseSidebar view={view} onViewChange={setView} selectedLesson={selectedLesson} onLessonSelect={openLesson} onSectionSelect={(lessonIndex, sectionIndex) => setSelectedMaterial({ lessonIndex, sectionIndex })} completedGoals={completedGoals} resolvedStatuses={resolvedStatuses} progress={courseProgress} selectedMaterial={selectedMaterial} isOpen={isSidebarOpen} onToggle={() => setIsSidebarOpen(current => !current)} />
+      <CourseSidebar lessons={lessons} view={view} onViewChange={setView} selectedLesson={selectedLesson} onLessonSelect={openLesson} onSectionSelect={(lessonIndex, sectionIndex) => setSelectedMaterial({ lessonIndex, sectionIndex })} completedGoals={completedGoals} resolvedStatuses={resolvedStatuses} progress={courseProgress} selectedMaterial={selectedMaterial} isOpen={isSidebarOpen} onToggle={() => setIsSidebarOpen(current => !current)} />
       {view === "survey" ? <PreCourseSurvey onBack={() => setView("overview")} onComplete={nextRecommendation => {
         setSurveyCompleted(true);
         setRecommendation(nextRecommendation);
         setShowRecommendationToast(true);
         setIsFloatingChatOpen(true);
         setView("overview");
-      }} onNext={() => { setSelectedMaterial({ lessonIndex: 0, sectionIndex: 0 }); openLesson(2); }} accessToken={accessToken} userId={user?.id} /> : view === "content" ? <CourseContent selectedLesson={selectedLesson} selectedMaterial={selectedMaterial} introductionCompleted={introductionCompleted} onCompleteIntroduction={() => setIntroductionCompleted(true)} onOpenSurvey={() => setView("survey")} onCompleteMaterial={(lessonIndex, sectionIndex) => setCompletedMaterials(current => current.includes(`${lessonIndex}-${sectionIndex}`) ? current : [...current, `${lessonIndex}-${sectionIndex}`])} onOpenMaterial={(lessonIndex, sectionIndex) => { setSelectedMaterial({ lessonIndex, sectionIndex }); openLesson(lessonIndex + 2); }} onCourseComplete={() => setShowCompletionPopup(true)} /> : view === "live" ? <LiveSessions /> : <CourseOverview introductionCompleted={introductionCompleted} completedGoals={completedGoals} completedMaterials={completedMaterials} onOpenIntroduction={() => { setSelectedMaterial(null); openLesson(0); }} onOpenSurvey={() => setView("survey")} onOpenMaterial={(lessonIndex, sectionIndex) => { setSelectedMaterial({ lessonIndex, sectionIndex }); openLesson(lessonIndex + 2); }} />}
+      }} onNext={() => { if (lessons[0]?.sections[0]) { setSelectedMaterial({ lessonIndex: 0, sectionIndex: 0 }); openLesson(2); } }} accessToken={accessToken} userId={user?.id} /> : view === "content" ? <CourseContent lessons={lessons} userId={user?.id} selectedLesson={selectedLesson} selectedMaterial={selectedMaterial} introductionCompleted={introductionCompleted} onCompleteIntroduction={() => setIntroductionCompleted(true)} onOpenSurvey={() => setView("survey")} onCompleteMaterial={(lessonIndex, sectionIndex) => setCompletedMaterials(current => current.includes(`${lessonIndex}-${sectionIndex}`) ? current : [...current, `${lessonIndex}-${sectionIndex}`])} onOpenMaterial={(lessonIndex, sectionIndex) => { setSelectedMaterial({ lessonIndex, sectionIndex }); openLesson(lessonIndex + 2); }} onCourseComplete={() => setShowCompletionPopup(true)} /> : view === "live" ? <LiveSessions /> : <CourseOverview lessons={lessons} isLoading={isLessonsLoading} error={lessonsError} introductionCompleted={introductionCompleted} completedGoals={completedGoals} completedMaterials={completedMaterials} onOpenIntroduction={() => { setSelectedMaterial(null); openLesson(0); }} onOpenSurvey={() => setView("survey")} onOpenMaterial={(lessonIndex, sectionIndex) => { setSelectedMaterial({ lessonIndex, sectionIndex }); openLesson(lessonIndex + 2); }} />}
       {recommendation && (
         <div className="floating-mentor-chat" aria-live="polite">
           {showRecommendationToast && !isFloatingChatOpen && (
