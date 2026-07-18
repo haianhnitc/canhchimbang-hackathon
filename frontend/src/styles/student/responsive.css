@@ -37,6 +37,10 @@
   .outcome-grid {
     grid-template-columns: repeat(3, 1fr);
   }
+
+  .live-session-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width:1000px) {
@@ -79,6 +83,10 @@
 
   .outcome-grid article:last-child {
     grid-column: auto;
+  }
+
+  .live-sessions-panel {
+    padding-inline: 22px;
   }
 }
 
@@ -165,7 +173,9 @@
   }
 
   .overview-panel,
-  .content-panel {
+  .content-panel,
+  .live-sessions-panel,
+  .course-reading-panel {
     height: auto;
     min-height: calc(100vh - 220px);
     margin: 0;
@@ -206,6 +216,81 @@
 
   .content-panel {
     padding: 20px 12px 90px;
+  }
+
+  .live-sessions-panel {
+    padding: 24px 16px 90px;
+  }
+
+  .course-reading-panel {
+    padding: 22px 14px 90px;
+  }
+
+  .reading-page-header {
+    align-items: flex-start;
+  }
+
+  .reading-page-header h1 {
+    font-size: 21px;
+  }
+
+  .reading-page-header button {
+    min-width: 112px;
+    height: 43px;
+    gap: 7px;
+    font-size: 13px;
+  }
+
+  .reading-badge {
+    margin: 22px 0;
+  }
+
+  .reading-card-toggle {
+    min-height: 62px;
+    padding: 15px 16px;
+  }
+
+  .reading-content {
+    padding: 26px 18px 42px;
+    font-size: 14px;
+  }
+
+  .reading-content h2 {
+    margin-bottom: 24px;
+    font-size: 19px;
+  }
+
+  .live-sessions-panel>h1 {
+    margin-bottom: 28px;
+    font-size: 25px;
+  }
+
+  .live-session-notice {
+    margin: 0 0 24px;
+    padding: 20px 18px;
+  }
+
+  .live-session-notice::before,
+  .live-session-mascot {
+    display: none;
+  }
+
+  .live-session-notice p,
+  .live-session-notice li {
+    font-size: 13px;
+  }
+
+  .live-session-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .live-session-card {
+    min-height: 248px;
+  }
+
+  .live-session-card h2 {
+    margin-top: 25px;
   }
 
   .timeline {
