@@ -1,4 +1,5 @@
 import type { Chapter, Course } from "@/src/types/student";
+import { cs101CourseOutline } from "./courseOutline";
 
 export const courses: Course[] = [
   { id: "news", category: "Nhà báo", title: "Nhà báo 4.0: Làm chủ nội dung trong kỷ nguyên AI", deadline: "14/08/2026, 11:29", progress: 5, art: "news" },
@@ -9,30 +10,24 @@ export const courses: Course[] = [
 export const lessonNavigation = [
   "Giới thiệu chung về khóa học",
   "Khảo sát. Khảo sát trước khóa học",
-  "Bài 1. SỨC MẠNH CỦA GENAI TRONG KỶ NGUYÊN SỐ MỚI",
-  "Bài 2. AI VÀ TRÁCH NHIỆM: HIỂU RỦI RO, TRÁNH THIÊN LỆCH",
-  "Bài 3. SỬ DỤNG AI ĐỂ PHÂN TÍCH VÀ TRỰC QUAN HÓA DỮ LIỆU",
-  "Bài 4. AI CHO CÁC TÁC VỤ PHỨC TẠP - TỔNG HỢP & NGHIÊN CỨU",
-  "Bài 5. TỰ ĐỘNG HÓA CÔNG VIỆC VỚI GENAI",
+  ...cs101CourseOutline.map(lesson => lesson.lessonTitle),
 ];
 
 export const courseGoals = [
   { label: "Hoàn thành bài học", status: "pending" },
   { label: "Làm khảo sát", status: "pending" },
-  { label: "Phiên học trực tuyến (Office Hours)", status: "active" },
+  { label: "Phiên học trực tuyến (Office Hours)", status: "pending" },
   { label: "Tích lũy 10 giờ học", status: "pending" },
 ] as const;
 
 export const chapters: Chapter[] = [
   { tag: "Khảo sát", title: "Khảo sát trước khóa học", complete: true, items: ["Khảo sát trước khóa học"] },
-  {
-    tag: "Bài 1", title: "SỨC MẠNH CỦA GENAI TRONG KỶ NGUYÊN SỐ MỚI",
-    items: ["1.1. AI và những xu hướng trong lĩnh vực truyền thông hiện đại", "1.2. Ứng dụng AI hỗ trợ công việc hằng ngày", "1.3. Kỹ năng tương tác và đặt câu lệnh hiệu quả", "1.4. Câu hỏi ôn tập"],
-  },
-  {
-    tag: "Bài 2", title: "AI VÀ TRÁCH NHIỆM: HIỂU RỦI RO, TRÁNH THIÊN LỆCH", locked: true,
-    items: ["2.1. Nhận diện các vấn đề đạo đức của AI", "2.2. Chính sách bảo mật và Quyền riêng tư", "2.3. Xây dựng chiến lược AI bền vững", "2.4. Câu hỏi ôn tập"],
-  },
+  ...cs101CourseOutline.map((lesson, index) => ({
+    tag: `Bài ${index + 1}`,
+    title: lesson.lessonTitle,
+    items: lesson.sectionTitles,
+    locked: index > 0,
+  })),
 ];
 
 export const learningOutcomes = [

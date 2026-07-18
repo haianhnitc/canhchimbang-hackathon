@@ -1,0 +1,569 @@
+[
+  {
+    "lessonTitle": "CS101 Nhập môn Khoa học máy tính với Python - Buổi 1",
+    "sections": [
+      {
+        "title": "Mở đầu và Giới thiệu",
+        "summary": "MC Joy chào mừng học sinh, giới thiệu về khóa học CS101 và Steam for Việt Nam. Khách mời là bà Trần Tố Uyên phát biểu khai giảng.",
+        "content": "Giới thiệu MC Joy và khóa học CS101 mùa thu 2025. Lời chào và hướng dẫn tham gia Menti để điểm danh tỉnh thành. Giới thiệu về sự trở lại của lớp CS101 với diện mạo mới 'Trạm khởi hành AI'. Chia sẻ của bà Trần Tố Uyên về tầm nhìn và sự chuẩn bị cho khóa học trong thời đại AI.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Giới thiệu cốt truyện và Thầy Nguyễn Minh Thiên",
+        "summary": "MC Joy giới thiệu cốt truyện về nhân vật Chẩu và Tre, sau đó giới thiệu giảng viên chính của buổi học là thầy Nguyễn Minh Thiên.",
+        "content": "Giới thiệu bối cảnh: Chẩu là thực tập sinh tại trung tâm vũ trụ, gặp sự cố mất dữ liệu. Giới thiệu thầy Nguyễn Minh Thiên và kinh nghiệm làm việc tại các công ty công nghệ lớn. Thầy Thiên chia sẻ về mục tiêu mang kiến thức về truyền đạt cho thế hệ trẻ.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Khái niệm cơ bản: Ngôn ngữ lập trình và Python",
+        "summary": "Thầy Thiên giải thích về sự cần thiết của ngôn ngữ lập trình để giao tiếp với máy tính và giới thiệu ngôn ngữ Python.",
+        "content": "Máy tính chỉ hiểu ngôn ngữ nhị phân (0 và 1). Ngôn ngữ lập trình là ngôn ngữ trung gian giữa người và máy. Python là ngôn ngữ lập trình phổ biến, được dùng tại Google, Uber, OpenAI (ChatGPT). So sánh việc học Python với việc sử dụng dụng cụ của các vận động viên hàng đầu.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Giới thiệu và Cài đặt Thonny",
+        "summary": "Thầy Thiên giới thiệu phần mềm Thonny dùng để viết code Python và hướng dẫn cài đặt.",
+        "content": "Thonny là phần mềm soạn thảo và chạy code Python, giao diện thân thiện, dễ cài đặt. Hướng dẫn tải Thonny từ thonny.org. Hướng dẫn cài đặt trên Windows/macOS. Dành thời gian chờ học sinh cài đặt và hỗ trợ từ trợ giảng.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Làm quen với Thonny và Câu lệnh Print",
+        "summary": "Thầy Thiên hướng dẫn giao diện Thonny và câu lệnh đầu tiên: print.",
+        "content": "Giới thiệu giao diện Thonny: vùng viết code (trên) và vùng kết quả (dưới). Cách chạy chương trình bằng nút Play màu xanh. Giải thích lỗi 'Syntax Error' (lỗi cú pháp). Câu lệnh print('Hello World') và ý nghĩa của nó. In ra số (ví dụ: print(100)) và in ra chữ (cần dấu nháy). Giải đáp thắc mắc về việc dùng tiếng Anh hay tiếng Việt trong code.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Thực hành: Tìm lỗi sai trong câu lệnh Print",
+        "summary": "Học sinh thực hành tìm và sửa lỗi trong các câu lệnh print thông qua trò chơi với nhân vật Chẩu và Tre.",
+        "content": "Bài tập tìm lỗi: print thừa chữ 'f', thiếu dấu ngoặc, dùng sai loại dấu nháy. Học sinh Phước An trả lời và được khen ngợi. Kết luận: câu lệnh print phải đúng cú pháp, dấu nháy mở và đóng phải giống nhau.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Câu lệnh Input",
+        "summary": "Thầy Thiên giới thiệu câu lệnh input để nhận dữ liệu từ người dùng.",
+        "content": "Input dùng để nhận dữ liệu đầu vào. Phân biệt print (in ra và kết thúc) và input (in ra câu hỏi và chờ nhập liệu). Ví dụ: input('Xin nhập vào mật khẩu: ') và nhập giá trị 2025. Bài tập thực hành: Viết câu lệnh input để hỏi 'Bạn Chẩu bao nhiêu tuổi?'.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Khái niệm Biến (Variable)",
+        "summary": "Thầy Thiên giới thiệu khái niệm biến dùng để lưu trữ dữ liệu.",
+        "content": "Biến giống như một chiếc hộp có nhãn (tên biến) chứa dữ liệu (giá trị). Quy tắc đặt tên biến: chỉ gồm chữ cái, số, dấu gạch dưới; không bắt đầu bằng số hoặc ký tự đặc biệt. Ví dụ minh họa: tủ đồ, ly trà sữa. Phép gán (dấu bằng) dùng để lưu dữ liệu vào biến. Phân biệt phép gán (=) với phép so sánh.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Thực hành với Biến và Input",
+        "summary": "Thầy Thiên hướng dẫn kết hợp input và biến để lưu trữ dữ liệu nhập vào.",
+        "content": "Cú pháp: ten_bien = input('Câu hỏi: '). Ví dụ: passcode = input('Xin nhập vào mật khẩu: '). In ra giá trị của biến: print(passcode). In nhiều giá trị trong một câu lệnh print bằng dấu phẩy. Giải đáp thắc mắc của cô Quỳnh về sự khác biệt giữa print và input.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Bài tập về Biến",
+        "summary": "Học sinh làm bài tập nối hành động với chức năng của biến và xác định thành phần trong phép gán.",
+        "content": "Bài tập nối: Gán số tuổi (Lưu dữ liệu), In giá trị (Truy xuất dữ liệu), Cập nhật giá trị (Thay đổi giá trị). Đáp án: 1-A, 2-C, 3-B. Bài tập xác định: x = 2, trong đó x là biến, 2 là dữ liệu, = là phép gán.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Các Kiểu Dữ liệu (Data Types)",
+        "summary": "Thầy Thiên giới thiệu bốn kiểu dữ liệu cơ bản trong Python.",
+        "content": "Kiểu số nguyên (int): ví dụ 100, 42. Kiểu số thực (float): ví dụ 3.14. Kiểu chuỗi (str): ví dụ 'Hello', \"Chào bạn\". Kiểu Boolean (bool): chỉ có hai giá trị True hoặc False. Giới thiệu hàm type() để kiểm tra kiểu dữ liệu.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Thực hành: Phân loại Kiểu dữ liệu",
+        "summary": "Học sinh thực hành phân loại các giá trị theo kiểu dữ liệu tương ứng.",
+        "content": "Bài tập phân loại: 100 (int), 'hello' (str), 3.14 (float), True (bool), 42 (int), 'false' (str). Học sinh Minh Anh trả lời đúng và được khen. Lưu ý: 'false' là chuỗi, không phải boolean. Hướng dẫn sử dụng hàm type() kết hợp với print() để xem kết quả.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Chuyển đổi Kiểu dữ liệu (Type Conversion)",
+        "summary": "Thầy Thiên hướng dẫn cách chuyển đổi giữa các kiểu dữ liệu.",
+        "content": "Các hàm chuyển đổi: int(), float(), str(), bool(). Ví dụ: int('2025') chuyển chuỗi '2025' thành số 2025. Ví dụ: str(2025) chuyển số 2025 thành chuỗi '2025'. Ứng dụng thực tế: chuyển đổi để thực hiện phép tính khi dữ liệu nhập vào là chuỗi. Ví dụ lỗi: cộng chuỗi '10' với số 10, cần chuyển '10' thành số trước.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Bài tập về Chuyển đổi Kiểu dữ liệu",
+        "summary": "Học sinh làm bài tập áp dụng chuyển đổi kiểu dữ liệu.",
+        "content": "Bài tập: Chuyển giá trị 16 của biến A thành chuỗi (đáp án: str(A)). Bài tập: Cho B = 20.25, kết quả của int(B) là 20 (lấy phần nguyên). Giải thích: khi chuyển float sang int, phần thập phân bị cắt bỏ.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Tính toán trên Biến và Các Phép toán Đặc biệt",
+        "summary": "Thầy Thiên hướng dẫn thực hiện các phép toán trên biến và giới thiệu các phép toán đặc biệt.",
+        "content": "Phép gán kết hợp tính toán: passcode = passcode + 100. Các phép toán cơ bản: +, -, *, /. Phép lũy thừa: ** (ví dụ: 2**3 = 8). Phép chia lấy phần nguyên: // (ví dụ: 27 // 7 = 3). Phép chia lấy phần dư (modulo): % (ví dụ: 27 % 7 = 6). Giới thiệu dấu # để tạo comment (chú thích) trong code.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Bài tập về Phép toán",
+        "summary": "Học sinh làm bài tập áp dụng các phép toán vừa học.",
+        "content": "Bài tập: a = 5 % 3, kết quả là 2 (đáp án A). Bài tập: x = '42', y = int(x), print(y + 10) kết quả là 52. Giải thích chi tiết từng bước thực hiện.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Ứng dụng: Vẽ Kim tự tháp",
+        "summary": "Thầy Thiên giới thiệu ứng dụng thực tế của các kiến thức đã học để vẽ hình.",
+        "content": "Vẽ kim tự tháp bằng cách kết hợp print, biến và phép tính. Thử thách về nhà: sửa code để in ra kim tự tháp có ký tự do người dùng nhập. Ví dụ: nhập chữ 'T' để ký tên lên kim tự tháp. Khuyến khích học sinh sáng tạo vẽ thêm các hình khác như tàu vũ trụ.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Kết thúc bài học và Giới thiệu Buổi tiếp theo",
+        "summary": "Thầy Thiên tổng kết bài học và MC Joy thông báo về buổi học tiếp theo.",
+        "content": "Tổng kết các kiến thức đã học: print, input, biến, kiểu dữ liệu, phép toán. Giới thiệu về tấn công Brute Force và hẹn học ở tuần sau. MC Joy cảm ơn và hẹn gặp lại vào buổi học tiếp theo với thầy Lê Trọng Đạt.",
+        "video": "",
+        "slide": ""
+      }
+    ]
+  },
+  {
+    "lessonTitle": "Bảo vệ hệ thống thông tin - Thuật toán cửa thông minh",
+    "sections": [
+      {
+        "title": "Mở đầu và ôn tập buổi 1",
+        "summary": "Giảng viên chào mừng, giới thiệu buổi học số 2 và ôn lại kiến thức buổi trước (câu lệnh print).",
+        "content": "Chào mừng và giới thiệu khóa học CS101. Ôn tập câu lệnh print và nhiệm vụ buổi 1. Kể lại câu chuyện Chẩu và Tre, dẫn dắt vào thử thách cánh cửa thông minh.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Giới thiệu bài học và demo cánh cửa thông minh",
+        "summary": "Thầy Đạt giới thiệu chủ đề 'Bảo vệ hệ thống thông tin', demo chương trình cánh cửa yêu cầu nhập mật khẩu và giới hạn số lần sai.",
+        "content": "Giới thiệu bài học: Rẽ nhánh và vòng lặp. Demo chương trình cánh cửa thông minh (nhập mật khẩu, báo sai, giới hạn 3 lần). Phân tích yêu cầu: nhập mật khẩu, kiểm tra đúng/sai, giới hạn số lần nhập sai.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Yêu cầu 1: Nhập mật khẩu từ bàn phím",
+        "summary": "Ôn lại câu lệnh input để yêu cầu người dùng nhập mật khẩu và gán vào biến.",
+        "content": "Sử dụng câu lệnh input để nhập dữ liệu. Gán giá trị nhập vào biến passcode. In ra giá trị vừa nhập bằng print.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Yêu cầu 2: Kiểm tra mật khẩu với câu điều kiện if-else",
+        "summary": "Học cấu trúc câu điều kiện if-else để kiểm tra mật khẩu đúng hay sai.",
+        "content": "Giới thiệu câu điều kiện trong đời sống và trong Python. Cú pháp if, else, dấu hai chấm, thụt lề (tab). Ví dụ: kiểm tra cuối tuần (thư giãn / đọc tài liệu). Thực hành viết code kiểm tra mật khẩu với if-else. Phép so sánh bằng (==) và các phép so sánh khác (>, <, !=, >=, <=). Kiểu dữ liệu boolean (True/False).",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Bài tập tương tác: Đồng hồ của Chẩu và câu đố nhà khoa học",
+        "summary": "Học sinh tham gia trả lời câu hỏi về câu điều kiện và phép so sánh thông qua các tình huống.",
+        "content": "Bài toán đồng hồ: kiểm tra giờ (in 'chào buổi sáng' hay 'chào buổi chiều'). Câu đố so sánh: số, chuỗi ký tự, kiểu dữ liệu. Câu hỏi về mục đích của thụt đầu dòng trong Python.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Kết hợp nhiều điều kiện: Toán tử and, or",
+        "summary": "Học cách kết hợp nhiều điều kiện bằng toán tử and và or.",
+        "content": "Toán tử or: chỉ cần một trong hai điều kiện đúng (ví dụ: thẻ nhân viên hoặc thẻ tạm thời). Toán tử and: cả hai điều kiện phải đúng (ví dụ: chiều cao và cân nặng để làm phi công). Thực hành: nâng cấp cánh cửa có hai mật khẩu (dùng or). Sử dụng dấu ngoặc đơn để nhóm điều kiện.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Cấu trúc rẽ nhánh nhiều mức: elif",
+        "summary": "Học cấu trúc elif để xử lý nhiều trường hợp (rẽ nhiều nhánh).",
+        "content": "Bài toán: kiểm tra tuổi để làm phi công trưởng, phi công, trợ lý phi công. Cú pháp if-elif-else. Không giới hạn số lượng elif. Thực hành code với elif trên Tony.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Trò chơi vận động với câu điều kiện",
+        "summary": "Học sinh tham gia trò chơi 'Nếu... thì... nếu không thì...' để củng cố kiến thức về câu điều kiện.",
+        "content": "Luật chơi: thực hiện hành động theo mệnh đề 'nếu' hoặc 'nếu không'. Các mệnh đề mẫu: đeo kính, tóc dài, đi biển, cầm bút, chiều cao.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Bài toán thực tế: Xét khen thưởng thực tập sinh",
+        "summary": "Phân tích bảng kết quả khen thưởng dựa trên hạnh kiểm và điểm trung bình, xây dựng sơ đồ cây và viết chương trình.",
+        "content": "Phân tích bảng kết quả: hạnh kiểm trung bình, khá, tốt và điểm trung bình tương ứng. Xây dựng sơ đồ cây quyết định. Thực hành viết chương trình kiểm tra khen thưởng (nhập hạnh kiểm, điểm trung bình, dùng if-elif-else lồng nhau). Sử dụng dấu # để comment trong code.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Yêu cầu 3: Giới hạn số lần nhập sai với vòng lặp while",
+        "summary": "Học cấu trúc vòng lặp while để giới hạn số lần nhập mật khẩu sai tối đa 3 lần.",
+        "content": "Giới thiệu vòng lặp while qua ví dụ đời sống (ăn khi đói, học khi chưa xong bài, tập bóng rổ). Cú pháp while: điều kiện, dấu hai chấm, thụt lề. Ví dụ: in ra 0, 1, 2 bằng vòng lặp while. Ghép vòng lặp while với câu điều kiện kiểm tra mật khẩu. Sử dụng lệnh break để thoát khỏi vòng lặp khi nhập đúng mật khẩu. Biến đếm (counter) để kiểm soát số lần lặp.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Bài tập củng cố và hướng dẫn nộp bài",
+        "summary": "Học sinh làm bài tập điểm danh trên hệ thống, ôn lại kiến thức và nhận hướng dẫn về nhà.",
+        "content": "Câu hỏi trắc nghiệm về câu điều kiện và vòng lặp. Hướng dẫn nộp bài trên hệ thống. Nhắc nhở cài đặt Tony và tham gia Happy Hour. Thông báo lịch học buổi tiếp theo.",
+        "video": "",
+        "slide": ""
+      }
+    ]
+  },
+  {
+    "lessonTitle": "Bài 3: Dữ liệu tuyệt mật - Mảng và vòng lặp for",
+    "sections": [
+      {
+        "title": "Mở đầu và khởi động",
+        "summary": "Giảng viên kiểm tra bài cũ, chào hỏi học sinh và giới thiệu bối cảnh của buổi học (nhiệm vụ sắp xếp vật mẫu cho tàu vũ trụ).",
+        "content": "Kiểm tra bài cũ (câu điều kiện, vòng lặp while). Giới thiệu nhiệm vụ mới: sắp xếp vật mẫu ngoài không gian. Giới thiệu chủ đề bài học: Mảng và vòng lặp for.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Đặt vấn đề: Tính tổng khối lượng vật phẩm",
+        "summary": "Giảng viên đưa ra bài toán tính tổng khối lượng của nhiều vật phẩm và chỉ ra hạn chế của cách làm thủ công khi có số lượng lớn.",
+        "content": "Ví dụ tính tổng 3 vật phẩm bằng cách cộng thủ công. Đặt câu hỏi: Làm thế nào để tính tổng 100 hay 1000 vật phẩm?",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Khái niệm Mảng (Array/List)",
+        "summary": "Giảng viên giải thích mảng là một cấu trúc dữ liệu giống như một chiếc hộp có nhiều ngăn, có thể chứa nhiều giá trị trong một biến.",
+        "content": "Định nghĩa mảng (hộp có nhiều ngăn). Khái niệm Index (số thứ tự bắt đầu từ 0). Cách khởi tạo mảng (dùng dấu ngoặc vuông []). Cách truy xuất phần tử (dùng index). Hàm len() để lấy độ dài mảng. Thêm phần tử (append). Xóa phần tử (pop). Lỗi thường gặp: IndexError (truy xuất phần tử không tồn tại).",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Thực hành và Quiz về Mảng",
+        "summary": "Giảng viên cho học sinh làm hai câu hỏi trắc nghiệm (quiz) để củng cố kiến thức về cách truy xuất phần tử trong mảng.",
+        "content": "Quiz 1: Lấy giá trị phần tử thứ hai của mảng [50, 60, 70]. Quiz 2: Xác định kết quả in ra từ code sử dụng index và len().",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Live Coding: Thao tác với Mảng",
+        "summary": "Giảng viên thực hành trực tiếp trên code để minh họa các thao tác khởi tạo, truy xuất, thêm, xóa và lấy độ dài của mảng.",
+        "content": "So sánh cách lưu trữ thủ công (nhiều biến) với dùng mảng. Thực hành khởi tạo mảng items = [7, 3, 5]. Thực hành truy xuất items[0], items[1], items[2]. Thực hành thêm phần tử với append(). Thực hành xóa phần tử với pop(). Thực hành kiểm tra độ dài với len().",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Giới thiệu Vòng lặp for",
+        "summary": "Giảng viên giới thiệu vòng lặp for như một cách để duyệt qua từng phần tử trong mảng một cách tự động.",
+        "content": "So sánh vòng lặp for và while. Cú pháp vòng lặp for: for value in items: Cách vòng lặp for hoạt động (duyệt tuần tự từng phần tử). Ví dụ: Duyệt qua một chuỗi (string) như một mảng các ký tự. Ví dụ thực tế: Duyệt qua thực đơn nhà hàng.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Live Coding: Ứng dụng Vòng lặp for với Mảng",
+        "summary": "Giảng viên thực hành giải quyết bài toán đặt ra đầu giờ: tìm giá trị lớn nhất và tính tổng các phần tử trong mảng bằng vòng lặp for.",
+        "content": "In từng phần tử của mảng bằng vòng lặp for. Thuật toán tìm giá trị lớn nhất (max value). Thuật toán tính tổng (tổng dồn - cumulative sum). Gợi ý bài tập về nhà: Tìm giá trị nhỏ nhất (min value).",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Quiz về Vòng lặp for",
+        "summary": "Giảng viên cho học sinh làm một câu hỏi trắc nghiệm để kiểm tra hiểu biết về cách hoạt động của vòng lặp for.",
+        "content": "Quiz 3: Xác định kết quả in ra từ code có vòng lặp for và phép cộng.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Tổng kết và Hướng dẫn Bài tập về nhà",
+        "summary": "Giảng viên tổng kết lại các kiến thức đã học (mảng, vòng lặp for) và hướng dẫn chi tiết cách làm bài tập trên hệ thống LMS.",
+        "content": "Tổng kết: Khởi tạo, truy xuất, thêm, xóa mảng; vòng lặp for; tìm max, tính tổng. Hướng dẫn truy cập LMS và bài học số 3. Giới thiệu các phần bài tập: Slide, Điểm danh (trắc nghiệm), Lập trình, Nhật ký lập trình. Hướng dẫn làm bài tập trắc nghiệm mẫu (câu 1 và 2). Thông tin về bài tập nâng cao và điểm thưởng. Nhắc nhở về hạn nộp bài và sự kiện Happy Hour 2.",
+        "video": "",
+        "slide": ""
+      }
+    ]
+  },
+  {
+    "lessonTitle": "Bài 4: Cổ máy tìm kiếm",
+    "sections": [
+      {
+        "title": "Khởi động và ôn tập",
+        "summary": "Giảng viên kiểm tra sĩ số, hỏi bài cũ và tương tác với học viên về kiến thức buổi trước (mảng, vòng lặp for).",
+        "content": "Kiểm tra bài tập về nhà. Ôn lại kiến thức mảng và vòng lặp for.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Giới thiệu bài học và tình huống",
+        "summary": "Thầy Đạt giới thiệu bối cảnh: tìm hồ sơ thực tập sinh trong kho tài liệu, dẫn đến khái niệm thuật toán tìm kiếm.",
+        "content": "Giới thiệu bài học số 4: Cổ máy tìm kiếm. Đặt vấn đề: tìm hồ sơ của Chẩu trong danh sách.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Thuật toán tìm kiếm tuần tự (Linear Search)",
+        "summary": "Giảng viên hướng dẫn cách dùng vòng lặp for và câu lệnh break để tìm kiếm từng phần tử trong mảng.",
+        "content": "Viết chương trình tìm kiếm trên mảng scientists. Sử dụng vòng lặp for và break. Ví dụ tìm ghế trong rạp chiếu phim. Kiểm tra số lần in ra dòng 'kiểm tra'.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Xây dựng chương trình quản lý thông tin (Cột mốc 2)",
+        "summary": "Học viên xây dựng chương trình có menu lựa chọn: thoát hoặc tìm kiếm nhà khoa học theo tên.",
+        "content": "Phân tích yêu cầu phần mềm quản lý. Sử dụng vòng lặp while và câu điều kiện if-elif. Viết code: hiển thị menu, nhập lựa chọn, tìm kiếm tuần tự. Xử lý trường hợp không tìm thấy (dùng biến found).",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Thêm tính năng: Thêm và liệt kê nhà khoa học (Cột mốc 3)",
+        "summary": "Mở rộng chương trình với tính năng thêm nhà khoa học mới (kiểm tra trùng lặp) và liệt kê danh sách.",
+        "content": "Thêm tính năng thêm nhà khoa học (append). Kiểm tra trùng lặp trước khi thêm. Thêm tính năng liệt kê tất cả nhà khoa học.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Trò chơi đoán giá và giới thiệu tìm kiếm nhị phân",
+        "summary": "Tổ chức trò chơi đoán giá cây bút, từ đó giới thiệu khái niệm tìm kiếm nhị phân (binary search).",
+        "content": "Trò chơi đoán giá (1000-10000). Minh họa cách thu hẹp khoảng giá. Giới thiệu sơ lược về tìm kiếm nhị phân.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Học về Hàm (Function) và tái cấu trúc code (Cột mốc 4)",
+        "summary": "Giới thiệu khái niệm hàm (function), cách định nghĩa và sử dụng, sau đó áp dụng để tổ chức lại code của chương trình quản lý.",
+        "content": "Khái niệm hàm: input, output, return. Ví dụ: hàm average, hàm welcome. Tái cấu trúc code: tách các hàm search_scientist, list_scientist, show_menu. Truyền tham số (mảng) vào hàm.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Bài tập củng cố về hàm",
+        "summary": "Giảng viên đưa ra các câu hỏi trắc nghiệm về giá trị trả về của hàm và lời gọi hàm lồng nhau.",
+        "content": "Câu hỏi về biến average_score. Câu hỏi về lời gọi hàm lồng nhau. Câu hỏi về hàm say_hello.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Kết thúc và thông báo",
+        "summary": "Tổng kết bài học, hướng dẫn cài đặt Pygame, thông báo về Happy Hour và buổi học tiếp theo.",
+        "content": "Cảm ơn và tổng kết. Hướng dẫn cài đặt Pygame. Thông báo Happy Hour 2. Hẹn gặp lại buổi học sau.",
+        "video": "",
+        "slide": ""
+      }
+    ]
+  },
+  {
+    "lessonTitle": "Lớp học hoạt họa",
+    "sections": [
+      {
+        "title": "Giới thiệu và khởi động",
+        "summary": "Cô Nguyên giới thiệu bài học mới về Scratch và hoạt họa, sau đó chuyển mic cho cô Mỹ Linh. Cô Mỹ Linh giới thiệu bài hát 'S to the team' và video vũ điệu để làm cảm hứng cho buổi học.",
+        "content": "Giới thiệu bài học tuần trước (thuật toán tìm kiếm và hàm). Giới thiệu bài học mới: Lớp học hoạt họa. Giới thiệu giảng viên: cô Mỹ Linh và thầy Nam. Xem video bài hát 'S to the team' và vũ điệu.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Phần 1: Nghệ thuật - Tạo hình ảnh và hiệu ứng trên Scratch",
+        "summary": "Cô Mỹ Linh hướng dẫn phần nghệ thuật, bao gồm đăng nhập Scratch, thay đổi nhân vật và sân khấu, và tạo các khung hình chuyển động.",
+        "content": "Cột mốc 1: Đăng nhập Scratch. Cột mốc 2: Thay đổi nhân vật và sân khấu. Cột mốc 3: Tải các khung hình. Hướng dẫn tạo phông nền bằng Gemini (AI). Hướng dẫn tải file nhạc.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Phần 2: Lập trình - Sử dụng Python để tạo hoạt ảnh",
+        "summary": "Thầy Nam hướng dẫn phần lập trình, giới thiệu về trí tuệ nhân tạo tạo sinh, cấu trúc dữ liệu từ điển (dictionary), và cách kết hợp các động tác để tạo ra một bài nhảy hoàn chỉnh.",
+        "content": "Giới thiệu về trí tuệ nhân tạo tạo sinh (Gemini). Cột mốc 1: Định nghĩa các động tác (sử dụng từ điển). Cột mốc 2: Kết hợp nhiều động tác (sử dụng mảng). Cột mốc 3: Điều khiển tốc độ (Frame Per Second - FPS). Bài tập về nhà.",
+        "video": "",
+        "slide": ""
+      }
+    ]
+  },
+  {
+    "lessonTitle": "Bài 6: Dự án cuối khóa - Giao diện đồ họa và Game cơ bản",
+    "sections": [
+      {
+        "title": "Giới thiệu và thông báo đầu buổi",
+        "summary": "Giảng viên chào đón học sinh, kiểm tra sự sẵn sàng và thông báo về cấu trúc buổi học cũng như lịch trình dự án cuối khóa.",
+        "content": "Chào hỏi và kiểm tra sẵn sàng. Thông báo: Bài 6 chia làm 2 phần (hôm nay và tuần sau). Thông báo: Thời gian làm dự án cuối khóa (2 tuần, hạn 20/5/2025). Thông báo: Ngày demo dự án (27/5/2025).",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Giới thiệu dự án cuối khóa và video mẫu",
+        "summary": "Giảng viên giới thiệu về dự án cuối khóa (thiết kế trò chơi) và cho xem video mẫu về trò chơi sẽ được hướng dẫn.",
+        "content": "Mô tả dự án: Tự do thiết kế trò chơi, vận dụng kiến thức từ biến đến mảng. Xem video mô phỏng trò chơi mẫu.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Giới thiệu về giao diện đồ họa và cài đặt thư viện",
+        "summary": "Thầy Luis giới thiệu khái niệm giao diện đồ họa (GUI) so với ứng dụng dòng lệnh và hướng dẫn cài đặt thư viện Pillow.",
+        "content": "Phân biệt ứng dụng dòng lệnh và ứng dụng GUI. Hướng dẫn cài đặt thư viện Pillow (PIL) trên Tony và Windows. Giới thiệu thư viện Tkinter (có sẵn trong Python).",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Tkinter cơ bản: Khung vẽ, tọa độ và vẽ hình",
+        "summary": "Hướng dẫn tạo khung vẽ (canvas), hệ tọa độ và các lệnh vẽ hình cơ bản như hình chữ nhật, đường thẳng, hình oval, đa giác.",
+        "content": "Import thư viện và tạo khung vẽ (canvas) với kích thước. Hệ tọa độ trong Tkinter (góc trên bên trái là 0,0). Vẽ hình chữ nhật (create_rectangle) với tọa độ và màu sắc (fill, outline). Bảng màu trong Python. Lấy tọa độ của hình vẽ (canvas.coords). Vẽ đường thẳng (create_line). Vẽ hình oval và hình tròn (create_oval). Vẽ hình đa giác (create_polygon) với danh sách tọa độ.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Thực hành vẽ hình và Quiz",
+        "summary": "Thực hành vẽ các hình theo yêu cầu và làm bài tập trắc nghiệm về tọa độ của đa giác.",
+        "content": "Bài tập thực hành vẽ hình theo mẫu (đường thẳng, hình vuông, oval, tam giác, hình ảnh). Quiz: Xác định kết quả của lệnh canvas.coords cho một đa giác.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Văn bản và hình ảnh trên Tkinter",
+        "summary": "Hướng dẫn thêm văn bản (label) và chèn hình ảnh (sử dụng Pillow) lên khung vẽ, bao gồm căn chỉnh và thay đổi kích thước.",
+        "content": "Tạo và định vị văn bản (Label) với anchor. Giới hạn chiều rộng và căn lề văn bản (justify, wraplength). Chèn hình ảnh: mở file, thay đổi kích thước (resize) và vẽ lên canvas (create_image). Sử dụng anchor cho hình ảnh.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Xóa đối tượng trên khung vẽ",
+        "summary": "Hướng dẫn cách xóa một hoặc tất cả các đối tượng trên canvas bằng lệnh delete.",
+        "content": "Xóa tất cả đối tượng: canvas.delete('all'). Xóa một đối tượng cụ thể: canvas.delete(tên_biến).",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Thực hành vẽ tổng hợp",
+        "summary": "Thực hành vẽ một bức tranh tổng hợp gồm nhiều hình khối và hình ảnh dựa trên tọa độ cho sẵn.",
+        "content": "Vẽ đường thẳng, hình vuông, hình oval, hình tam giác và hình ảnh theo tọa độ. Tương tác với học sinh để xác định tọa độ và màu sắc.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Đồ họa tương tác: Nút bấm và ô nhập văn bản",
+        "summary": "Hướng dẫn tạo các thành phần tương tác như nút bấm (Button) và ô nhập văn bản (Entry), cùng cách lấy dữ liệu và thay đổi nội dung văn bản.",
+        "content": "Tạo nút bấm (Button) với lệnh (command) gọi hàm. Tạo ô nhập văn bản (Entry) và lấy giá trị (get). Thay đổi nội dung văn bản (Label) bằng hàm configure.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Thực hành tương tác và Quiz",
+        "summary": "Thực hành tạo một ứng dụng nhỏ với ô nhập và nút bấm để hiển thị lại nội dung nhập vào, kết hợp với bài tập trắc nghiệm.",
+        "content": "Bài tập: Tạo ô nhập, nút submit và label, khi bấm nút thì label hiển thị nội dung từ ô nhập. Quiz: Xác định kết quả của hàm onclick handler.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Xây dựng game thu thập vật phẩm (Phần 1): Khung game và nhân vật",
+        "summary": "Bắt đầu xây dựng game thu thập vật phẩm, tạo header, người chơi và các vật phẩm sử dụng dictionary để lưu dữ liệu game.",
+        "content": "Giới thiệu game: Trâu thu thập vật phẩm với số bước tối thiểu. Milestone 1: Tạo header (label số bước và đường kẻ). Milestone 2: Tạo người chơi (hình vuông đỏ) và vật phẩm (hình tròn trắng) từ dictionary game data.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Xây dựng game thu thập vật phẩm (Phần 2): Di chuyển và đếm bước",
+        "summary": "Hướng dẫn xử lý sự kiện bàn phím để di chuyển nhân vật và cập nhật số bước đã đi.",
+        "content": "Milestone 3: Gắn sự kiện bàn phím (key bind) và di chuyển nhân vật (canvas.move). Xử lý di chuyển lên/xuống/trái/phải và phím WASD. Quiz: Xác định lệnh di chuyển sang phải 20px và lên trên 10px. Milestone 4: Thêm biến đếm bước (score) vào game data và cập nhật label.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Xây dựng game thu thập vật phẩm (Phần 3): Xử lý va chạm và kết thúc game",
+        "summary": "Hướng dẫn phát hiện va chạm giữa người chơi và vật phẩm, xóa vật phẩm và hiển thị màn hình kết thúc.",
+        "content": "Milestone 5: Kiểm tra va chạm (find_overlapping) và xóa vật phẩm khỏi canvas và danh sách. Kiểm tra điều kiện kết thúc game (khi danh sách vật phẩm rỗng). Quiz: Xác định lệnh xóa tất cả đối tượng trên canvas. Milestone 6: Tạo màn hình kết thúc (victory) với số bước đã đi.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Tổng kết và gợi ý mở rộng",
+        "summary": "Tổng kết các kiến thức đã học và gợi ý các ý tưởng cải tiến game cho dự án cuối khóa.",
+        "content": "Tổng kết: Học về Tkinter, tạo game tương tác cơ bản. Gợi ý mở rộng: Nhiều màn chơi, vật phẩm di động, nút reset, đồng hồ đếm ngược, hình ảnh, vật phẩm trừ điểm, undo.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Thông báo cuối buổi và kết thúc",
+        "summary": "Cô Chi nhắc lại các thông tin quan trọng về dự án cuối khóa, lịch trình hỗ trợ và các form đăng ký.",
+        "content": "Nhắc lại hạn nộp dự án (20/5/2025). Khuyến khích đặt câu hỏi trên nhóm cộng đồng. Thông báo về Happy Hour (10/5/2025) và buổi học số 7 (13/5/2025). Hướng dẫn đăng ký Happy Hour, form phản hồi và form đăng ký tiết mục văn nghệ.",
+        "video": "",
+        "slide": ""
+      }
+    ]
+  },
+  {
+    "lessonTitle": "Buổi học cuối cùng CS101: Tạo nhiều màn chơi và dự án cuối khóa",
+    "sections": [
+      {
+        "title": "Mở đầu và giới thiệu",
+        "summary": "Giảng viên chào hỏi, giới thiệu thầy Nam và tổng quan về buổi học cuối cùng, nhấn mạnh vào dự án cuối khóa.",
+        "content": "Chào hỏi học sinh và giới thiệu thầy Nam. Nhắc lại hành trình học tập từ đầu khóa. Giới thiệu về dự án cuối khóa và hạn nộp (1 tuần).",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Ôn tập bài trước và giới thiệu nội dung buổi học",
+        "summary": "Giảng viên ôn lại game đã học với thầy Luis, hỏi học sinh về tiến độ và cải tiến, sau đó giới thiệu mục tiêu buổi học: tạo nhiều màn chơi.",
+        "content": "Hỏi học sinh về game đã làm ở bài trước. Học sinh chia sẻ về cải tiến (thay ảnh, thêm nút bấm). Giới thiệu video demo sản phẩm cuối buổi: nhiều màn chơi (kể chuyện, game).",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Giới thiệu hai loại màn chơi",
+        "summary": "Giảng viên phân tích hai loại màn chơi sẽ tạo: màn chơi kể chuyện và màn chơi đặc biệt (mini-game).",
+        "content": "Màn chơi kể chuyện: có văn bản (bên trái), hình ảnh (bên phải) và các nút lựa chọn. Màn chơi đặc biệt: chứa các game như Pacman, rắn săn mồi, Ai là triệu phú.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Cấu trúc dữ liệu cho màn chơi (Từ điển)",
+        "summary": "Hướng dẫn cách định nghĩa một màn chơi bằng từ điển trong Python, bao gồm các khóa: image, story, choices, type.",
+        "content": "Ôn tập cấu trúc từ điển (dictionary). Các khóa của một màn chơi: image (hình ảnh), story (câu chuyện), choices (mảng lựa chọn), type (story/mini-game). Mỗi lựa chọn (choice) là một từ điển con gồm text (chữ trên nút) và scene_key (màn chơi tiếp theo). Từ điển lớn 'scenes' chứa nhiều màn chơi nhỏ.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Sử dụng AI (Gemini/ChatGPT) để tạo cốt truyện và hình ảnh",
+        "summary": "Giảng viên hướng dẫn sử dụng Gemini để tạo cốt truyện và hình ảnh cho game, lưu ý kiểm tra lại kết quả.",
+        "content": "Đăng nhập Gemini bằng tài khoản Gmail. Viết prompt: yêu cầu tạo cốt truyện game nhiều màn chơi, mỗi màn có lựa chọn. Ví dụ với phong cách cổ tích, có biến cố giật gân. Tạo hình ảnh tương ứng cho từng màn chơi. Lưu ý: kiểm tra lại tính phù hợp của cốt truyện và hình ảnh.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Thực hành: Tải và chuẩn bị tài nguyên (Cột mốc)",
+        "summary": "Hướng dẫn tải file zip chứa các cột mốc (code skeleton) và hình ảnh mẫu, giải nén và chuẩn bị cho phần lập trình.",
+        "content": "Tải file zip từ đường link. Giải nén file. Các file trong thư mục: codebox1, codebox2, codebox3, skeleton.py, hình ảnh mẫu. Hướng dẫn tải hình ảnh từ Gemini và lưu cùng thư mục với file Python.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Ôn tập kiến thức Python và Tkinter",
+        "summary": "Ôn lại các kiến thức về từ điển, biến toàn cục/cục bộ, và các lệnh Tkinter (tạo cửa sổ, vẽ chữ, vẽ hình ảnh).",
+        "content": "Quiz: truy xuất giá trị từ từ điển (teacher['students']). Ôn tập lệnh Tkinter: tạo cửa sổ, Canvas, Label (vẽ chữ), Pillow (vẽ ảnh). Khái niệm biến toàn cục và cục bộ (ẩn dụ 'xứ sở RAM'). Trò chơi tìm đồ vật để minh họa phạm vi biến.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Thực hành Cột mốc 1: Hiển thị màn chơi kể chuyện",
+        "summary": "Hướng dẫn chỉnh sửa file skeleton.py để tạo màn chơi đầu tiên: đặt tiêu đề, định nghĩa từ điển scenes, hiển thị câu chuyện và hình ảnh.",
+        "content": "Tìm dòng số 6 để đặt tiêu đề cửa sổ. Định nghĩa từ điển 'scenes' với màn chơi 'start'. Copy cốt truyện từ Gemini vào khóa 'story'. Tải và đặt tên file ảnh, gán vào khóa 'image'. Thêm khóa 'type' với giá trị 'story'. Chạy file 'cot_moc_1.py' để kiểm tra.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Thực hành Cột mốc 2: Thêm nút bấm và chuyển màn",
+        "summary": "Hướng dẫn thêm các nút lựa chọn (choices) vào màn chơi và xử lý sự kiện chuyển màn bằng vòng lặp for và hàm lambda.",
+        "content": "Thêm khóa 'choices' (mảng các từ điển) vào màn chơi. Sử dụng vòng lặp for để tạo từng nút bấm. Xử lý sự kiện nút bấm: tạo hàm lambda để gọi hàm render_scene với scene_key tương ứng. Chạy file 'cot_moc_2.py' để kiểm tra chuyển màn.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Thực hành Cột mốc 3: Tích hợp màn chơi đặc biệt (Mini-game)",
+        "summary": "Hướng dẫn sử dụng câu lệnh if-else để phân loại màn chơi (story/mini-game) và tích hợp code game từ bài trước.",
+        "content": "Kiểm tra khóa 'type' của màn chơi. Nếu type là 'story': hiển thị câu chuyện, hình ảnh, nút bấm. Nếu type là 'mini-game': gọi hàm show_minigame (code từ bài thầy Luis). Mở rộng: có thể thêm nhiều loại mini-game khác nhau. Chạy file 'cot_moc_3.py' để kiểm tra.",
+        "video": "",
+        "slide": ""
+      },
+      {
+        "title": "Tổng kết và hướng dẫn dự án cuối khóa",
+        "summary": "Tổng kết nội dung buổi học, giới thiệu yêu cầu dự án cuối khóa và hướng dẫn chi tiết cách nộp bài trên LMS.",
+        "content": "Tổng kết: học cách định nghĩa game bằng từ điển, tạo nhiều màn chơi, thêm màn chơi đặc biệt. Yêu cầu dự án: tạo game có ít nhất 1 màn chơi và 1 hình ảnh. Quay video giới thiệu và chơi game cùng bố mẹ/bạn bè. Đóng gói code và video lên Google Drive (mở chia sẻ). Nộp link Google Drive trên LMS. Chấm điểm cho 5 bạn khác trong lớp. Hạn nộp: 20/10, hạn chấm: 21-23/10. Giới thiệu về Demo Day (27/10) và các hoạt động khác.",
+        "video": "",
+        "slide": ""
+      }
+    ]
+  }
+]

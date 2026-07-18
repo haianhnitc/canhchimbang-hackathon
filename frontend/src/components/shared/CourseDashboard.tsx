@@ -32,10 +32,10 @@ export default function CourseDashboard({ name, role }: CourseDashboardProps) {
             <div className="mb-[18px] flex flex-wrap items-end justify-between gap-4">
               <h2 id="my-courses" className="text-xl font-medium text-gray-900">{isTeacher ? "Khóa học đang quản lý" : "Khóa học của tôi"}</h2>
               <div className="flex items-center gap-3">
-                <button className="flex cursor-pointer items-center gap-1.5 border-0 bg-transparent font-bold text-[var(--purple)]">Xem tất cả <ArrowRightOutlined aria-hidden="true" /></button>
+                <button className="showcase-button showcase-button-secondary flex cursor-pointer items-center gap-1.5 font-bold"><span>Xem tất cả</span> <ArrowRightOutlined className="showcase-button-icon" aria-hidden="true" /></button>
                 {isTeacher && (
-                  <button className="flex cursor-pointer items-center gap-2 rounded-xl border-0 bg-[var(--purple)] px-4 py-2.5 font-bold text-white shadow-[0_9px_22px_#7146ef35] transition duration-300 hover:-translate-y-0.5 hover:bg-[#6238df]" type="button" onClick={() => setIsCreateCourseOpen(true)}>
-                    <PlusOutlined aria-hidden="true" /> Tạo khóa học
+                  <button className="showcase-button showcase-button-primary flex cursor-pointer items-center gap-2 font-bold" type="button" onClick={() => setIsCreateCourseOpen(true)}>
+                    <PlusOutlined className="showcase-button-icon" aria-hidden="true" /> <span>Tạo khóa học</span>
                   </button>
                 )}
               </div>
