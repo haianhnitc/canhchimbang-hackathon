@@ -22,12 +22,14 @@ manim_codegen.py (code, not JSON, so it needs its own recovery strategy).
 from __future__ import annotations
 
 import json
+import shutil
 import uuid
 from pathlib import Path
 
 from src import config
 from src.core import LLMClient
 from src.core.json_utils import call_with_retry
+from src.core.storage import upload_asset
 
 from . import media_utils, tts
 from .manim_codegen import generate_and_render_scene
@@ -189,11 +191,22 @@ def run_pipeline(
         volume=config.BACKGROUND_MUSIC_VOLUME,
     )
 
+    # Upload the finished mp4 to Cloudinary and hand the backend only the URL +
+    # metadata. The whole job_dir (scenes, audio, padded clips, final.mp4) is
+    # scratch space — delete it once uploaded so renders don't accumulate on disk.
+    asset = upload_asset(
+        final_path,
+        public_id=job_id,
+        subfolder="videos",
+        resource_type="video",
+    )
+    shutil.rmtree(job_dir, ignore_errors=True)
+
     return {
         "job_id": job_id,
         "title": clarified["title"],
         "learning_objectives": clarified["learning_objectives"],
         "segments": segments_out,
-        "output_path": str(final_path.resolve()),
+        "asset": asset,
         "total_duration_seconds": round(cursor, 2),
     }

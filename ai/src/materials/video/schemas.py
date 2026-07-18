@@ -36,15 +36,18 @@ class VideoResponse(BaseModel):
     """Fixed API response model for both success and failure cases."""
     status_code: int
     message: str
-    data: Optional[list] = Field(
+    job_id: Optional[str] = Field(default=None, description="Render job identifier (also the Cloudinary public_id)")
+    asset: Optional[dict] = Field(
         default=None,
-        description="List of generated video segment dicts (script, visuals, timings, render info)"
+        description=(
+            "Cloudinary upload result: {provider, url, public_id, resource_type, "
+            "bytes, format, duration_seconds, width, height}"
+        ),
     )
-    job_id: Optional[str] = Field(default=None, description="Identifier for this render job's output directory")
-    title: Optional[str] = Field(default=None, description="Clarified lecture title")
-    output_path: Optional[str] = Field(
-        default=None, description="Filesystem path to the final rendered lecture video (mp4)"
-    )
-    total_duration_seconds: Optional[float] = Field(
-        default=None, description="Actual total duration of the final video, in seconds"
+    metadata: Optional[dict] = Field(
+        default=None,
+        description=(
+            "Type-specific extras for the backend to store as JSON: "
+            "{title, learning_objectives, segments, total_duration_seconds}"
+        ),
     )

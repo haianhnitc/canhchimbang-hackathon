@@ -62,3 +62,13 @@ BACKGROUND_MUSIC_PATH: Path = Path(
     os.getenv("BACKGROUND_MUSIC_PATH", "artifacts/soundsurfer-podcast-297666.mp3")
 )
 BACKGROUND_MUSIC_VOLUME: float = float(os.getenv("BACKGROUND_MUSIC_VOLUME", "0.12"))
+
+# ── Cloudinary storage (shared by video/slide/image material pipelines) ──────
+# The AI service uploads finished assets straight to Cloudinary and hands the
+# backend only the resulting URL + metadata, so the backend never streams or
+# buffers the file bytes itself.
+CLOUDINARY_CLOUD_NAME: str = os.getenv("CLOUDINARY_CLOUD_NAME", "")
+CLOUDINARY_API_KEY: str = os.getenv("CLOUDINARY_API_KEY", "")
+CLOUDINARY_API_SECRET: str = os.getenv("CLOUDINARY_API_SECRET", "")
+# Base folder; per-type subfolders (videos/slides/images) are appended by callers.
+CLOUDINARY_BASE_FOLDER: str = os.getenv("CLOUDINARY_BASE_FOLDER", "eduone")
