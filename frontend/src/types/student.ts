@@ -1,4 +1,4 @@
-export type CourseView = "overview" | "content";
+export type CourseView = "overview" | "live" | "content";
 export type CourseArtKind = "news" | "health" | "education";
 
 export interface Course {

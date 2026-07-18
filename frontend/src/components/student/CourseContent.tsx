@@ -2,6 +2,7 @@ import { BookOutlined, CheckOutlined, DownOutlined, FileTextOutlined, InfoOutlin
 import { useState } from "react";
 import { chapters } from "@/src/data/student/mockData";
 import type { Chapter as ChapterData } from "@/src/types/student";
+import CourseIntroduction from "./CourseIntroduction";
 
 function Chapter({ chapter, index }: { chapter: ChapterData; index: number }) {
   const [open, setOpen] = useState(true);
@@ -13,7 +14,16 @@ function Chapter({ chapter, index }: { chapter: ChapterData; index: number }) {
   );
 }
 
-export default function CourseContent() {
+interface CourseContentProps {
+  selectedLesson: number;
+  onLessonSelect: (index: number) => void;
+}
+
+export default function CourseContent({ selectedLesson, onLessonSelect }: CourseContentProps) {
+  if (selectedLesson === 0) {
+    return <CourseIntroduction onNext={() => onLessonSelect(1)} />;
+  }
+
   return (
     <main className="content-panel"><h1><span><BookOutlined aria-hidden="true" /></span> Nội dung khoá học</h1><div className="timeline">
       <span className="timeline-line" /><div className="timeline-marker info"><InfoOutlined aria-hidden="true" /></div>
