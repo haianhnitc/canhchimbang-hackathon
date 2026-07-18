@@ -8,5 +8,5 @@ interface StudentLayoutProps {
 }
 
 export default function StudentLayout({ children, className, homeHref = "/student/Dashboard" }: StudentLayoutProps) {
-  return <div className={`grid min-h-screen w-full bg-[#f9f9ff] ${className}`}><AppRail homeHref={homeHref} />{children}</div>;
+  return <div className={`grid min-h-screen w-full bg-[#f9f9ff] ${className}`}><AppRail homeHref={homeHref} /><div className="rail-slot w-[82px] max-[760px]:hidden" aria-hidden="true" />{children}</div>;
 }

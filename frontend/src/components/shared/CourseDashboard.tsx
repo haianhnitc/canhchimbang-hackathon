@@ -34,15 +34,15 @@ export default function CourseDashboard({ name, role, userId }: CourseDashboardP
     : courses.map(course => course.id === CURRENT_STUDENT_COURSE_ID && savedCourseProgress !== null ? { ...course, progress: savedCourseProgress } : course);
 
   return (
-    <StudentLayout homeHref={homeHref} className="grid-cols-[82px_1fr] py-3 pr-3.5 max-[760px]:grid-cols-1 max-[760px]:p-0 [&_.rail]:my-[-12px] max-[760px]:[&_.rail]:m-0">
-      <main className="relative min-h-[calc(100vh-24px)] overflow-hidden rounded-[26px] border border-white bg-[radial-gradient(circle_at_20%_18%,#fff_0,transparent_29%),radial-gradient(circle_at_51%_82%,#f8d5ff_0,transparent_27%),radial-gradient(circle_at_88%_15%,#ebe4ff_0,transparent_39%),linear-gradient(145deg,#f9fbff_6%,#f7efff_50%,#fff2ef_100%)] shadow-[inset_0_0_0_1px_#ffffffbb] before:absolute before:right-[-80px] before:bottom-[-120px] before:left-[48%] before:h-[420px] before:bg-[radial-gradient(ellipse,#f0bffb66,transparent_68%)] before:blur-[20px] before:content-[''] max-[760px]:min-h-screen max-[760px]:rounded-none">
+    <StudentLayout homeHref={homeHref} className="h-dvh min-h-0 grid-cols-[82px_1fr] overflow-hidden py-3 pr-3.5 max-[760px]:grid-cols-1 max-[760px]:p-0">
+      <main className="relative h-[calc(100dvh-24px)] min-h-0 overflow-y-auto rounded-[26px] border border-white bg-[radial-gradient(circle_at_20%_18%,#fff_0,transparent_29%),radial-gradient(circle_at_51%_82%,#f8d5ff_0,transparent_27%),radial-gradient(circle_at_88%_15%,#ebe4ff_0,transparent_39%),linear-gradient(145deg,#f9fbff_6%,#f7efff_50%,#fff2ef_100%)] shadow-[inset_0_0_0_1px_#ffffffbb] before:absolute before:right-[-80px] before:bottom-[-120px] before:left-[48%] before:h-[420px] before:bg-[radial-gradient(ellipse,#f0bffb66,transparent_68%)] before:blur-[20px] before:content-[''] max-[760px]:h-dvh max-[760px]:rounded-none">
         {messageContextHolder}
         <div className="relative z-[1] mx-auto w-[min(1100px,calc(100%-64px))] py-[68px] max-[1000px]:w-[calc(100%-42px)] max-[760px]:py-[38px] max-[760px]:pb-[95px]">
-          <header className="relative mb-[55px] flex items-center gap-2 max-[760px]:mb-[38px]">
-            <span className="mr-3 inline-grid size-[52px] shrink-0 -rotate-[8deg] place-items-center align-middle drop-shadow-[0_4px_5px_#895add33]"><MascotIcon /></span>
+          <header className={`relative mb-[55px] flex items-center gap-2 max-[760px]:mb-[38px] ${isTeacher ? "teacher-welcome" : ""}`}>
+            <span className="welcome-mascot mr-3 inline-grid size-[52px] shrink-0 -rotate-[8deg] place-items-center align-middle drop-shadow-[0_4px_5px_#895add33]"><MascotIcon /></span>
             <div>
-              <h1 className="text-3xl font-semibold text-gray-900">Xin chào, {name}!</h1>
-              {isTeacher && <p className="mt-1 text-sm text-[#758098]">Sẵn sàng xây dựng trải nghiệm học tập mới hôm nay?</p>}
+              <h1 className="welcome-title text-3xl font-semibold text-gray-900">Xin chào, <span className="welcome-name">{name}!</span></h1>
+              {isTeacher && <p className="welcome-subtitle mt-1 text-sm text-[#758098]">Sẵn sàng xây dựng trải nghiệm học tập mới hôm nay?</p>}
             </div>
           </header>
 

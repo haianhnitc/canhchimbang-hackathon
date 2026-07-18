@@ -7,7 +7,8 @@
     display: none;
   }
 
-  .learning-frame .rail {
+  .learning-frame .rail,
+  .learning-frame .rail-slot {
     width: 72px;
   }
 
@@ -44,6 +45,11 @@
 }
 
 @media (max-width:1000px) {
+
+  .learning-frame .rail,
+  .learning-frame .rail-slot {
+    width: 68px;
+  }
 
   .learning-frame,
   .learning-frame.has-mentor {

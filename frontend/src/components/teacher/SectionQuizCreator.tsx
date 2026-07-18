@@ -1,5 +1,5 @@
 import { ArrowLeftOutlined, CheckCircleFilled, DeleteOutlined, QuestionCircleOutlined, ReloadOutlined, ThunderboltOutlined } from "@ant-design/icons";
-import { Alert, Button, Input, InputNumber, Modal, Progress, Switch, Tag } from "antd";
+import { Alert, Input, InputNumber, Modal, Progress, Switch, Tag } from "antd";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { API_BASE_URL } from "@/src/auth/AuthContext";
 import Loading from "@/src/components/shared/Loading";
@@ -172,7 +172,7 @@ export default function SectionQuizCreator({ sectionId, sectionTitle, accessToke
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-[#dfd7fa] bg-gradient-to-r from-[#f4f0ff] via-white to-[#effcff] p-5 shadow-[0_14px_42px_#5b4e8312]">
         <div className="flex items-center gap-4"><span className="grid size-14 place-items-center rounded-2xl bg-gradient-to-br from-[#20bcd5] to-[#7864f4] text-2xl text-white shadow-lg"><QuestionCircleOutlined /></span><div><span className="text-[11px] font-bold tracking-[0.16em] text-[var(--purple)]">AI QUIZ STUDIO</span><h3 className="mb-0 mt-1 text-xl font-semibold text-[#354159]">Quiz cho {sectionTitle}</h3></div></div>
-        <div className="flex gap-2"><Button icon={<ReloadOutlined />} onClick={() => void loadQuestions()}>Tải lại</Button><Button icon={<ArrowLeftOutlined />} onClick={onBack}>Quay lại</Button></div>
+        <div className="flex flex-wrap gap-2"><button className="showcase-button showcase-button-secondary flex cursor-pointer items-center gap-2 font-bold" type="button" onClick={() => void loadQuestions()}><ReloadOutlined className="showcase-button-icon" />Tải lại</button><button className="showcase-button showcase-button-secondary flex cursor-pointer items-center gap-2 font-bold" type="button" onClick={onBack}><ArrowLeftOutlined className="showcase-button-icon" />Quay lại</button></div>
       </div>
 
       {error && <Alert type="error" showIcon title={error} closable onClose={() => setError("")} />}
@@ -189,8 +189,8 @@ export default function SectionQuizCreator({ sectionId, sectionTitle, accessToke
           {customDifficulty && <div className="grid grid-cols-3 gap-2">{([{ label: "Dễ", value: easy, setter: setEasy }, { label: "Vừa", value: medium, setter: setMedium }, { label: "Khó", value: hard, setter: setHard }]).map(item => <label className="text-center" key={item.label}><span className="mb-1 block text-xs font-semibold text-[#68748d]">{item.label}</span><InputNumber className="w-full" min={0} max={20} value={item.value} onChange={value => item.setter(value ?? 0)} /></label>)}</div>}
           {customDifficulty && <div className={`rounded-xl px-3 py-2 text-xs font-semibold ${easy + medium + hard === numQuestions ? "bg-[#eefbf6] text-[#2a9d73]" : "bg-[#fff1f3] text-[#d45778]"}`}>Tổng: {easy + medium + hard}/{numQuestions} câu</div>}
           <label className="block"><span className="mb-2 block text-sm font-semibold text-[#4d5870]">Yêu cầu thêm</span><Input.TextArea value={requirement} onChange={event => setRequirement(event.target.value)} placeholder="Ví dụ: Tập trung vào khái niệm Python cơ bản, câu hỏi ngắn gọn..." autoSize={{ minRows: 5, maxRows: 10 }} maxLength={1500} showCount /></label>
-          <Button className="!h-12 !font-bold" type="primary" block icon={<ThunderboltOutlined />} onClick={() => void generateQuiz()}>{questions.length ? "Tạo lại Quiz" : "Tạo Quiz bằng AI"}</Button>
-          {questions.length > 0 && <Button danger block icon={<DeleteOutlined />} onClick={() => setIsDeleteOpen(true)}>Xóa toàn bộ Quiz</Button>}
+          <button className="showcase-button showcase-button-primary flex h-12 w-full cursor-pointer items-center justify-center gap-2 font-bold" type="button" onClick={() => void generateQuiz()}><ThunderboltOutlined className="showcase-button-icon" />{questions.length ? "Tạo lại Quiz" : "Tạo Quiz bằng AI"}</button>
+          {questions.length > 0 && <button className="showcase-button showcase-button-danger flex w-full cursor-pointer items-center justify-center gap-2 font-bold" type="button" onClick={() => setIsDeleteOpen(true)}><DeleteOutlined className="showcase-button-icon" />Xóa toàn bộ Quiz</button>}
         </aside>
       </section>
 
