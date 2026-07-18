@@ -2,7 +2,7 @@ package vn.eduone.videogeneration.dto;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 import java.util.UUID;
@@ -11,20 +11,16 @@ import java.util.UUID;
 public class GenerateVideoRequestDTO {
 
     /**
-     * Course this video is generated for. Optional for now (no Course table yet);
-     * stored on the asset so it can be linked once courses exist.
+     * Section to generate the video for. The backend pulls the topic (section
+     * title) and content (section summary) from it, and links the resulting
+     * asset back onto the section.
      */
-    private UUID courseId;
-
-    @NotBlank(message = "topic is required")
-    private String topic;
-
-    @NotBlank(message = "lectureContent is required")
-    private String lectureContent;
+    @NotNull(message = "sectionId is required")
+    private UUID sectionId;
 
     @Min(value = 1, message = "durationMinutes must be at least 1")
-    @Max(value = 30, message = "durationMinutes must be at most 30")
-    private Integer durationMinutes = 5;
+    @Max(value = 4, message = "durationMinutes must be at most 4")
+    private Integer durationMinutes = 3;
 
     /** Optional extra instructions injected into the content/timeline prompts. */
     private String requirement;
