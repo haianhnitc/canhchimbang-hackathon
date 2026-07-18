@@ -61,6 +61,18 @@ public class SlideGeneratorClient {
      */
     public GenerateResponse generate(SlidePlan plan) {
         try {
+            // TEMP DEBUG: log the exact JSON body sent to the AI to diagnose the
+            // 422 "Field required" — remove once the slide round-trip is fixed.
+            try {
+                lokiLoggerUtil.info(SlideGeneratorClient.class,
+                        "Slide generate outgoing body",
+                        lokiLoggerUtil.context("body", objectMapper.writeValueAsString(plan)));
+            } catch (Exception logEx) {
+                lokiLoggerUtil.error(SlideGeneratorClient.class,
+                        "Failed to serialize slide plan for debug log",
+                        lokiLoggerUtil.context("path", properties.getGeneratePath()), logEx);
+            }
+
             String responseBody = slideGeneratorRestClient.post()
                     .uri(properties.getGeneratePath())
                     .contentType(MediaType.APPLICATION_JSON)
