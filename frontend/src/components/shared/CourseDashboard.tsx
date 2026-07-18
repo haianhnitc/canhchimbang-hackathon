@@ -4,6 +4,7 @@ import { useState } from "react";
 import CourseCard from "@/src/components/student/CourseCard";
 import MascotIcon from "@/src/components/student/MascotIcon";
 import { courses } from "@/src/data/student/mockData";
+import { CURRENT_STUDENT_COURSE_ID, readCourseProgress } from "@/src/data/student/courseProgressStorage";
 import StudentLayout from "@/src/layouts/StudentLayout";
 import type { Course } from "@/src/types/student";
 
@@ -19,14 +20,18 @@ const teacherCourse: Course = {
 interface CourseDashboardProps {
   name: string;
   role: "student" | "teacher";
+  userId?: string;
 }
 
-export default function CourseDashboard({ name, role }: CourseDashboardProps) {
+export default function CourseDashboard({ name, role, userId }: CourseDashboardProps) {
   const [messageApi, messageContextHolder] = message.useMessage();
   const [isCreateCourseOpen, setIsCreateCourseOpen] = useState(false);
   const isTeacher = role === "teacher";
+  const [savedCourseProgress] = useState(() => !isTeacher && userId ? readCourseProgress(userId).progress : null);
   const homeHref = isTeacher ? "/teacher/Dashboard" : "/student/Dashboard";
-  const displayedCourses = isTeacher ? [teacherCourse, ...courses] : courses;
+  const displayedCourses = isTeacher
+    ? [teacherCourse, ...courses]
+    : courses.map(course => course.id === CURRENT_STUDENT_COURSE_ID && savedCourseProgress !== null ? { ...course, progress: savedCourseProgress } : course);
 
   return (
     <StudentLayout homeHref={homeHref} className="grid-cols-[82px_1fr] py-3 pr-3.5 max-[760px]:grid-cols-1 max-[760px]:p-0 [&_.rail]:my-[-12px] max-[760px]:[&_.rail]:m-0">
@@ -71,7 +76,6 @@ export default function CourseDashboard({ name, role }: CourseDashboardProps) {
             </div>
           </section>
         </div>
-        <button className="absolute right-4 bottom-[15px] grid size-14 cursor-pointer place-items-center rounded-full border-0 bg-gradient-to-br from-[#ea5fe8] to-[#7978fa] p-1.5 shadow-[0_8px_20px_#8d67e54d]" aria-label="Mở trợ lý học tập"><MascotIcon /></button>
       </main>
 
       {isTeacher && (

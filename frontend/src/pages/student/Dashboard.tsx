@@ -9,6 +9,6 @@ export default function StudentDashboardPage() {
     <Head>
       <title>EduOne</title>
     </Head>
-    <CourseDashboard name={user?.name ?? "Tuấn Hoàng"} role="student" />
+    <CourseDashboard name={user?.name ?? "Tuấn Hoàng"} role="student" userId={user?.id} />
   </>;
 }
