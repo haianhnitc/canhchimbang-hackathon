@@ -57,12 +57,51 @@ def _clone_paragraph(paragraph: _Paragraph) -> _Paragraph:
     return _Paragraph(new_p, paragraph._parent)
 
 
+def _new_formatted_run(paragraph: _Paragraph):
+    """
+    Add a run to a paragraph that currently has none. A run-less template
+    paragraph (used purely as a visual spacer) only carries an
+    <a:endParaRPr> describing the font/size/color that typed text should
+    use — python-pptx's add_run() does not consult it, so without this the
+    new run falls back to the theme's default font, causing a visible font
+    mismatch against the rest of the text block.
+    """
+    run = paragraph.add_run()
+    end_para_rpr = paragraph._p.find(qn("a:endParaRPr"))
+    if end_para_rpr is not None:
+        rPr = copy.deepcopy(end_para_rpr)
+        rPr.tag = qn("a:rPr")
+        run._r.insert(0, rPr)
+    return run
+
+
+def _ensure_norm_autofit(shape: BaseShape) -> None:
+    """
+    Template placeholders ship with <a:spAutoFit/>, which only resizes the
+    shape when a human edits it inside PowerPoint — python-pptx never
+    recomputes box size, so LLM content longer/shorter than the template's
+    sample text overflows (or under-fills) the fixed box. Switching to
+    <a:normAutofit/> makes PowerPoint/LibreOffice/Google Slides shrink the
+    font live at open-time to fit the existing box instead.
+    """
+    body_pr = shape.text_frame._txBody.find(qn("a:bodyPr"))
+    if body_pr is None:
+        return
+    for tag in ("a:spAutoFit", "a:noAutofit", "a:normAutofit"):
+        el = body_pr.find(qn(tag))
+        if el is not None:
+            body_pr.remove(el)
+    body_pr.append(body_pr.makeelement(qn("a:normAutofit"), {}))
+
+
 def sync_paragraphs(shape: BaseShape, items: list[str]) -> None:
     """
     Make the text frame have exactly len(items) paragraphs, each holding one
     string, reusing the last paragraph's run formatting as the template for
     any paragraphs that need to be cloned.
     """
+    _ensure_norm_autofit(shape)
+
     tf = shape.text_frame
     paragraphs = list(tf.paragraphs)
     if not paragraphs:
@@ -80,7 +119,7 @@ def sync_paragraphs(shape: BaseShape, items: list[str]) -> None:
     for paragraph, text in zip(paragraphs, items):
         runs = list(paragraph.runs)
         if not runs:
-            run = paragraph.add_run()
+            run = _new_formatted_run(paragraph)
         else:
             run = runs[0]
             for extra_run in runs[1:]:
