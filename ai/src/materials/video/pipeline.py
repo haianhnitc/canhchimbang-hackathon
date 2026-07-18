@@ -1,18 +1,26 @@
 """
 pipeline.py (video)
 ────────────────────
-End-to-end lecture → video pipeline:
+End-to-end lecture → video pipeline, split into two independently-callable
+stages so a human can review/edit the generated timeline before committing
+to the expensive render:
 
-  Step 1 → Content clarification (JSON object): expand the raw lecture_content
-           into a full, detailed lecture (title, objectives, key concepts, body).
-  Step 2 → Timeline planning (JSON array): split the clarified content into
-           ordered segments, each with a narration script + visual notes.
-  Step 3 → Per segment:
-             a. Synthesize narration audio (edge-tts) → real audio duration.
-             b. Generate + self-heal a Manim scene targeting that duration.
-             c. Pad video/audio to matching length, mux into one clip.
-  Step 4 → Concatenate all segment clips, then mix in quiet looping background
-           music under the narration to produce the final video.
+  generate_content_and_timeline()  — Steps 1-2
+    Step 1 → Content clarification (JSON object): expand the raw lecture_content
+             into a full, detailed lecture (title, objectives, key concepts, body).
+    Step 2 → Timeline planning (JSON array): split the clarified content into
+             ordered segments, each with a narration script + visual notes.
+
+  render_video_from_segments()  — Steps 3-4
+    Step 3 → Per segment:
+               a. Synthesize narration audio (edge-tts) → real audio duration.
+               b. Generate + self-heal a Manim scene targeting that duration.
+               c. Pad video/audio to matching length, mux into one clip.
+    Step 4 → Concatenate all segment clips, then mix in quiet looping background
+             music under the narration to produce the final video.
+
+  run_pipeline() composes both, unchanged, for one-shot callers (CLI and the
+  all-in-one /videos/generate endpoint) that don't need a review step.
 
 Only Step 2's output uses the shared JSON-array retry helper (src.core.json_utils)
 since Step 1 returns a single object; Step 3's Manim retry loop lives in
@@ -98,26 +106,60 @@ def _build_timeline(client: LLMClient, clarified: dict, duration_minutes: int, r
     return call_with_retry(client, prompt, "Timeline", _TIMELINE_REQUIRED_FIELDS)
 
 
-def run_pipeline(
+def generate_content_and_timeline(
     topic: str,
     lecture_content: str,
     duration_minutes: int,
     requirement: str | None = None,
-    voice: str | None = None,
     client: LLMClient | None = None,
 ) -> dict:
     """
-    Execute the full lecture → video pipeline and return a manifest dict:
-      {job_id, title, learning_objectives, segments, output_path, total_duration_seconds}
+    Execute Steps 1-2 only and return:
+      {title, learning_objectives, key_concepts, clarified_content, segments}
 
-    Raises ValueError if content/timeline generation or any segment's Manim
-    render exhausts its retries.
+    `segments` is meant to be reviewed/edited by a human (or frontend) before
+    being passed — as-is or modified — to render_video_from_segments().
+
+    Raises ValueError if content/timeline generation exhausts its retries.
     """
     client = client or LLMClient()
     requirement = requirement or ""
 
     clarified = _clarify_content(client, topic, lecture_content, requirement)
     timeline = _build_timeline(client, clarified, duration_minutes, requirement)
+
+    return {
+        "title": clarified["title"],
+        "learning_objectives": clarified["learning_objectives"],
+        "key_concepts": clarified["key_concepts"],
+        "clarified_content": clarified["clarified_content"],
+        "segments": timeline,
+    }
+
+
+def render_video_from_segments(
+    segments: list[dict],
+    title: str | None = None,
+    voice: str | None = None,
+    client: LLMClient | None = None,
+) -> dict:
+    """
+    Execute Steps 3-4 only: render each segment (TTS + self-healing Manim +
+    mux), then concatenate and mix in background music.
+
+    `segments` must be a list of dicts each with at least: index, title,
+    narration_script (visual_notes/planned_duration_seconds optional) — the
+    shape produced by generate_content_and_timeline()'s "segments" field,
+    optionally edited by a human first.
+
+    Returns a manifest dict:
+      {job_id, title, segments, asset, total_duration_seconds}
+    `asset` is the Cloudinary upload result (see src.core.storage.upload_asset);
+    the local job_dir is deleted after a successful upload.
+
+    Raises ValueError if any segment's Manim render exhausts its retries.
+    """
+    client = client or LLMClient()
 
     job_id = uuid.uuid4().hex[:10]
     # Must be absolute: render_scene() runs manim with cwd=job_dir, so a
@@ -131,9 +173,9 @@ def run_pipeline(
     clip_paths: list[Path] = []
     cursor = 0.0
 
-    for seg in timeline:
+    for seg in segments:
         index = seg["index"]
-        title = seg.get("title", f"Segment {index}")
+        seg_title = seg.get("title", f"Segment {index}")
         narration = seg["narration_script"]
         visual_notes = seg.get("visual_notes", "")
 
@@ -143,7 +185,7 @@ def run_pipeline(
 
         video_path, _code, attempts = generate_and_render_scene(
             client=client,
-            segment={"title": title, "narration_script": narration, "visual_notes": visual_notes},
+            segment={"title": seg_title, "narration_script": narration, "visual_notes": visual_notes},
             target_duration=audio_duration,
             job_dir=job_dir,
             index=index,
@@ -166,7 +208,7 @@ def run_pipeline(
 
         segments_out.append({
             "index": index,
-            "title": title,
+            "title": seg_title,
             "narration_script": narration,
             "visual_notes": visual_notes,
             "planned_duration_seconds": seg.get("planned_duration_seconds"),
@@ -204,9 +246,31 @@ def run_pipeline(
 
     return {
         "job_id": job_id,
-        "title": clarified["title"],
-        "learning_objectives": clarified["learning_objectives"],
+        "title": title,
         "segments": segments_out,
         "asset": asset,
         "total_duration_seconds": round(cursor, 2),
     }
+
+
+def run_pipeline(
+    topic: str,
+    lecture_content: str,
+    duration_minutes: int,
+    requirement: str | None = None,
+    voice: str | None = None,
+    client: LLMClient | None = None,
+) -> dict:
+    """
+    One-shot convenience wrapper (CLI, and the all-in-one /videos/generate
+    endpoint): runs generate_content_and_timeline() then immediately
+    render_video_from_segments(), with no review step in between.
+
+    Returns a manifest dict:
+      {job_id, title, learning_objectives, segments, asset, total_duration_seconds}
+    """
+    client = client or LLMClient()
+    content = generate_content_and_timeline(topic, lecture_content, duration_minutes, requirement, client)
+    result = render_video_from_segments(content["segments"], title=content["title"], voice=voice, client=client)
+    result["learning_objectives"] = content["learning_objectives"]
+    return result
