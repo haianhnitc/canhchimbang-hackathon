@@ -37,7 +37,7 @@ public class SectionQuestion {
     private String options;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 1)
+    @Column(nullable = false)
     private QuizAnswer answer;
 
     /** Position of this question within its section. */
