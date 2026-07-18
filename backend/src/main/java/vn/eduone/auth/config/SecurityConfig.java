@@ -18,7 +18,6 @@ import vn.eduone.logging.EndpointLokiLoggingFilter;
 import vn.eduone.logging.RequestIdContext;
 import vn.eduone.logging.RequestIdFilter;
 
-import java.util.Arrays;
 import java.util.List;
 
 @Configuration
@@ -29,6 +28,7 @@ public class SecurityConfig {
     private final RequestIdFilter requestIdFilter;
     private final EndpointLokiLoggingFilter endpointLokiLoggingFilter;
     private final JwtAuthFilter jwtAuthFilter;
+    private final CorsProperties corsProperties;
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -49,6 +49,7 @@ public class SecurityConfig {
                                 "/swagger-ui.html",
                                 "/swagger-ui/**",
                                 "/v3/api-docs/**",
+                                "/actuator/**",
                                 "/error"
                         ).permitAll()
                         // Everything else requires authentication
@@ -65,21 +66,23 @@ public class SecurityConfig {
     @Bean
     CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(Arrays.asList(
-                "http://localhost:3000",
-                "http://localhost:5173",
-                "https://eduone.events.net.vn",
-                "https://eduone-dev.events.net.vn"
-        ));
-        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        configuration.setAllowedHeaders(Arrays.asList(
-                "Authorization",
-                "Content-Type",
-                "Accept",
-                RequestIdContext.HEADER_NAME
-        ));
+        List<String> origins = corsProperties.getAllowedOriginsList();
+        if (origins.isEmpty()) {
+            // If no origins configured, allow all (dev-only fallback; not recommended for prod).
+            configuration.addAllowedOriginPattern("*");
+        } else {
+            configuration.setAllowedOrigins(origins);
+        }
+        configuration.setAllowedMethods(corsProperties.getAllowedMethodsList());
+        List<String> headers = new java.util.ArrayList<>(corsProperties.getAllowedHeadersList());
+        if (!headers.contains(RequestIdContext.HEADER_NAME)) {
+            headers.add(RequestIdContext.HEADER_NAME);
+        }
+        configuration.setAllowedHeaders(headers);
         configuration.setExposedHeaders(List.of(RequestIdContext.HEADER_NAME));
-        configuration.setAllowCredentials(true);
+        configuration.setAllowCredentials(corsProperties.isAllowCredentials());
+        configuration.setMaxAge(corsProperties.getMaxAge());
+
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
         return source;
