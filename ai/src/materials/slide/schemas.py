@@ -12,10 +12,29 @@ class LessonInput(BaseModel):
     summary: str
 
 
+MIN_SLIDES_PER_SECTION = 4
+MIN_TOTAL_SLIDES = 6
+# Deck-level framing slides (1 cover + 1 closing) that sit outside the
+# num_slide_sections chapters — see planner.md's flow rule.
+FRAMING_SLIDES = 2
+
+
 class GenerateSlideRequest(BaseModel):
     """API request body for the LLM Planner step (POST /slides/plan)."""
     lesson: LessonInput
-    num_slides: int = Field(default=6, ge=1, description="Exact number of slides the planner must produce")
+    num_slide_sections: int = Field(
+        default=1, ge=1, description="Number of chapters/sections the lesson must be split into"
+    )
+    num_slides: Optional[int] = Field(
+        default=None,
+        ge=1,
+        description=(
+            "Exact number of slides the planner must produce. If omitted, it is derived from "
+            "num_slide_sections as max(6, num_slide_sections * 4 + 2) — the +2 reserves room "
+            "for a standalone cover and closing slide outside the chapters. If provided, it "
+            "must be at least that floor."
+        ),
+    )
     style_prompt: Optional[str] = Field(
         default=None,
         description="Free-text presentation-style guidance injected into the planner prompt",
@@ -24,6 +43,24 @@ class GenerateSlideRequest(BaseModel):
         default="lesson_default",
         description="Registry key selecting which .pptx template/manifest to plan/render against",
     )
+
+    @model_validator(mode="after")
+    def _resolve_num_slides(self) -> "GenerateSlideRequest":
+        min_required = max(
+            MIN_TOTAL_SLIDES,
+            self.num_slide_sections * MIN_SLIDES_PER_SECTION + FRAMING_SLIDES,
+        )
+        if self.num_slides is None:
+            self.num_slides = min_required
+        elif self.num_slides < min_required:
+            raise ValueError(
+                f"num_slides={self.num_slides} is too low for num_slide_sections="
+                f"{self.num_slide_sections}: each section needs at least "
+                f"{MIN_SLIDES_PER_SECTION} slides, plus {FRAMING_SLIDES} for a standalone "
+                f"cover/closing, and the deck needs at least {MIN_TOTAL_SLIDES} slides total, "
+                f"so num_slides must be >= {min_required}"
+            )
+        return self
 
 
 # ── SlidePlan (LLM Planner output) ────────────────────────────────────────────
@@ -60,6 +97,8 @@ class SlidePlan(BaseModel):
     pipeline.plan_slides() stamps it on after planning.
     """
     template_id: str
+    num_slides: int
+    num_slide_sections: int
     slides: list[SlideItem] = Field(default_factory=list)
 
     @model_validator(mode="after")
