@@ -6,7 +6,6 @@ CLI entry point. Run with:
     python main.py exam --topic "Calculus.Algebra" --num-questions 4
     python main.py exam --topic "Physics.Mechanics" --easy 1 --medium 2 --hard 1 --figure 1
     python main.py video --topic "Calculus"     # not implemented yet
-    python main.py lecture --topic "Calculus"   # not implemented yet
 """
 
 from __future__ import annotations
@@ -17,8 +16,8 @@ import sys
 
 from src.materials.exam.schemas import GenerateExamRequest
 from src.materials.exam.service import generate_exam
-from src.materials.lecture.schemas import GenerateLectureRequest
-from src.materials.lecture.service import generate_lecture
+from src.materials.slide.schemas import GenerateSlideRequest, LessonInput
+from src.materials.slide.service import plan_slide_deck, render_slide_plan
 from src.materials.video.schemas import GenerateVideoRequest
 from src.materials.video.service import generate_video
 
@@ -69,10 +68,13 @@ def build_parser() -> argparse.ArgumentParser:
     video_parser.add_argument("--duration-minutes", type=int, default=5)
     video_parser.add_argument("--requirement", "-r", default=None)
 
-    lecture_parser = subparsers.add_parser("lecture", help="Generate a lecture (not implemented yet).")
-    lecture_parser.add_argument("--topic", "-t", default="High School Mathematics")
-    lecture_parser.add_argument("--num-sections", type=int, default=3)
-    lecture_parser.add_argument("--requirement", "-r", default=None)
+    slide_parser = subparsers.add_parser("slide", help="Generate a .pptx slide deck for a lesson.")
+    slide_parser.add_argument("--title", required=True, help="Lesson title (also used as the topic)")
+    slide_parser.add_argument("--summary", required=True, help="Lesson summary")
+    slide_parser.add_argument("--num-slides", "-n", type=int, default=6, help="Exact number of slides to generate")
+    slide_parser.add_argument("--style", default=None, help="Presentation-style guidance for the planner")
+    slide_parser.add_argument("--template-id", default="lesson_default")
+    slide_parser.add_argument("--output", "-o", default="slides.pptx", help="Path to write the .pptx file")
 
     return parser
 
@@ -116,23 +118,30 @@ def _run_video(args: argparse.Namespace) -> None:
         sys.exit(1)
 
 
-def _run_lecture(args: argparse.Namespace) -> None:
-    request = GenerateLectureRequest(
-        topic=args.topic,
-        num_sections=args.num_sections,
-        requirement=args.requirement,
+def _run_slide(args: argparse.Namespace) -> None:
+    request = GenerateSlideRequest(
+        lesson=LessonInput(title=args.title, summary=args.summary),
+        num_slides=args.num_slides,
+        style_prompt=args.style,
+        template_id=args.template_id,
     )
     try:
-        generate_lecture(request)
-    except NotImplementedError as exc:
+        plan = plan_slide_deck(request)
+        deck_bytes, artifact_path = render_slide_plan(plan)
+    except (ValueError, KeyError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         sys.exit(1)
+
+    with open(args.output, "wb") as f:
+        f.write(deck_bytes)
+    print(f"Slides saved to: {args.output}", file=sys.stderr)
+    print(f"Artifact copy saved to: {artifact_path}", file=sys.stderr)
 
 
 _HANDLERS = {
     "exam": _run_exam,
     "video": _run_video,
-    "lecture": _run_lecture,
+    "slide": _run_slide,
 }
 
 
