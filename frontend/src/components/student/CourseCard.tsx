@@ -7,10 +7,11 @@ interface CourseCardProps {
   course: Course;
   href?: string;
   showProgress?: boolean;
+  isAvailable?: boolean;
   onClick?: () => void;
 }
 
-export default function CourseCard({ course, href, showProgress = true, onClick }: CourseCardProps) {
+export default function CourseCard({ course, href, showProgress = true, isAvailable = true, onClick }: CourseCardProps) {
   const className = `card-enter course-showcase-card course-showcase-${course.art} group relative block w-full min-w-0 overflow-hidden rounded-[24px] border border-white bg-white/95 p-2.5 text-left`;
   const content = (
     <>
@@ -19,7 +20,7 @@ export default function CourseCard({ course, href, showProgress = true, onClick 
         <div className="course-showcase-artwork size-full transform-gpu"><CourseArtwork kind={course.art} /></div>
         <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#30255255] to-transparent" aria-hidden="true" />
         <span className="absolute left-[13px] top-[13px] flex items-center gap-1.5 rounded-full border border-white/80 bg-white/85 px-3 py-1.5 text-[11px] font-bold text-[#7245e8] shadow-sm backdrop-blur-[8px]"><StarFilled aria-hidden="true" /> {course.category}</span>
-        {showProgress && <span className="absolute bottom-3 right-3 rounded-full border border-white/70 bg-[#26203999] px-2.5 py-1 text-[10px] font-semibold text-white backdrop-blur-md">{course.progress > 0 ? "Đang thực hiện" : "Sẵn sàng"}</span>}
+        {showProgress && <span className="absolute bottom-3 right-3 rounded-full border border-white/70 bg-[#26203999] px-2.5 py-1 text-[10px] font-semibold text-white backdrop-blur-md">{!isAvailable ? "Sắp ra mắt" : course.progress > 0 ? "Đang thực hiện" : "Sẵn sàng"}</span>}
       </div>
       <div className="relative px-3 pb-3 pt-4">
         <h3 className="mb-2 line-clamp-2 min-h-[42px] text-[16px] font-semibold leading-[1.35] text-[#303a51]">{course.title}</h3>

@@ -1,6 +1,6 @@
 import { cs101CourseOutline } from "./courseOutline";
 
-export const CURRENT_STUDENT_COURSE_ID = "news";
+export const CURRENT_STUDENT_COURSE_ID = "cs101-python";
 
 const STORAGE_VERSION = 1;
 const STORAGE_PREFIX = "eduone-course-progress";
@@ -63,7 +63,7 @@ function clampPercentage(value: unknown) {
 
 function sanitizeCompletedMaterials(value: unknown) {
   if (!Array.isArray(value)) return [];
-  return [...new Set(value.filter((item): item is string => typeof item === "string" && validMaterialKeys.has(item)))];
+  return [...new Set(value.filter((item): item is string => typeof item === "string" && (/^\d+-\d+$/.test(item) || validMaterialKeys.has(item))))];
 }
 
 function sanitizeSurveyDraft(value: unknown): StoredSurveyDraft | undefined {
@@ -175,8 +175,8 @@ function createCourseProgress(value?: Partial<StoredCourseProgress>): StoredCour
     recommendationText: recommendation?.learner_profile || recommendationText,
     recommendation,
     completedMaterials,
-    resolvedStatuses: resolveCourseItemStatuses(introductionCompleted, surveyCompleted, completedMaterials),
-    progress: calculateCourseProgress(introductionCompleted, surveyCompleted, completedMaterials),
+    resolvedStatuses: value?.resolvedStatuses ?? resolveCourseItemStatuses(introductionCompleted, surveyCompleted, completedMaterials),
+    progress: value?.progress === undefined ? calculateCourseProgress(introductionCompleted, surveyCompleted, completedMaterials) : clampPercentage(value.progress),
     surveyDraft: sanitizeSurveyDraft(value?.surveyDraft),
   };
 }

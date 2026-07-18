@@ -31,9 +31,9 @@ export const chapters: Chapter[] = [
 ];
 
 export const learningOutcomes = [
-  "Hiểu đúng & dùng AI an toàn, có trách nhiệm.",
-  "Làm chủ kỹ năng đặt câu lệnh để nghiên cứu và kiểm chứng thông tin.",
-  "Xử lý đa phương tiện: hình ảnh, video, transcript.",
-  "Phân tích và tổng hợp thông tin đa chiều.",
-  "Tự động hoá quy trình làm việc báo chí với AI Agent.",
+  "Hiểu nền tảng Khoa học Máy tính và tư duy tính toán.",
+  "Viết và chạy chương trình Python cơ bản.",
+  "Sử dụng biến, kiểu dữ liệu và các phép toán.",
+  "Vận dụng điều kiện, vòng lặp và cấu trúc dữ liệu.",
+  "Hoàn thiện dự án lập trình cá nhân cuối khóa.",
 ] as const;

@@ -243,6 +243,33 @@
     height: 225px;
   }
 
+  .hero-floating-note {
+    display: none;
+  }
+
+  .hero-mascot-stage {
+    inset: 12px 4px 0;
+  }
+
+  .hero-mascot-image {
+    width: min(92%, 300px);
+    transform: translateY(35px) scale(1.02);
+  }
+
+  .hero-orbit-one {
+    width: 220px;
+    height: 220px;
+    top: 14px;
+    margin-left: -110px;
+  }
+
+  .hero-orbit-two {
+    width: 170px;
+    height: 170px;
+    top: 38px;
+    margin-left: -85px;
+  }
+
   .continue-bar {
     max-width: 100%;
   }
@@ -253,6 +280,16 @@
 
   .intro-section {
     padding: 8px 16px 80px;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .section-heading>p {
+    text-align: left;
   }
 
   .outcome-grid {
@@ -272,6 +309,10 @@
   }
 
   .home-curriculum-quick-links {
+    grid-template-columns: 1fr;
+  }
+
+  .graduation-requirements {
     grid-template-columns: 1fr;
   }
 
