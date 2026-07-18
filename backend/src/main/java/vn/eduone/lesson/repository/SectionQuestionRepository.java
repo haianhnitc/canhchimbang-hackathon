@@ -10,5 +10,8 @@ public interface SectionQuestionRepository extends JpaRepository<SectionQuestion
 
     List<SectionQuestion> findBySectionIdOrderByOrderIndexAsc(UUID sectionId);
 
+    /** Batch load questions for many sections at once (avoids N+1 on section lists). */
+    List<SectionQuestion> findBySectionIdInOrderByOrderIndexAsc(List<UUID> sectionIds);
+
     void deleteBySectionId(UUID sectionId);
 }

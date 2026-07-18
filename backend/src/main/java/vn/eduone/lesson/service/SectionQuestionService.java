@@ -5,7 +5,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.eduone.lesson.dto.QuizImportRequestDTO;
-import vn.eduone.lesson.dto.SectionQuestionRequestDTO;
 import vn.eduone.lesson.entity.SectionQuestion;
 import vn.eduone.lesson.repository.SectionQuestionRepository;
 import vn.eduone.lesson.repository.SectionRepository;
@@ -23,66 +22,45 @@ public class SectionQuestionService {
     private final QuizTextParser quizTextParser;
 
     public List<SectionQuestion> listBySection(UUID sectionId) {
+        requireSection(sectionId);
         return questionRepository.findBySectionIdOrderByOrderIndexAsc(sectionId);
     }
 
-    public SectionQuestion create(SectionQuestionRequestDTO dto) {
-        requireSection(dto.getSectionId());
-        return questionRepository.save(SectionQuestion.builder()
-                .sectionId(dto.getSectionId())
-                .question(dto.getQuestion())
-                .options(dto.getOptions())
-                .answer(dto.getAnswer())
-                .orderIndex(dto.getOrderIndex())
-                .build());
-    }
-
-    public SectionQuestion update(UUID id, SectionQuestionRequestDTO dto) {
-        SectionQuestion q = getOrThrow(id);
-        q.setQuestion(dto.getQuestion());
-        q.setOptions(dto.getOptions());
-        q.setAnswer(dto.getAnswer());
-        q.setOrderIndex(dto.getOrderIndex());
-        return questionRepository.save(q);
-    }
-
-    public void delete(UUID id) {
-        questionRepository.delete(getOrThrow(id));
+    /** Remove all quiz questions of a section (e.g. to regenerate from scratch). */
+    @Transactional
+    public void deleteAllForSection(UUID sectionId) {
+        requireSection(sectionId);
+        questionRepository.deleteBySectionId(sectionId);
     }
 
     /**
-     * Parse the raw AI quiz text into questions for a section. Replaces the
-     * section's existing questions unless the request asks to append.
+     * Parse the raw AI quiz text into questions for a section, replacing any
+     * questions the section already had.
      */
     @Transactional
-    public List<SectionQuestion> importFromRaw(QuizImportRequestDTO request) {
-        requireSection(request.getSectionId());
+    public List<SectionQuestion> importFromRaw(UUID sectionId, QuizImportRequestDTO request) {
+        requireSection(sectionId);
 
-        if (request.isReplaceExisting()) {
-            questionRepository.deleteBySectionId(request.getSectionId());
-        }
-
+        // Parse before deleting: if the text yields nothing (malformed AI output),
+        // fail loudly and keep the section's existing quiz untouched.
         List<ParsedQuestion> parsed = quizTextParser.parse(request.getRawText());
-        int order = request.isReplaceExisting()
-                ? 0
-                : questionRepository.findBySectionIdOrderByOrderIndexAsc(request.getSectionId()).size();
+        if (parsed.isEmpty()) {
+            throw new IllegalArgumentException("No questions could be parsed from the provided text");
+        }
+        questionRepository.deleteBySectionId(sectionId);
 
         List<SectionQuestion> toSave = new java.util.ArrayList<>();
+        int order = 0;
         for (ParsedQuestion p : parsed) {
             toSave.add(SectionQuestion.builder()
-                    .sectionId(request.getSectionId())
+                    .sectionId(sectionId)
                     .question(p.question())
                     .options(p.options())
                     .answer(p.answer())
-                    .orderIndex(order++)
+                    .orderIndex(order++)   // preserve the AI's question sequence
                     .build());
         }
         return questionRepository.saveAll(toSave);
-    }
-
-    private SectionQuestion getOrThrow(UUID id) {
-        return questionRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Question not found: " + id));
     }
 
     private void requireSection(UUID sectionId) {

@@ -1,10 +1,7 @@
 package vn.eduone.lesson.dto;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import lombok.Data;
-
-import java.util.UUID;
 
 /**
  * Bulk-import quiz questions for a section from the raw text the AI quiz flow
@@ -16,16 +13,11 @@ import java.util.UUID;
  *   #Question: ...
  *
  * The backend parses this into individual {@code section_questions} rows.
+ * The target section is taken from the URL path, not the body.
  */
 @Data
 public class QuizImportRequestDTO {
 
-    @NotNull(message = "sectionId is required")
-    private UUID sectionId;
-
     @NotBlank(message = "rawText is required")
     private String rawText;
-
-    /** If true, replace existing questions of the section; otherwise append. */
-    private boolean replaceExisting = true;
 }
