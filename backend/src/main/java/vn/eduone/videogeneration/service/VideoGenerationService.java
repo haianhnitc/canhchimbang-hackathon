@@ -80,8 +80,14 @@ public class VideoGenerationService {
 
         // Link the (in-progress) video onto the section so reads resolve it as
         // the current video even while it is still rendering.
+        UUID previousVideoAssetId = section.getVideoAssetId();
         section.setVideoAssetId(asset.getId());
         sectionRepository.save(section);
+
+        // Regeneration: drop the section's previous video asset so it isn't orphaned.
+        if (previousVideoAssetId != null) {
+            assetRepository.deleteById(previousVideoAssetId);
+        }
 
         GenerateRequest aiRequest = GenerateRequest.builder()
                 .topic(topic)

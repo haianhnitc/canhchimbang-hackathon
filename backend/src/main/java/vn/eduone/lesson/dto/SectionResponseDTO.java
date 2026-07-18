@@ -16,7 +16,6 @@ public class SectionResponseDTO {
     private String title;
     private String summary;
     private String content;
-    private Integer orderIndex;
 
     // Generated assets for this section (id + resolved public URL, null if none/not ready).
     private UUID videoAssetId;
@@ -24,7 +23,7 @@ public class SectionResponseDTO {
     private UUID slideAssetId;
     private String slideUrl;
 
-    /** Populated on section-detail reads; null in lighter listings. */
+    /** This section's quiz questions (AI-generated); empty until generated. */
     private List<SectionQuestionResponseDTO> quiz;
 
     /**
@@ -38,7 +37,6 @@ public class SectionResponseDTO {
                 .title(s.getTitle())
                 .summary(s.getSummary())
                 .content(s.getContent())
-                .orderIndex(s.getOrderIndex())
                 .videoAssetId(s.getVideoAssetId())
                 .slideAssetId(s.getSlideAssetId())
                 .build();

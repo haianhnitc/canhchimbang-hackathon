@@ -13,23 +13,17 @@ import java.util.UUID;
 public class LessonResponseDTO {
 
     private UUID id;
-    private UUID courseId;
     private String title;
-    private Integer orderIndex;
     private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
 
-    /** Populated on lesson-detail reads; null in listings. */
+    /** Sections of this lesson, each with resolved video/slide URLs + quiz. */
     private List<SectionResponseDTO> sections;
 
     public static LessonResponseDTO from(Lesson lesson) {
         return LessonResponseDTO.builder()
                 .id(lesson.getId())
-                .courseId(lesson.getCourseId())
                 .title(lesson.getTitle())
-                .orderIndex(lesson.getOrderIndex())
                 .createdAt(lesson.getCreatedAt())
-                .updatedAt(lesson.getUpdatedAt())
                 .build();
     }
 }

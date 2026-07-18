@@ -1,58 +1,50 @@
 package vn.eduone.lesson.controller;
 
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import vn.eduone.lesson.dto.QuizImportRequestDTO;
-import vn.eduone.lesson.dto.SectionQuestionRequestDTO;
 import vn.eduone.lesson.dto.SectionQuestionResponseDTO;
 import vn.eduone.lesson.service.SectionQuestionService;
 
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * Quiz questions are AI-generated, not manually authored — no create/update
+ * endpoints, just read + clear. The bulk-import endpoint is temporarily
+ * disabled below, waiting on the AI quiz-generation flow.
+ */
 @RestController
-@RequestMapping("/api/v1/section-questions")
 @RequiredArgsConstructor
 public class SectionQuestionController {
 
     private final SectionQuestionService questionService;
 
-    @PostMapping
-    public ResponseEntity<SectionQuestionResponseDTO> create(
-            @Valid @RequestBody SectionQuestionRequestDTO request) {
-        return ResponseEntity.ok(SectionQuestionResponseDTO.from(questionService.create(request)));
-    }
-
-    @GetMapping
-    public ResponseEntity<List<SectionQuestionResponseDTO>> listBySection(@RequestParam UUID sectionId) {
+    @GetMapping("/api/v1/sections/{sectionId}/questions")
+    public ResponseEntity<List<SectionQuestionResponseDTO>> listBySection(@PathVariable UUID sectionId) {
         return ResponseEntity.ok(questionService.listBySection(sectionId).stream()
                 .map(SectionQuestionResponseDTO::from)
                 .toList());
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<SectionQuestionResponseDTO> update(
-            @PathVariable UUID id, @Valid @RequestBody SectionQuestionRequestDTO request) {
-        return ResponseEntity.ok(SectionQuestionResponseDTO.from(questionService.update(id, request)));
-    }
-
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable UUID id) {
-        questionService.delete(id);
-        return ResponseEntity.noContent().build();
-    }
-
-    /**
-     * Bulk-import quiz questions for a section from the raw AI quiz text
-     * (#Question / #Option / #Answer blocks).
+    /*
+     * TODO: chờ luồng tạo đề từ AI. Endpoint import quiz text tạm khoá.
+     * Khi AI service có endpoint tạo đề, mở lại (hoặc chuyển sang
+     * POST .../questions/generate để BE tự gọi AI + parse + lưu).
+     * Logic parse + lưu đã sẵn ở SectionQuestionService.importFromRaw + QuizTextParser.
+     *
+     * @PostMapping("/api/v1/sections/{sectionId}/questions/import")
+     * public ResponseEntity<List<SectionQuestionResponseDTO>> importFromRaw(
+     *         @PathVariable UUID sectionId, @Valid @RequestBody QuizImportRequestDTO request) {
+     *     return ResponseEntity.ok(questionService.importFromRaw(sectionId, request).stream()
+     *             .map(SectionQuestionResponseDTO::from)
+     *             .toList());
+     * }
      */
-    @PostMapping("/import")
-    public ResponseEntity<List<SectionQuestionResponseDTO>> importFromRaw(
-            @Valid @RequestBody QuizImportRequestDTO request) {
-        return ResponseEntity.ok(questionService.importFromRaw(request).stream()
-                .map(SectionQuestionResponseDTO::from)
-                .toList());
+
+    @DeleteMapping("/api/v1/sections/{sectionId}/questions")
+    public ResponseEntity<Void> deleteAll(@PathVariable UUID sectionId) {
+        questionService.deleteAllForSection(sectionId);
+        return ResponseEntity.noContent().build();
     }
 }

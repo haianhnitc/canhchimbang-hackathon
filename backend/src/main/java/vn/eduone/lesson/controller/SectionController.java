@@ -12,39 +12,26 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/v1/sections")
 @RequiredArgsConstructor
 public class SectionController {
 
     private final SectionService sectionService;
 
-    @PostMapping
-    public ResponseEntity<SectionResponseDTO> create(@Valid @RequestBody SectionRequestDTO request) {
-        return ResponseEntity.ok(sectionService.toDetailDTO(sectionService.create(request)));
+    @PostMapping("/api/v1/lessons/{lessonId}/sections")
+    public ResponseEntity<SectionResponseDTO> create(@PathVariable UUID lessonId,
+                                                      @Valid @RequestBody SectionRequestDTO request) {
+        return ResponseEntity.ok(sectionService.toDetailDTO(sectionService.create(lessonId, request)));
     }
 
-    /** List sections of a lesson (detail form: video/slide URLs + quiz). */
-    @GetMapping
-    public ResponseEntity<List<SectionResponseDTO>> listByLesson(@RequestParam UUID lessonId) {
-        return ResponseEntity.ok(sectionService.listByLesson(lessonId).stream()
-                .map(sectionService::toDetailDTO)
-                .toList());
+    /** Sections of a lesson (video/slide URLs + quiz). */
+    @GetMapping("/api/v1/lessons/{lessonId}/sections")
+    public ResponseEntity<List<SectionResponseDTO>> listByLesson(@PathVariable UUID lessonId) {
+        return ResponseEntity.ok(sectionService.listByLesson(lessonId));
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<SectionResponseDTO> get(@PathVariable UUID id) {
-        return ResponseEntity.ok(sectionService.toDetailDTO(sectionService.getOrThrow(id)));
-    }
-
-    @PutMapping("/{id}")
-    public ResponseEntity<SectionResponseDTO> update(@PathVariable UUID id,
-                                                     @Valid @RequestBody SectionRequestDTO request) {
-        return ResponseEntity.ok(sectionService.toDetailDTO(sectionService.update(id, request)));
-    }
-
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable UUID id) {
-        sectionService.delete(id);
+    @DeleteMapping("/api/v1/sections/{sectionId}")
+    public ResponseEntity<Void> delete(@PathVariable UUID sectionId) {
+        sectionService.delete(sectionId);
         return ResponseEntity.noContent().build();
     }
 }

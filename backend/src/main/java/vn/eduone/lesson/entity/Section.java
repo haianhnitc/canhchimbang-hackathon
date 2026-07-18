@@ -40,8 +40,8 @@ public class Section {
     @Column(columnDefinition = "TEXT")
     private String content;
 
-    /** Position of this section within its lesson. */
-    @Column(name = "order_index")
+    /** Display order within its lesson. Auto-assigned (max+1) on create; stable sort key. */
+    @Column(name = "order_index", nullable = false)
     private Integer orderIndex;
 
     /** Current generated video for this section (id of a generated_assets row); null if none. */

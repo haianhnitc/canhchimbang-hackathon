@@ -20,31 +20,20 @@ public class LessonController {
 
     @PostMapping
     public ResponseEntity<LessonResponseDTO> create(@Valid @RequestBody LessonRequestDTO request) {
-        return ResponseEntity.ok(LessonResponseDTO.from(lessonService.create(request)));
+        LessonResponseDTO dto = LessonResponseDTO.from(lessonService.create(request));
+        dto.setSections(List.of());   // freshly created lesson has no sections yet
+        return ResponseEntity.ok(dto);
     }
 
+    /** All lessons, each with its ordered sections (video/slide URLs + quiz). */
     @GetMapping
     public ResponseEntity<List<LessonResponseDTO>> list() {
-        return ResponseEntity.ok(lessonService.list().stream()
-                .map(LessonResponseDTO::from)
-                .toList());
+        return ResponseEntity.ok(lessonService.list());
     }
 
-    /** Lesson detail including its ordered sections (with video/slide URLs + quiz). */
-    @GetMapping("/{id}")
-    public ResponseEntity<LessonResponseDTO> get(@PathVariable UUID id) {
-        return ResponseEntity.ok(lessonService.getDetail(id));
-    }
-
-    @PutMapping("/{id}")
-    public ResponseEntity<LessonResponseDTO> update(@PathVariable UUID id,
-                                                    @Valid @RequestBody LessonRequestDTO request) {
-        return ResponseEntity.ok(LessonResponseDTO.from(lessonService.update(id, request)));
-    }
-
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable UUID id) {
-        lessonService.delete(id);
+    @DeleteMapping("/{lessonId}")
+    public ResponseEntity<Void> delete(@PathVariable UUID lessonId) {
+        lessonService.delete(lessonId);
         return ResponseEntity.noContent().build();
     }
 }

@@ -40,8 +40,8 @@ public class SectionQuestion {
     @Column(nullable = false)
     private QuizAnswer answer;
 
-    /** Position of this question within its section. */
-    @Column(name = "order_index")
+    /** Order within its section, assigned from the AI's question sequence on import. */
+    @Column(name = "order_index", nullable = false)
     private Integer orderIndex;
 
     @Column(name = "created_at", nullable = false, updatable = false)

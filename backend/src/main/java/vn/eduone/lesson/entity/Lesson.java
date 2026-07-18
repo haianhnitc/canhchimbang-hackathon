@@ -33,8 +33,8 @@ public class Lesson {
     @Column(nullable = false)
     private String title;
 
-    /** Position of this lesson within its course. */
-    @Column(name = "order_index")
+    /** Display order among lessons. Auto-assigned (max+1) on create; stable sort key. */
+    @Column(name = "order_index", nullable = false)
     private Integer orderIndex;
 
     @Column(name = "created_at", nullable = false, updatable = false)

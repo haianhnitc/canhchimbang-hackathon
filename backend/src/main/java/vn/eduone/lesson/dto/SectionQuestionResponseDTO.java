@@ -16,7 +16,6 @@ public class SectionQuestionResponseDTO {
     private String question;
     private String options;
     private QuizAnswer answer;
-    private Integer orderIndex;
 
     public static SectionQuestionResponseDTO from(SectionQuestion q) {
         return SectionQuestionResponseDTO.builder()
@@ -25,7 +24,6 @@ public class SectionQuestionResponseDTO {
                 .question(q.getQuestion())
                 .options(q.getOptions())
                 .answer(q.getAnswer())
-                .orderIndex(q.getOrderIndex())
                 .build();
     }
 }

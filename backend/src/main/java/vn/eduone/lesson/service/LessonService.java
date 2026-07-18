@@ -13,6 +13,7 @@ import vn.eduone.lesson.repository.LessonRepository;
 import vn.eduone.lesson.repository.SectionRepository;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -25,14 +26,9 @@ public class LessonService {
 
     public Lesson create(LessonRequestDTO dto) {
         return lessonRepository.save(Lesson.builder()
-                .courseId(dto.getCourseId())
                 .title(dto.getTitle())
-                .orderIndex(dto.getOrderIndex())
+                .orderIndex(lessonRepository.findMaxOrderIndex() + 1)
                 .build());
-    }
-
-    public List<Lesson> list() {
-        return lessonRepository.findAllByOrderByOrderIndexAsc();
     }
 
     public Lesson getOrThrow(UUID id) {
@@ -40,28 +36,35 @@ public class LessonService {
                 .orElseThrow(() -> new EntityNotFoundException("Lesson not found: " + id));
     }
 
-    /** Lesson with its ordered sections (each with resolved video/slide URLs + quiz). */
-    public LessonResponseDTO getDetail(UUID id) {
-        Lesson lesson = getOrThrow(id);
-        LessonResponseDTO dto = LessonResponseDTO.from(lesson);
-        List<SectionResponseDTO> sections = sectionRepository
-                .findByLessonIdOrderByOrderIndexAsc(id)
-                .stream()
-                .map(sectionService::toDetailDTO)
+    /**
+     * All lessons, each with its ordered sections (resolved video/slide URLs +
+     * quiz). Runs a flat 4 queries total (lessons, sections, quiz, assets) no
+     * matter how many lessons/sections there are — no N+1.
+     */
+    public List<LessonResponseDTO> list() {
+        List<Lesson> lessons = lessonRepository.findAllByOrderByOrderIndexAsc();
+        if (lessons.isEmpty()) {
+            return List.of();
+        }
+
+        List<UUID> lessonIds = lessons.stream().map(Lesson::getId).toList();
+        List<Section> sections = sectionRepository.findByLessonIdInOrderByOrderIndexAsc(lessonIds);
+        Map<UUID, List<SectionResponseDTO>> sectionsByLesson =
+                sectionService.groupDetailDTOsByLesson(sections);
+
+        return lessons.stream()
+                .map(lesson -> {
+                    LessonResponseDTO dto = LessonResponseDTO.from(lesson);
+                    dto.setSections(sectionsByLesson.getOrDefault(lesson.getId(), List.of()));
+                    return dto;
+                })
                 .toList();
-        dto.setSections(sections);
-        return dto;
     }
 
-    public Lesson update(UUID id, LessonRequestDTO dto) {
-        Lesson lesson = getOrThrow(id);
-        lesson.setCourseId(dto.getCourseId());
-        lesson.setTitle(dto.getTitle());
-        lesson.setOrderIndex(dto.getOrderIndex());
-        return lessonRepository.save(lesson);
-    }
-
-    /** Delete the lesson and all its sections (and their questions). */
+    /**
+     * Delete the lesson and everything under it, innermost first: each section's
+     * quiz + generated assets, then the sections, then the lesson.
+     */
     @Transactional
     public void delete(UUID id) {
         Lesson lesson = getOrThrow(id);
