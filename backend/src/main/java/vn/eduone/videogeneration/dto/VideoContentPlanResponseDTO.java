@@ -3,6 +3,7 @@ package vn.eduone.videogeneration.dto;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Builder;
 import lombok.Data;
+import vn.eduone.videogeneration.videogenerator.VideoGeneratorModels.KeyConcept;
 import vn.eduone.videogeneration.videogenerator.VideoGeneratorModels.TimelineSegment;
 
 import java.util.List;
@@ -24,7 +25,7 @@ public class VideoContentPlanResponseDTO {
     private List<String> learningObjectives;
 
     @JsonProperty("key_concepts")
-    private List<String> keyConcepts;
+    private List<KeyConcept> keyConcepts;
 
     @JsonProperty("clarified_content")
     private String clarifiedContent;
