@@ -89,6 +89,16 @@ public final class SlideGeneratorModels {
         @NotNull(message = "template_id is required")
         private String templateId;
 
+        // Round-tripped from /plan back to /generate: the AI SlidePlan requires
+        // both, so they must survive the plan → frontend → generate round trip.
+        @JsonProperty("num_slides")
+        @NotNull(message = "num_slides is required")
+        private Integer numSlides;
+
+        @JsonProperty("num_slide_sections")
+        @NotNull(message = "num_slide_sections is required")
+        private Integer numSlideSections;
+
         @Valid
         @NotEmpty(message = "slides must contain at least one slide")
         private List<SlideItem> slides;
