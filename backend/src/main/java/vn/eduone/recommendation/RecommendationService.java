@@ -1,6 +1,5 @@
 package vn.eduone.recommendation;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -19,7 +18,7 @@ public class RecommendationService {
 
     private final RecommendationClient recommendationClient;
 
-    public JsonNode recommend(String surveyText) {
+    public Object recommend(String surveyText) {
         if (surveyText == null || surveyText.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "surveyText is required");
         }

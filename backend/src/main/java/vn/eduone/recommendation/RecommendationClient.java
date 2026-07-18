@@ -1,6 +1,5 @@
 package vn.eduone.recommendation;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
@@ -25,7 +24,7 @@ public class RecommendationClient {
      * node (the study plan) for the backend to hand straight to the frontend.
      * Blocks until the LLM call finishes (seconds).
      */
-    public JsonNode generate(GenerateRequest request) {
+    public Object generate(GenerateRequest request) {
         try {
             String responseBody = recommendationRestClient.post()
                     .uri(properties.getGeneratePath())
@@ -44,7 +43,7 @@ public class RecommendationClient {
                         ? response.getMessage()
                         : "Recommendation service returned status " + response.getStatusCode());
             }
-            if (response.getData() == null || response.getData().isNull()) {
+            if (response.getData() == null) {
                 throw new RuntimeException("Recommendation service returned no data");
             }
 
