@@ -17,12 +17,13 @@ from pathlib import Path
 
 from pydantic import ValidationError
 from pptx import Presentation
+from pptx.util import Emu
 
 from src.core import LLMClient
 
 from .introspect import extract_structure
 from .manifest import TemplateManifest
-from .renderer import find_shape
+from .renderer import _CHAR_WIDTH_FACTOR, _LINE_HEIGHT_FACTOR, _MIN_FONT_SCALE, find_shape
 
 PROMPTS_DIR = Path(__file__).parent / "prompts"
 _MANIFEST_PROMPT = PROMPTS_DIR / "manifest_writer.md"
@@ -32,6 +33,20 @@ MAX_REPAIR_ATTEMPTS = 1
 _SYSTEM_PROMPT = (
     "Bạn là một trợ lý chỉ trả lời bằng JSON hợp lệ, không kèm giải thích hay markdown fences."
 )
+
+# Baseline font size (pt) assumed for a placeholder box when the source shape's
+# own run doesn't carry an explicit size (falls back to a theme/master default
+# we can't easily resolve here) — used only for the capacity sanity-check
+# below, not for rendering.
+_DEFAULT_BASELINE_PT = 18.0
+
+# _box_capacity_chars is a coarse per-character estimate that doesn't account
+# for forced paragraph line breaks (multiple short lines can need more
+# vertical space than the same character count reflowed as one block would).
+# Requiring max_chars to sit under this margin — not right at the
+# mathematical ceiling — leaves headroom for that imprecision and keeps
+# generated content comfortably short rather than always shrunk to the floor.
+_CAPACITY_SAFETY_MARGIN = 0.7
 
 
 def _build_prompt(template_id: str, structure: list[dict]) -> str:
@@ -43,8 +58,26 @@ def _build_prompt(template_id: str, structure: list[dict]) -> str:
     )
 
 
+def _box_capacity_chars(width_in: float, height_in: float, base_pt: float, single_line: bool) -> float:
+    """
+    Max characters a box can plausibly hold if shrunk all the way to
+    _MIN_FONT_SCALE (renderer.py's floor) — the same sizing model
+    renderer._bake_autofit_scale uses. A max_chars above this is a promise the
+    renderer cannot keep no matter how much it shrinks the font, so it must be
+    caught here, before an LLM ever generates content for it.
+    """
+    min_pt = base_pt * _MIN_FONT_SCALE
+    lines = 1.0 if single_line else max(1.0, height_in * 72 / (_LINE_HEIGHT_FACTOR * min_pt))
+    chars_per_line = width_in * 72 / (_CHAR_WIDTH_FACTOR * min_pt)
+    return chars_per_line * lines
+
+
 def validate_manifest(manifest: TemplateManifest, pptx_path: Path) -> list[str]:
-    """Checks every layout's source_slide_index/shape_path/repeat_slots actually resolve."""
+    """Checks every layout's source_slide_index/shape_path/repeat_slots actually resolve,
+    and that each placeholder's max_chars is physically achievable in its box even at
+    the renderer's minimum shrink — an undersized box (e.g. a one-line question header
+    declared to hold a multi-line quiz block) fails here instead of silently overflowing
+    into whatever decoration sits below it at render time."""
     errors: list[str] = []
     prs = Presentation(str(pptx_path))
     num_slides = len(prs.slides)
@@ -60,9 +93,10 @@ def validate_manifest(manifest: TemplateManifest, pptx_path: Path) -> list[str]:
         shapes = prs.slides[layout.source_slide_index].shapes
         for ph in layout.placeholders:
             try:
-                find_shape(shapes, ph.shape_path)
+                shape = find_shape(shapes, ph.shape_path)
             except ValueError as exc:
                 errors.append(f"Layout '{layout_id}', placeholder '{ph.key}': {exc}")
+                shape = None
 
             if ph.repeat_slots:
                 for slot_name in ph.repeat_slots.slot_shape_names:
@@ -72,6 +106,36 @@ def validate_manifest(manifest: TemplateManifest, pptx_path: Path) -> list[str]:
                         errors.append(
                             f"Layout '{layout_id}', placeholder '{ph.key}' repeat_slots: {exc}"
                         )
+
+            if shape is not None and shape.width is not None and shape.height is not None:
+                base_pt = None
+                for paragraph in shape.text_frame.paragraphs:
+                    for run in paragraph.runs:
+                        if run.font.size is not None:
+                            base_pt = run.font.size.pt
+                            break
+                    if base_pt is not None:
+                        break
+                base_pt = base_pt or _DEFAULT_BASELINE_PT
+                capacity = _box_capacity_chars(
+                    Emu(shape.width).inches, Emu(shape.height).inches, base_pt,
+                    single_line=(ph.role == "title"),
+                ) * _CAPACITY_SAFETY_MARGIN
+                if ph.max_chars > capacity:
+                    errors.append(
+                        f"Layout '{layout_id}', placeholder '{ph.key}': max_chars={ph.max_chars} "
+                        f"cannot comfortably fit in its box ({Emu(shape.width).inches:.2f}x"
+                        f"{Emu(shape.height).inches:.2f}in) even shrunk to the minimum "
+                        f"readable size — safe capacity is ~{int(capacity)} chars. Lower max_chars "
+                        f"or point shape_path at a bigger shape. Prefer shorter max_chars over the "
+                        f"ceiling anyway — less text, more room for the layout's own illustration."
+                    )
+
+        for deco in layout.decorations:
+            try:
+                find_shape(shapes, [deco.shape_name])
+            except ValueError as exc:
+                errors.append(f"Layout '{layout_id}', decoration '{deco.shape_name}': {exc}")
 
     return errors
 

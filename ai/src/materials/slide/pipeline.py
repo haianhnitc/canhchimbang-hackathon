@@ -76,6 +76,12 @@ def validate_plan(
     if num_slide_sections is not None:
         errors.extend(_validate_sections(plan, manifest, num_slide_sections))
 
+    if plan.style is not None and plan.style.decoration_level not in ("full", "minimal"):
+        errors.append(
+            f"style.decoration_level '{plan.style.decoration_level}' is invalid, "
+            "must be 'full' or 'minimal'"
+        )
+
     for i, slide in enumerate(plan.slides):
         layout = manifest.layouts.get(slide.layout_id)
         if layout is None:

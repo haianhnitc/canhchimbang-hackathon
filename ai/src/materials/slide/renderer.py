@@ -17,19 +17,32 @@ sibling shapes to match.
 from __future__ import annotations
 
 import copy
+import logging
+import math
 from io import BytesIO
-from typing import Iterable
+from typing import Iterable, Optional
+
+_log = logging.getLogger(__name__)
 
 from pptx import Presentation
 from pptx.oxml.ns import qn
 from pptx.shapes.base import BaseShape
 from pptx.slide import Slide
 from pptx.text.text import _Paragraph
+from pptx.util import Emu
 
 from .manifest import LayoutManifest, RepeatSlotSpec, TemplateManifest
 from .schemas import SlideItem, SlidePlan
 
 _R_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+
+# ── Autofit sizing model ────────────────────────────────────────────────────
+# Used to pre-compute an explicit normAutofit fontScale instead of leaving the
+# shrink-to-fit calculation for whatever app opens the file — see
+# _bake_autofit_scale for why that matters.
+_MIN_FONT_SCALE = 0.4
+_CHAR_WIDTH_FACTOR = 0.5
+_LINE_HEIGHT_FACTOR = 1.2
 
 
 # ── Shape lookup ───────────────────────────────────────────────────────────────
@@ -75,14 +88,19 @@ def _new_formatted_run(paragraph: _Paragraph):
     return run
 
 
-def _ensure_norm_autofit(shape: BaseShape) -> None:
+def _ensure_norm_autofit(shape: BaseShape, role: Optional[str] = None) -> None:
     """
     Template placeholders ship with <a:spAutoFit/>, which only resizes the
     shape when a human edits it inside PowerPoint — python-pptx never
     recomputes box size, so LLM content longer/shorter than the template's
     sample text overflows (or under-fills) the fixed box. Switching to
-    <a:normAutofit/> makes PowerPoint/LibreOffice/Google Slides shrink the
-    font live at open-time to fit the existing box instead.
+    <a:normAutofit/> is the mechanism PowerPoint/LibreOffice use to shrink
+    text to fit a box; _bake_autofit_scale below fills in its fontScale
+    explicitly rather than trusting the viewer to compute it live.
+
+    role="title" additionally turns word-wrap off: combined with the shrink
+    below, a long title shrinks until it fits on one line instead of
+    wrapping to two and spilling past the box's bottom edge.
     """
     body_pr = shape.text_frame._txBody.find(qn("a:bodyPr"))
     if body_pr is None:
@@ -92,20 +110,128 @@ def _ensure_norm_autofit(shape: BaseShape) -> None:
         if el is not None:
             body_pr.remove(el)
     body_pr.append(body_pr.makeelement(qn("a:normAutofit"), {}))
+    if role == "title":
+        body_pr.set("wrap", "none")
 
 
-def sync_paragraphs(shape: BaseShape, items: list[str]) -> None:
+def _shape_font_size_pt(shape: BaseShape) -> Optional[float]:
+    for paragraph in shape.text_frame.paragraphs:
+        for run in paragraph.runs:
+            if run.font.size is not None:
+                return run.font.size.pt
+    return None
+
+
+def _fits_at(
+    line_lengths: list[int], width_in: float, height_in: float, font_pt: float, single_line: bool
+) -> bool:
+    """
+    Would `line_lengths` (one entry per paragraph — each paragraph is a forced
+    line break regardless of how short it is) fit in a width_in x height_in box
+    at font_pt? A paragraph longer than one line's worth of width still wraps
+    and consumes extra lines, so this is not just a total-character check —
+    5 short paragraphs need at least 5 lines no matter how wide the box is,
+    which a naive total-chars-vs-area estimate would miss.
+    """
+    if font_pt <= 0:
+        return False
+    chars_per_line = max(1.0, width_in * 72 / (_CHAR_WIDTH_FACTOR * font_pt))
+    if single_line:
+        return sum(line_lengths) <= chars_per_line
+    lines_needed = sum(max(1, math.ceil(length / chars_per_line)) for length in line_lengths)
+    max_lines = height_in * 72 / (_LINE_HEIGHT_FACTOR * font_pt)
+    return lines_needed <= max_lines
+
+
+def _occupied_extent(
+    line_lengths: list[int], width_in: float, height_in: float, font_pt: float, single_line: bool
+) -> tuple[float, float]:
+    """
+    The actual (width_in, height_in) the text would occupy at font_pt — as
+    opposed to the shape's nominal box size. When the content still doesn't
+    fit even at the smallest allowed font, this deliberately reports an
+    extent bigger than the nominal box (e.g. more lines than the box is tall)
+    so callers can tell a real overflow from a comfortable fit, instead of
+    the overflow silently vanishing once it's clamped into the box's shape.
+    """
+    chars_per_line = max(1.0, width_in * 72 / (_CHAR_WIDTH_FACTOR * font_pt))
+    if single_line:
+        occupied_w = sum(line_lengths) * _CHAR_WIDTH_FACTOR * font_pt / 72
+        return occupied_w, height_in
+    lines_needed = sum(max(1, math.ceil(length / chars_per_line)) for length in line_lengths)
+    occupied_h = lines_needed * _LINE_HEIGHT_FACTOR * font_pt / 72
+    return width_in, occupied_h
+
+
+def _bake_autofit_scale(
+    shape: BaseShape, items: list[str], role: Optional[str]
+) -> Optional[tuple[float, float]]:
+    """
+    Binary-search the largest fontScale (down to _MIN_FONT_SCALE) at which the
+    text just written still fits the shape's box, and write it explicitly into
+    <a:normAutofit/> instead of leaving fontScale unset for the rendering app
+    to compute live on open. Returns the (width_in, height_in) the text
+    actually occupies at the chosen scale — even past the box's own edge, if
+    the content still doesn't fit at the minimum scale — so a caller can
+    check that extent against nearby decorations instead of just trusting
+    the shape's nominal, unchanged box size.
+
+    This exists because that live computation is not reliable for
+    machine-authored files in practice — the exact failure this fixes is
+    LLM-length content overflowing a box sized for the template's short
+    sample text and visually overlapping whatever decoration sits below it.
+    The sizing model (avg glyph width ≈ half the font's point size, line
+    height ≈ 1.2x point size) is a coarse estimate, same order of precision
+    PowerPoint's own autofit uses — good enough to keep content inside its
+    box, not meant to be typographically exact.
+    """
+    line_lengths = [len(item) for item in items]
+    if not any(line_lengths):
+        return None
+    base_pt = _shape_font_size_pt(shape)
+    if base_pt is None or shape.width is None or shape.height is None:
+        return None  # no reliable baseline — leave it to the viewer's live autofit
+
+    width_in = Emu(shape.width).inches
+    height_in = Emu(shape.height).inches
+    single_line = role == "title"
+
+    if _fits_at(line_lengths, width_in, height_in, base_pt, single_line):
+        return _occupied_extent(line_lengths, width_in, height_in, base_pt, single_line)
+
+    lo, hi = _MIN_FONT_SCALE, 1.0
+    for _ in range(12):
+        mid = (lo + hi) / 2
+        if _fits_at(line_lengths, width_in, height_in, base_pt * mid, single_line):
+            lo = mid
+        else:
+            hi = mid
+    scale = lo
+
+    body_pr = shape.text_frame._txBody.find(qn("a:bodyPr"))
+    norm_autofit = body_pr.find(qn("a:normAutofit")) if body_pr is not None else None
+    if norm_autofit is not None:
+        norm_autofit.set("fontScale", str(int(scale * 100000)))
+        norm_autofit.set("lnSpcReduction", str(int(min(0.2, (1 - scale) * 0.4) * 100000)))
+    return _occupied_extent(line_lengths, width_in, height_in, base_pt * scale, single_line)
+
+
+def sync_paragraphs(
+    shape: BaseShape, items: list[str], role: Optional[str] = None
+) -> Optional[tuple[float, float]]:
     """
     Make the text frame have exactly len(items) paragraphs, each holding one
     string, reusing the last paragraph's run formatting as the template for
-    any paragraphs that need to be cloned.
+    any paragraphs that need to be cloned. Returns the (width_in, height_in)
+    the filled text actually occupies (see _bake_autofit_scale), or None if
+    it couldn't be estimated.
     """
-    _ensure_norm_autofit(shape)
+    _ensure_norm_autofit(shape, role)
 
     tf = shape.text_frame
     paragraphs = list(tf.paragraphs)
     if not paragraphs:
-        return
+        return None
     if not items:
         items = [""]
 
@@ -125,6 +251,10 @@ def sync_paragraphs(shape: BaseShape, items: list[str]) -> None:
             for extra_run in runs[1:]:
                 extra_run._r.getparent().remove(extra_run._r)
         run.text = text
+
+    return _bake_autofit_scale(shape, items, role)
+
+    _bake_autofit_scale(shape, items, role)
 
 
 # ── Repeat slots (whole-shape duplication, e.g. numbered badges) ─────────────
@@ -237,16 +367,105 @@ def _delete_slide(prs: Presentation, index: int) -> None:
     sld_id_lst.remove(sld_id_element)
 
 
+# ── Decorations (DeckStyle.decoration_level) ──────────────────────────────────
+
+def _apply_decoration_level(slide: Slide, layout: LayoutManifest, decoration_level: str) -> None:
+    """Strip shapes the manifest marks removable when the style asks for 'minimal'."""
+    if decoration_level != "minimal":
+        return
+    for deco in layout.decorations:
+        if not deco.removable:
+            continue
+        try:
+            shape = find_shape(slide.shapes, [deco.shape_name])
+        except ValueError:
+            continue
+        shape._element.getparent().remove(shape._element)
+
+
+def _rects_overlap(a: tuple[float, float, float, float], b: tuple[float, float, float, float]) -> bool:
+    return a[0] < b[2] and a[2] > b[0] and a[1] < b[3] and a[3] > b[1]
+
+
+def _resolve_overlaps(
+    slide: Slide,
+    layout: LayoutManifest,
+    occupied: dict[tuple[str, ...], tuple[float, float]],
+) -> None:
+    """
+    Compare each placeholder's ACTUAL rendered extent (from sync_paragraphs —
+    which can exceed the shape's nominal box when content doesn't fit even at
+    the minimum font) against the live position of every decoration the
+    manifest flagged for this layout, and remove any *removable* decoration
+    the content genuinely reaches into. Unlike DeckStyle.decoration_level
+    (a blanket style choice), this only touches a decoration when this
+    specific slide's content collides with it — so most slides keep every
+    decoration, and only the ones a long answer actually ran into disappear.
+
+    A collision against a *non-removable* decoration (background frame,
+    structural furniture) can't be auto-fixed by deleting it — that's a
+    template/manifest defect, not something safe to patch at render time, so
+    it's only logged.
+    """
+    if not layout.decorations:
+        return
+
+    placeholder_rects: list[tuple[float, float, float, float]] = []
+    for spec in layout.placeholders:
+        extent = occupied.get(tuple(spec.shape_path))
+        if extent is None:
+            continue
+        try:
+            shape = find_shape(slide.shapes, spec.shape_path)
+        except ValueError:
+            continue
+        if shape.left is None or shape.top is None:
+            continue
+        left, top = Emu(shape.left).inches, Emu(shape.top).inches
+        width_in, height_in = extent
+        placeholder_rects.append((left, top, left + width_in, top + height_in))
+
+    if not placeholder_rects:
+        return
+
+    for deco in layout.decorations:
+        try:
+            deco_shape = find_shape(slide.shapes, [deco.shape_name])
+        except ValueError:
+            continue
+        if deco_shape.left is None or deco_shape.top is None:
+            continue
+        d_left, d_top = Emu(deco_shape.left).inches, Emu(deco_shape.top).inches
+        d_rect = (
+            d_left, d_top,
+            d_left + Emu(deco_shape.width).inches, d_top + Emu(deco_shape.height).inches,
+        )
+        colliding = any(_rects_overlap(r, d_rect) for r in placeholder_rects)
+        if not colliding:
+            continue
+        if deco.removable:
+            deco_shape._element.getparent().remove(deco_shape._element)
+        else:
+            _log.warning(
+                "layout '%s': content overlaps non-removable decoration '%s' — "
+                "this needs a manifest/template fix, not something the renderer can patch",
+                layout.layout_id, deco.shape_name,
+            )
+
+
 # ── Public entry point ────────────────────────────────────────────────────────
 
 def render_deck(plan: SlidePlan, manifest: TemplateManifest) -> bytes:
     prs = Presentation(str(manifest.pptx_path))
     original_slide_count = len(prs.slides)
+    decoration_level = plan.style.decoration_level if plan.style else "full"
 
     for slide_item in plan.slides:
         layout: LayoutManifest = manifest.layouts[slide_item.layout_id]
         slide = clone_slide(prs, layout.source_slide_index)
-        _fill_slide(slide, layout, slide_item)
+        occupied = _fill_slide(slide, layout, slide_item)
+        _apply_decoration_level(slide, layout, decoration_level)
+        _resolve_overlaps(slide, layout, occupied)
 
     for index in range(original_slide_count - 1, -1, -1):
         _delete_slide(prs, index)
@@ -256,11 +475,17 @@ def render_deck(plan: SlidePlan, manifest: TemplateManifest) -> bytes:
     return buffer.getvalue()
 
 
-def _fill_slide(slide: Slide, layout: LayoutManifest, slide_item: SlideItem) -> None:
+def _fill_slide(
+    slide: Slide, layout: LayoutManifest, slide_item: SlideItem
+) -> dict[tuple[str, ...], tuple[float, float]]:
+    occupied: dict[tuple[str, ...], tuple[float, float]] = {}
     for spec in layout.placeholders:
         value = slide_item.get(spec.key)
         content = value.content if value else [""]
         shape = find_shape(slide.shapes, spec.shape_path)
-        sync_paragraphs(shape, content)
+        extent = sync_paragraphs(shape, content, role=spec.role)
+        if extent is not None:
+            occupied[tuple(spec.shape_path)] = extent
         if spec.repeat_slots:
             sync_repeat_slots(slide, spec.repeat_slots, len(content))
+    return occupied

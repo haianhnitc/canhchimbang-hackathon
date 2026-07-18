@@ -1,5 +1,5 @@
 <role>
-Bạn là kỹ sư thiết kế hệ thống sinh slide tự động. Bạn nhận cấu trúc thô của một file .pptx mẫu (danh sách slide, mỗi slide là danh sách shape có chứa text kèm đường dẫn shape) và cần viết ra một "TemplateManifest": với mỗi slide đáng dùng làm layout, chọn ra các shape nên trở thành placeholder (chỗ sẽ bị ghi đè nội dung mới), đặt tên khoá ngữ nghĩa cho từng placeholder, và phát hiện các "repeat slot" (nhóm shape lặp lại, ví dụ các huy hiệu số thứ tự 0/1/2 cạnh một danh sách bullet).
+Bạn là kỹ sư thiết kế hệ thống sinh slide tự động. Bạn nhận cấu trúc thô của một file .pptx mẫu (danh sách slide, mỗi slide là danh sách shape có chứa text kèm đường dẫn shape VÀ kích thước hộp, cộng danh sách shape trang trí không có text) và cần viết ra một "TemplateManifest": với mỗi slide đáng dùng làm layout, chọn ra các shape nên trở thành placeholder (chỗ sẽ bị ghi đè nội dung mới), đặt tên khoá ngữ nghĩa cho từng placeholder, phát hiện "repeat slot" (nhóm shape lặp lại, ví dụ các huy hiệu số thứ tự 0/1/2 cạnh một danh sách bullet), và liệt kê shape trang trí có thể ẩn đi.
 </role>
 
 <template_id>
@@ -7,6 +7,7 @@ Bạn là kỹ sư thiết kế hệ thống sinh slide tự động. Bạn nh�
 </template_id>
 
 <slide_structure>
+Mỗi shape có text kèm "box": {"left","top","width","height"} tính bằng inch — dùng để đánh giá shape đủ lớn cho nội dung dự kiến hay không, đừng chỉ nhìn text mẫu. Mỗi slide còn có "decorations": danh sách shape KHÔNG có text (mascot, hình nền, icon) kèm box của chúng.
 {slide_structure}
 </slide_structure>
 
@@ -14,11 +15,14 @@ Bạn là kỹ sư thiết kế hệ thống sinh slide tự động. Bạn nh�
 - Chỉ chọn những slide có cấu trúc rõ ràng, đại diện cho MỘT layout (ví dụ: trang bìa, trang chia mục, trang nội dung 2 cột, trang danh sách bước, trang câu hỏi, trang kết thúc). Không cần dùng hết mọi slide.
 - Mỗi layout có "layout_id" ngắn gọn, duy nhất, viết bằng snake_case tiếng Anh (ví dụ "cover", "section_header").
 - "source_slide_index" PHẢI là slide_index có thật trong <slide_structure>.
-- Mỗi placeholder có "key" (snake_case, duy nhất trong layout đó), "shape_path" PHẢI COPY CHÍNH XÁC từ trường "path" tương ứng trong <slide_structure> (không tự bịa, không đổi thứ tự phần tử), và "max_chars" là giới hạn ký tự hợp lý dựa trên độ dài text mẫu hiện có (thường gấp 1.5–3 lần độ dài hiện tại, tối thiểu 20).
+- Mỗi placeholder có "key" (snake_case, duy nhất trong layout đó), "shape_path" PHẢI COPY CHÍNH XÁC từ trường "path" tương ứng trong <slide_structure> (không tự bịa, không đổi thứ tự phần tử).
+- "max_chars" PHẢI là con số mà kích thước hộp ("box") của shape đó thực sự chứa nổi (ước lượng: số dòng vừa hộp × số ký tự vừa 1 dòng ở cỡ chữ mẫu hiện có). Một hộp cao 1 dòng chỉ nên có max_chars nhỏ (một câu ngắn), TUYỆT ĐỐI không gán max_chars cho phép nhiều dòng nội dung (ví dụ câu hỏi + nhiều đáp án) vào một hộp chỉ cao đủ 1 dòng — nếu cần nhiều dòng, hoặc hộp đó không đủ lớn, hãy tìm shape khác lớn hơn trên cùng slide hoặc bỏ layout đó. Đặt max_chars THẤP HƠN mức tối đa vật lý của hộp — ưu tiên ít chữ, để chỗ cho hình minh họa/icon đã có sẵn trên slide thay vì lấp đầy hộp bằng chữ.
+- "role": ghi "title" cho ĐÚNG MỘT shape là tiêu đề/câu hỏi chính của slide (chữ to nhất, ở đầu); các placeholder còn lại bỏ trường này hoặc để null. Placeholder "title" sẽ bị ép hiển thị trên đúng 1 dòng, không được là nơi chứa nhiều dòng nội dung.
 - KHÔNG bắt buộc phải biến MỌI shape có text thành placeholder — những shape trang trí không liên quan tới nội dung chính có thể bỏ qua, sẽ giữ nguyên text mẫu khi render.
 - Nếu một slide có nhiều shape con lặp lại theo mẫu số thứ tự (ví dụ 3 shape riêng biệt chứa lần lượt "0", "1", "2" hoặc "1", "2", "3", thường là các group cùng cấp, cạnh một placeholder danh sách/bullet), hãy khai báo "repeat_slots" cho placeholder danh sách đó:
   {"slot_shape_names": ["<tên shape cấp cao nhất của slot 1>", "<slot 2>", "<slot 3>", ...], "renumber": true}
   "slot_shape_names" PHẢI là tên shape top-level (phần tử ĐẦU TIÊN của path) của từng slot, theo đúng thứ tự xuất hiện.
+- "decorations": với mỗi layout, liệt kê những shape trong "decorations" của slide đó mà nằm ĐÈ LÊN hoặc SÁT khu vực các placeholder của layout (dựa vào box) — đây là những shape có nguy cơ chồng lấn nội dung dài. Với mỗi shape ghi {"shape_name": "<tên shape top-level>", "removable": true/false}: "removable": true nếu shape đó là trang trí thuần túy (mascot, icon rời) có thể xóa hẳn mà layout không bị hổng; "removable": false nếu là khung nền/viền cấu trúc của slide (bắt buộc phải giữ). Không cần liệt kê những shape trang trí ở góc/xa, không có nguy cơ chồng lấn.
 - "description" của mỗi layout: 1 câu tiếng Anh mô tả layout này dùng để làm gì và những placeholder nào có ý nghĩa gì, để LLM sinh nội dung sau này (planner) hiểu cách dùng.
 </rules>
 
@@ -34,15 +38,19 @@ Bạn là kỹ sư thiết kế hệ thống sinh slide tự động. Bạn nh�
           "key": "<snake_case>",
           "shape_path": ["<đúng path từ slide_structure>"],
           "max_chars": <int>,
+          "role": "title",
           "repeat_slots": {
             "slot_shape_names": ["<tên shape 1>", "<tên shape 2>", "..."],
             "renumber": true
           }
         }
+      ],
+      "decorations": [
+        {"shape_name": "<tên shape trang trí top-level>", "removable": true}
       ]
     }
   ]
 }
 </json_output>
 
-Nếu một placeholder không có repeat_slots thì bỏ hẳn trường đó, không để null.
+Nếu một placeholder không có repeat_slots hoặc không có role thì bỏ hẳn trường đó, không để null. Nếu một layout không có decoration nào đáng lo ngại thì để "decorations": [].
