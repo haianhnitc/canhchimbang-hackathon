@@ -58,7 +58,11 @@ public class VideoGenerationService {
     /** Step 1 — plan only. Returns the editable timeline; nothing is persisted. */
     public VideoContentPlanResponse plan(PlanVideoRequestDTO request) {
         Section section = requireSection(request.getSectionId());
-        String lectureContent = requireContent(section);
+        String lectureContent = firstNonBlank(section.getContent(), section.getSummary());
+        if (lectureContent == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Section " + section.getId() + " has no content/summary to generate video from");
+        }
 
         PlanVideoContentRequest planRequest = PlanVideoContentRequest.builder()
                 .topic(section.getTitle())
@@ -78,7 +82,11 @@ public class VideoGenerationService {
      */
     public GeneratedAsset generate(UUID userId, GenerateVideoFromPlanRequestDTO request) {
         Section section = requireSection(request.getSectionId());
-        String lectureContent = requireContent(section);
+        String lectureContent = firstNonBlank(section.getContent(), section.getSummary());
+        if (lectureContent == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Section " + section.getId() + " has no content/summary to generate video from");
+        }
 
         UUID courseId = lessonRepository.findById(section.getLessonId())
                 .map(l -> l.getCourseId())
@@ -142,9 +150,10 @@ public class VideoGenerationService {
                 .orElseThrow(() -> new EntityNotFoundException("Section not found: " + request.getSectionId()));
 
         String topic = section.getTitle();
-        String lectureContent = section.getSummary();
-        if (lectureContent == null || lectureContent.isBlank()) {
-            throw new IllegalArgumentException("Section " + section.getId() + " has no summary to generate from");
+        String lectureContent = firstNonBlank(section.getContent(), section.getSummary());
+        if (lectureContent == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Section " + section.getId() + " has no content/summary to generate video from");
         }
 
         UUID courseId = lessonRepository.findById(section.getLessonId())
@@ -208,13 +217,13 @@ public class VideoGenerationService {
                         HttpStatus.NOT_FOUND, "Section not found: " + sectionId));
     }
 
-    private String requireContent(Section section) {
-        String content = section.getSummary();
-        if (content == null || content.isBlank()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Section " + section.getId() + " has no summary to generate video from");
+    private String firstNonBlank(String... values) {
+        for (String v : values) {
+            if (v != null && !v.isBlank()) {
+                return v;
+            }
         }
-        return content;
+        return null;
     }
 
     /**
