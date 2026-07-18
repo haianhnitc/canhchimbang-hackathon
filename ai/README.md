@@ -35,23 +35,29 @@ ai/
 │   │   │   ├── renderer.py    # python-pptx/XML renderer (clone slides, fill placeholders)
 │   │   │   ├── prompts/       # Planner + manifest-writer prompt templates (*.md)
 │   │   │   └── templates/     # <id>.pptx + generated <id>.manifest.json pairs
-│   │   └── video/
-│   │       ├── schemas.py     # GenerateVideoContentRequest/Response, GenerateVideoFromSegmentsRequest,
-│   │       │                  # TimelineSegment, GenerateVideoRequest / VideoResponse
-│   │       ├── service.py     # generate_video_content() / render_video() / generate_video()
-│   │       ├── pipeline.py    # generate_content_and_timeline() + render_video_from_segments()
-│   │       │                  # (run_pipeline() composes both for one-shot use)
-│   │       ├── tts.py         # edge-tts narration synthesis (free, no API key), own retry
-│   │       ├── manim_codegen.py  # LLM writes a Manim scene per segment; self-healing render retry
-│   │       ├── media_utils.py    # ffmpeg probe/pad/mux/concat/background-music helpers
-│   │       └── prompts/       # Step prompt templates (*.md)
+│   │   ├── video/
+│   │   │   ├── schemas.py     # GenerateVideoContentRequest/Response, GenerateVideoFromSegmentsRequest,
+│   │   │   │                  # TimelineSegment, GenerateVideoRequest / VideoResponse
+│   │   │   ├── service.py     # generate_video_content() / render_video() / generate_video()
+│   │   │   ├── pipeline.py    # generate_content_and_timeline() + render_video_from_segments()
+│   │   │   │                  # (run_pipeline() composes both for one-shot use)
+│   │   │   ├── tts.py         # edge-tts narration synthesis (free, no API key), own retry
+│   │   │   ├── manim_codegen.py  # LLM writes a Manim scene per segment; self-healing render retry
+│   │   │   ├── media_utils.py    # ffmpeg probe/pad/mux/concat/background-music helpers
+│   │   │   └── prompts/       # Step prompt templates (*.md)
+│   │   └── recommendation/
+│   │       ├── schemas.py     # GenerateRecommendationRequest / RecommendationData / RecommendationResponse
+│   │       ├── service.py     # generate_recommendation() — one function per endpoint
+│   │       ├── pipeline.py    # single LLM call + self-repair retry against the schema
+│   │       └── prompts/       # recommendation.md
 │   ├── api/
 │   │   ├── app.py             # FastAPI() instance, mounts routers + error handlers
 │   │   ├── errors.py          # Shared exception handlers (400/422/500/501)
 │   │   └── routers/
 │   │       ├── exams.py       # POST /exams/generate
 │   │       ├── slides.py      # POST /slides/plan (JSON plan) + POST /slides/generate (plan → .pptx)
-│   │       └── videos.py      # POST /videos/content, /videos/render, /videos/generate
+│   │       ├── videos.py      # POST /videos/content, /videos/render, /videos/generate
+│   │       └── recommendations.py  # POST /recommendations/generate
 │   └── cli/
 │       └── main.py            # argparse subcommands: exam / slide / template / video
 └── scripts/test/               # Ad-hoc dev scripts (not part of the package)
@@ -315,6 +321,46 @@ no review step. Same request body as `/content` above, plus an optional `voice`:
 Response shape is identical to `/videos/render`'s above, plus a `learning_objectives` field
 inside `metadata`.
 
+### `POST /recommendations/generate`
+
+Analyzes a student's onboarding survey answers — taken once at signup, before the
+student has picked any course — and returns a personalized learner profile + study
+plan. Request body:
+
+```json
+{
+  "survey_text": "Q01|Em thuộc nhóm tuổi nào?||15–16\nQ02|Em đang học lớp nào?||Lớp 10\n..."
+}
+```
+
+`survey_text` is the raw onboarding survey, one answered question per line —
+`Q<id>|<question>|<code snippet or empty>|<answer>`, multi-choice answers
+`;`-separated (this is the format the frontend's `PreCourseSurvey` component's
+`Q01`–`Q20` answers serialize to). There's no `course_name`/course identifier in
+the request — this recommendation is a general programming-learning-path
+suggestion, not tied to any specific course's name or content.
+
+Successful response:
+
+```json
+{
+  "status_code": 200,
+  "message": "success",
+  "data": {
+    "learner_profile": "Em là một học sinh lớp 10 đã có nền tảng Python...",
+    "weekly_study_hours": 3.5,
+    "estimated_completion_weeks": 10,
+    "study_plan": [
+      { "stage": "Tuần 1-2: Ôn tập và nâng cao kiến thức nền tảng", "duration_weeks": 2,
+        "topics": ["Biến, kiểu dữ liệu, nhập/xuất", "..."],
+        "goal": "Củng cố kiến thức cơ bản..." }
+    ],
+    "recommended_projects": ["Trò chơi 'Đoán số' có giao diện Tkinter...", "..."],
+    "focus_topics": ["Game", "Công nghệ", "Khoa học"]
+  }
+}
+```
+
 ### Error handling
 
 All routers share the handlers in `src/api/errors.py`, each returning
@@ -562,4 +608,29 @@ Step 4 →  All segment clips are concatenated (ffmpeg concat, re-encoded — se
           The finished mp4 is uploaded to Cloudinary (src/core/storage.py) and the
           local scratch directory (scenes/audio/padded clips/final.mp4) is deleted —
           the response carries only the resulting asset URL + per-segment timestamps.
+```
+
+## Recommendation pipeline flow
+
+Unlike exam generation, a study-plan recommendation is a judgment call, not a
+verifiable fact — there's nothing to cross-check a second answer against, so
+this is a single LLM call (`run_pipeline()` in
+[pipeline.py](src/materials/recommendation/pipeline.py)), not a multi-step chain.
+
+```
+Step 1 →  The raw survey_text (Q01-Q20 pipe-delimited answers) is injected into
+          prompts/recommendation.md, which instructs the model to:
+            - read every answer (profile, experience, availability, goals, interests,
+              learning style, stated risks, confidence score)
+            - independently judge the Q17-Q20 code-diagnostic answers as right/wrong
+              rather than trusting self-reported experience alone
+            - derive weekly_study_hours from the student's stated time-availability bucket
+            - produce a JSON object: learner_profile, weekly_study_hours,
+              estimated_completion_weeks, study_plan (ordered stages with
+              topics + goal), recommended_projects, focus_topics
+Step 2 →  The JSON is validated against RecommendationData (schemas.py). On a
+          schema mismatch, the validation error is fed back to the model for one
+          self-repair retry (RECOMMENDATION_REGEN_LIMIT in config.py), mirroring
+          the slide pipeline's validator-retry pattern — no second opinion/verification
+          step, since there's no second ground truth to compare against.
 ```
