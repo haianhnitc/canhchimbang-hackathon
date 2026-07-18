@@ -1,0 +1,176 @@
+{
+  "template_id": "lesson_default",
+  "pptx_path": "src\\materials\\slide\\templates\\lesson_default.pptx",
+  "layouts": {
+    "cover": {
+      "layout_id": "cover",
+      "description": "Opening slide with a big title, subtitle, and presenter line.",
+      "source_slide_index": 1,
+      "placeholders": [
+        {
+          "key": "title",
+          "shape_path": [
+            "TextBox 8"
+          ],
+          "max_chars": 60,
+          "repeat_slots": null
+        },
+        {
+          "key": "subtitle",
+          "shape_path": [
+            "TextBox 9"
+          ],
+          "max_chars": 150,
+          "repeat_slots": null
+        },
+        {
+          "key": "presenter",
+          "shape_path": [
+            "TextBox 10"
+          ],
+          "max_chars": 60,
+          "repeat_slots": null
+        }
+      ]
+    },
+    "section_header": {
+      "layout_id": "section_header",
+      "description": "Section divider with a number and title.",
+      "source_slide_index": 5,
+      "placeholders": [
+        {
+          "key": "section_title",
+          "shape_path": [
+            "Group 8",
+            "TextBox 10"
+          ],
+          "max_chars": 60,
+          "repeat_slots": null
+        },
+        {
+          "key": "section_number",
+          "shape_path": [
+            "TextBox 13"
+          ],
+          "max_chars": 3,
+          "repeat_slots": null
+        }
+      ]
+    },
+    "content_two_col": {
+      "layout_id": "content_two_col",
+      "description": "Title with two body text blocks side by side.",
+      "source_slide_index": 7,
+      "placeholders": [
+        {
+          "key": "title",
+          "shape_path": [
+            "TextBox 15"
+          ],
+          "max_chars": 40,
+          "repeat_slots": null
+        },
+        {
+          "key": "body_left",
+          "shape_path": [
+            "TextBox 16"
+          ],
+          "max_chars": 400,
+          "repeat_slots": null
+        },
+        {
+          "key": "body_right",
+          "shape_path": [
+            "TextBox 17"
+          ],
+          "max_chars": 400,
+          "repeat_slots": null
+        }
+      ]
+    },
+    "bullet_steps": {
+      "layout_id": "bullet_steps",
+      "description": "Numbered steps list with badges 0/1/2 that clone/delete to match item count.",
+      "source_slide_index": 6,
+      "placeholders": [
+        {
+          "key": "title",
+          "shape_path": [
+            "TextBox 28"
+          ],
+          "max_chars": 60,
+          "repeat_slots": null
+        },
+        {
+          "key": "intro",
+          "shape_path": [
+            "TextBox 9"
+          ],
+          "max_chars": 300,
+          "repeat_slots": null
+        },
+        {
+          "key": "label",
+          "shape_path": [
+            "TextBox 10"
+          ],
+          "max_chars": 60,
+          "repeat_slots": null
+        },
+        {
+          "key": "steps",
+          "shape_path": [
+            "TextBox 29"
+          ],
+          "max_chars": 600,
+          "repeat_slots": {
+            "slot_shape_names": [
+              "Group 15",
+              "Group 20",
+              "Group 25"
+            ],
+            "renumber": true
+          }
+        }
+      ]
+    },
+    "quiz_mcq": {
+      "layout_id": "quiz_mcq",
+      "description": "Quiz slide: counter/eyebrow label plus content_lines (question + answer choices, one per line).",
+      "source_slide_index": 9,
+      "placeholders": [
+        {
+          "key": "counter",
+          "shape_path": [
+            "TextBox 9"
+          ],
+          "max_chars": 30,
+          "repeat_slots": null
+        },
+        {
+          "key": "content_lines",
+          "shape_path": [
+            "TextBox 18"
+          ],
+          "max_chars": 400,
+          "repeat_slots": null
+        }
+      ]
+    },
+    "closing": {
+      "layout_id": "closing",
+      "description": "Closing slide with a short farewell message.",
+      "source_slide_index": 10,
+      "placeholders": [
+        {
+          "key": "message",
+          "shape_path": [
+            "TextBox 6"
+          ],
+          "max_chars": 30,
+          "repeat_slots": null
+        }
+      ]
+    }
+  }
+}

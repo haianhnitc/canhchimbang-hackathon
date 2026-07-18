@@ -27,10 +27,12 @@ ai/
 │   │   │   ├── service.py     # plan_slide_deck() + render_slide_plan() — one function per endpoint
 │   │   │   ├── pipeline.py    # LLM Planner + Validator (with 1 self-repair retry)
 │   │   │   ├── manifest.py    # Manifest schema: TemplateManifest / LayoutManifest / PlaceholderSpec
-│   │   │   ├── registry.py    # Template Resolver: TEMPLATE_REGISTRY of TemplateManifest per template_id
+│   │   │   ├── registry.py    # Template Resolver: loads TEMPLATE_REGISTRY from templates/*.manifest.json
+│   │   │   ├── introspect.py  # Extracts a .pptx's raw shape/text inventory (no judgment calls)
+│   │   │   ├── manifest_writer.py  # LLM auto-authors a TemplateManifest from that inventory + validates it
 │   │   │   ├── renderer.py    # python-pptx/XML renderer (clone slides, fill placeholders)
-│   │   │   ├── prompts/       # Planner prompt template (*.md)
-│   │   │   └── templates/     # Source .pptx files the manifests point at
+│   │   │   ├── prompts/       # Planner + manifest-writer prompt templates (*.md)
+│   │   │   └── templates/     # <id>.pptx + generated <id>.manifest.json pairs
 │   │   └── video/             # Scaffold only — schemas.py + service.py (raises NotImplementedError)
 │   ├── api/
 │   │   ├── app.py             # FastAPI() instance, mounts routers + error handlers
@@ -40,7 +42,7 @@ ai/
 │   │       ├── slides.py      # POST /slides/plan (JSON plan) + POST /slides/generate (plan → .pptx)
 │   │       └── videos.py      # POST /videos/generate    (501 until implemented)
 │   └── cli/
-│       └── main.py            # argparse subcommands: exam / slide / video
+│       └── main.py            # argparse subcommands: exam / slide / template / video
 └── scripts/test/               # Ad-hoc dev scripts (not part of the package)
 ```
 
@@ -72,6 +74,10 @@ python main.py exam --topic "Linear Algebra" --num-questions 5 --output exam.jso
 
 # Generate a slide deck for a lesson (writes slides.pptx by default)
 python main.py slide --title "Biến trong Python" --summary "Giới thiệu biến, gán giá trị, kiểu dữ liệu" --num-slides 6
+
+# Register a new slide template: auto-extract its shape structure, have the
+# LLM author a TemplateManifest for it, validate, and save templates/<id>.manifest.json
+python main.py template --pptx "path/to/new_template.pptx" --template-id my_template
 
 # Video generation (not implemented yet — exits with an error)
 python main.py video --topic "Linear Algebra"
@@ -216,10 +222,36 @@ hand-edited before rendering:
                       registry.py without touching the LLM planner or renderer.
 ```
 
-Template manifests live in `src/materials/slide/registry.py` (schema in
-`manifest.py`); the `lesson_default` template
-(`templates/lesson_default.pptx`) currently defines 6 layouts: `cover`,
-`section_header`, `content_two_col`, `bullet_steps`, `quiz_mcq`, `closing`.
+Template manifests are data, not code: `registry.py` loads every
+`templates/*.manifest.json` at import time into `TEMPLATE_REGISTRY` — no
+Python edit needed to add a template. The `lesson_default` template
+(`templates/lesson_default.pptx` + `.manifest.json`) currently defines 6
+layouts: `cover`, `section_header`, `content_two_col`, `bullet_steps`,
+`quiz_mcq`, `closing`.
+
+## Registering a new template (auto-authored manifest)
+
+`python main.py template --pptx <file> --template-id <id>` runs a 3-step
+pipeline to turn an arbitrary `.pptx` into a usable `template_id`, without
+anyone hand-inspecting shape names:
+
+```
+(1) Introspect   introspect.extract_structure() — walks every slide and lists every
+                   text-bearing shape as {slide_index, shape_path, current_text}.
+                   Purely mechanical: no judgment about what any shape means.
+(2) LLM writes   manifest_writer.generate_manifest() — sends that inventory to the LLM
+    the manifest   (prompts/manifest_writer.md), asking it to pick which slides are good
+                   layout exemplars, name placeholder keys semantically, size max_chars,
+                   and spot repeat-slot groups (e.g. sibling shapes holding "0"/"1"/"2").
+(3) Validate     manifest_writer.validate_manifest() — every shape_path/slot name in the
+                   LLM's answer is resolved against the real .pptx (reusing
+                   renderer.find_shape); on failure the errors go back to the LLM for one
+                   self-repair retry, mirroring the SlidePlan validator's pattern.
+```
+
+The resulting `TemplateManifest` is saved as
+`templates/<template_id>.manifest.json`; `registry.py` picks it up as soon
+as the process restarts (or reloads).
 
 ## Video pipeline (planned)
 

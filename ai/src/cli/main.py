@@ -12,10 +12,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import sys
+from pathlib import Path
 
 from src.materials.exam.schemas import GenerateExamRequest
 from src.materials.exam.service import generate_exam
+from src.materials.slide.manifest_writer import generate_manifest, save_manifest
+from src.materials.slide.registry import TEMPLATES_DIR
 from src.materials.slide.schemas import GenerateSlideRequest, LessonInput
 from src.materials.slide.service import plan_slide_deck, render_slide_plan
 from src.materials.video.schemas import GenerateVideoRequest
@@ -75,6 +79,12 @@ def build_parser() -> argparse.ArgumentParser:
     slide_parser.add_argument("--style", default=None, help="Presentation-style guidance for the planner")
     slide_parser.add_argument("--template-id", default="lesson_default")
     slide_parser.add_argument("--output", "-o", default="slides.pptx", help="Path to write the .pptx file")
+
+    template_parser = subparsers.add_parser(
+        "template", help="Auto-generate a TemplateManifest for a new .pptx and register it."
+    )
+    template_parser.add_argument("--pptx", required=True, help="Path to the source .pptx file")
+    template_parser.add_argument("--template-id", required=True, help="Registry key for the new template")
 
     return parser
 
@@ -138,10 +148,31 @@ def _run_slide(args: argparse.Namespace) -> None:
     print(f"Artifact copy saved to: {artifact_path}", file=sys.stderr)
 
 
+def _run_template(args: argparse.Namespace) -> None:
+    TEMPLATES_DIR.mkdir(parents=True, exist_ok=True)
+    dest_pptx = TEMPLATES_DIR / f"{args.template_id}.pptx"
+
+    source_pptx = Path(args.pptx)
+    if source_pptx.resolve() != dest_pptx.resolve():
+        shutil.copyfile(source_pptx, dest_pptx)
+
+    try:
+        manifest = generate_manifest(args.template_id, dest_pptx)
+    except ValueError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        sys.exit(1)
+
+    manifest_path = TEMPLATES_DIR / f"{args.template_id}.manifest.json"
+    save_manifest(manifest, manifest_path)
+    print(f"Registered template '{args.template_id}' with {len(manifest.layouts)} layout(s).", file=sys.stderr)
+    print(f"Manifest saved to: {manifest_path}", file=sys.stderr)
+
+
 _HANDLERS = {
     "exam": _run_exam,
     "video": _run_video,
     "slide": _run_slide,
+    "template": _run_template,
 }
 
 
