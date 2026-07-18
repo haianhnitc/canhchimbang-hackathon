@@ -10,6 +10,9 @@ import vn.eduone.asset.entity.AssetStatus;
 import vn.eduone.asset.entity.AssetType;
 import vn.eduone.asset.entity.GeneratedAsset;
 import vn.eduone.asset.repository.GeneratedAssetRepository;
+import vn.eduone.lesson.entity.Section;
+import vn.eduone.lesson.repository.LessonRepository;
+import vn.eduone.lesson.repository.SectionRepository;
 import vn.eduone.logging.LokiLoggerUtil;
 import vn.eduone.logging.RequestIdContext;
 import vn.eduone.videogeneration.dto.GenerateVideoRequestDTO;
@@ -27,6 +30,8 @@ import java.util.UUID;
 public class VideoGenerationService {
 
     private final GeneratedAssetRepository assetRepository;
+    private final SectionRepository sectionRepository;
+    private final LessonRepository lessonRepository;
     private final VideoGeneratorClient videoGeneratorClient;
     private final ObjectMapper objectMapper;
     private final LokiLoggerUtil lokiLoggerUtil;
@@ -35,30 +40,62 @@ public class VideoGenerationService {
      * Create the asset record up front (PROCESSING), kick the long render off on
      * a virtual thread, and return immediately so the HTTP request doesn't wait
      * minutes for the render. Callers poll {@link #getForUser} for the result.
+     *
+     * Input is always a section: the backend derives the AI topic from the
+     * section title and the lecture content from the section summary, derives the
+     * course from the section's lesson, and links the resulting asset back onto
+     * the section (videoAssetId).
      */
     public GeneratedAsset startGeneration(UUID userId, GenerateVideoRequestDTO request) {
+        Section section = sectionRepository.findById(request.getSectionId())
+                .orElseThrow(() -> new EntityNotFoundException("Section not found: " + request.getSectionId()));
+
+        String topic = section.getTitle();
+        String lectureContent = section.getSummary();
+        if (lectureContent == null || lectureContent.isBlank()) {
+            throw new IllegalArgumentException("Section " + section.getId() + " has no summary to generate from");
+        }
+
+        UUID courseId = lessonRepository.findById(section.getLessonId())
+                .map(l -> l.getCourseId())
+                .orElse(null);
+
         Map<String, Object> initialMetadata = new HashMap<>();
-        initialMetadata.put("topic", request.getTopic());
+        initialMetadata.put("topic", topic);
         initialMetadata.put("durationMinutes", request.getDurationMinutes());
+        initialMetadata.put("sectionId", section.getId().toString());
         if (request.getVoice() != null) {
             initialMetadata.put("voice", request.getVoice());
         }
 
         GeneratedAsset asset = assetRepository.save(GeneratedAsset.builder()
                 .userId(userId)
-                .courseId(request.getCourseId())
+                .courseId(courseId)
                 .assetType(AssetType.VIDEO)
                 .status(AssetStatus.PROCESSING)
-                .sourceInput(request.getLectureContent())
+                .sourceInput(lectureContent)
                 .requirement(request.getRequirement())
                 .metadata(initialMetadata)
                 .build());
+
+        // Link the (in-progress) video onto the section so reads resolve it as
+        // the current video even while it is still rendering.
+        section.setVideoAssetId(asset.getId());
+        sectionRepository.save(section);
+
+        GenerateRequest aiRequest = GenerateRequest.builder()
+                .topic(topic)
+                .lectureContent(lectureContent)
+                .durationMinutes(request.getDurationMinutes())
+                .requirement(request.getRequirement())
+                .voice(request.getVoice())
+                .build();
 
         UUID assetId = asset.getId();
         String requestId = RequestIdContext.get();
         Thread.ofVirtual()
                 .name("video-gen-" + userId + "-" + assetId)
-                .start(RequestIdContext.wrap(requestId, () -> process(assetId, request)));
+                .start(RequestIdContext.wrap(requestId, () -> process(assetId, aiRequest)));
 
         return asset;
     }
@@ -73,15 +110,9 @@ public class VideoGenerationService {
      * Cloudinary, returning the URL + metadata. We just persist that onto the
      * record. Never rethrows — any failure is captured on the record as FAILED.
      */
-    private void process(UUID assetId, GenerateVideoRequestDTO request) {
+    private void process(UUID assetId, GenerateRequest aiRequest) {
         try {
-            GenerateResponse response = videoGeneratorClient.generate(GenerateRequest.builder()
-                    .topic(request.getTopic())
-                    .lectureContent(request.getLectureContent())
-                    .durationMinutes(request.getDurationMinutes())
-                    .requirement(request.getRequirement())
-                    .voice(request.getVoice())
-                    .build());
+            GenerateResponse response = videoGeneratorClient.generate(aiRequest);
 
             GeneratedAsset asset = assetRepository.findById(assetId)
                     .orElseThrow(() -> new EntityNotFoundException("Asset vanished mid-job: " + assetId));
