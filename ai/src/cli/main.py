@@ -5,21 +5,23 @@ CLI entry point. Run with:
 
     python main.py exam --topic "Calculus.Algebra" --num-questions 4
     python main.py exam --topic "Physics.Mechanics" --easy 1 --medium 2 --hard 1 --figure 1
-    python main.py video --topic "Calculus" --lecture-content "Đạo hàm là..." --duration-minutes 5
-    python main.py lecture --topic "Calculus"   # not implemented yet
+    python main.py video --topic "Calculus"     # not implemented yet
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import sys
 from pathlib import Path
 
 from src.materials.exam.schemas import GenerateExamRequest
 from src.materials.exam.service import generate_exam
-from src.materials.lecture.schemas import GenerateLectureRequest
-from src.materials.lecture.service import generate_lecture
+from src.materials.slide.manifest_writer import generate_manifest, save_manifest
+from src.materials.slide.registry import TEMPLATES_DIR
+from src.materials.slide.schemas import GenerateSlideRequest, LessonInput
+from src.materials.slide.service import plan_slide_deck, render_slide_plan
 from src.materials.video.schemas import GenerateVideoRequest
 from src.materials.video.service import generate_video
 
@@ -65,33 +67,24 @@ def build_parser() -> argparse.ArgumentParser:
         help="Optional path to write the exam JSON output",
     )
 
-    video_parser = subparsers.add_parser(
-        "video", help="Generate a narrated, Manim-animated lecture video using DeepSeek + edge-tts."
-    )
+    video_parser = subparsers.add_parser("video", help="Generate a video script (not implemented yet).")
     video_parser.add_argument("--topic", "-t", default="High School Mathematics")
-    video_parser.add_argument(
-        "--lecture-content", "-l", default=None,
-        help="Raw lecture content/outline text to expand into a video",
-    )
-    video_parser.add_argument(
-        "--lecture-content-file", "-f", default=None,
-        help="Path to a file containing the lecture content/outline (overrides --lecture-content)",
-    )
     video_parser.add_argument("--duration-minutes", type=int, default=5)
-    video_parser.add_argument(
-        "--voice", default=None,
-        help="edge-tts voice override, e.g. 'vi-VN-HoaiMyNeural' (default) or 'en-US-AndrewNeural'",
-    )
     video_parser.add_argument("--requirement", "-r", default=None)
-    video_parser.add_argument(
-        "--output", "-o", default=None,
-        help="Optional path to write the render manifest JSON",
-    )
 
-    lecture_parser = subparsers.add_parser("lecture", help="Generate a lecture (not implemented yet).")
-    lecture_parser.add_argument("--topic", "-t", default="High School Mathematics")
-    lecture_parser.add_argument("--num-sections", type=int, default=3)
-    lecture_parser.add_argument("--requirement", "-r", default=None)
+    slide_parser = subparsers.add_parser("slide", help="Generate a .pptx slide deck for a lesson.")
+    slide_parser.add_argument("--title", required=True, help="Lesson title (also used as the topic)")
+    slide_parser.add_argument("--summary", required=True, help="Lesson summary")
+    slide_parser.add_argument("--num-slides", "-n", type=int, default=6, help="Exact number of slides to generate")
+    slide_parser.add_argument("--style", default=None, help="Presentation-style guidance for the planner")
+    slide_parser.add_argument("--template-id", default="lesson_default")
+    slide_parser.add_argument("--output", "-o", default="slides.pptx", help="Path to write the .pptx file")
+
+    template_parser = subparsers.add_parser(
+        "template", help="Auto-generate a TemplateManifest for a new .pptx and register it."
+    )
+    template_parser.add_argument("--pptx", required=True, help="Path to the source .pptx file")
+    template_parser.add_argument("--template-id", required=True, help="Registry key for the new template")
 
     return parser
 
@@ -123,53 +116,63 @@ def _run_exam(args: argparse.Namespace) -> None:
 
 
 def _run_video(args: argparse.Namespace) -> None:
-    lecture_content = args.lecture_content
-    if args.lecture_content_file:
-        lecture_content = Path(args.lecture_content_file).read_text(encoding="utf-8")
-
-    if not lecture_content:
-        print("Error: --lecture-content or --lecture-content-file is required", file=sys.stderr)
-        sys.exit(1)
-
-    try:
-        request = GenerateVideoRequest(
-            topic=args.topic,
-            lecture_content=lecture_content,
-            duration_minutes=args.duration_minutes,
-            requirement=args.requirement,
-            voice=args.voice,
-        )
-        result = generate_video(request)
-    except ValueError as exc:
-        print(f"Error: {exc}", file=sys.stderr)
-        sys.exit(1)
-
-    print(f"Video rendered: {result['output_path']}")
-    print(f"Total duration: {result['total_duration_seconds']}s across {len(result['segments'])} segment(s)")
-
-    if args.output:
-        with open(args.output, "w", encoding="utf-8") as f:
-            json.dump(result, f, ensure_ascii=False, indent=2)
-        print(f"\nManifest saved to: {args.output}", file=sys.stderr)
-
-
-def _run_lecture(args: argparse.Namespace) -> None:
-    request = GenerateLectureRequest(
+    request = GenerateVideoRequest(
         topic=args.topic,
-        num_sections=args.num_sections,
+        duration_minutes=args.duration_minutes,
         requirement=args.requirement,
     )
     try:
-        generate_lecture(request)
+        generate_video(request)
     except NotImplementedError as exc:
         print(f"Error: {exc}", file=sys.stderr)
         sys.exit(1)
 
 
+def _run_slide(args: argparse.Namespace) -> None:
+    request = GenerateSlideRequest(
+        lesson=LessonInput(title=args.title, summary=args.summary),
+        num_slides=args.num_slides,
+        style_prompt=args.style,
+        template_id=args.template_id,
+    )
+    try:
+        plan = plan_slide_deck(request)
+        deck_bytes, artifact_path = render_slide_plan(plan)
+    except (ValueError, KeyError) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        sys.exit(1)
+
+    with open(args.output, "wb") as f:
+        f.write(deck_bytes)
+    print(f"Slides saved to: {args.output}", file=sys.stderr)
+    print(f"Artifact copy saved to: {artifact_path}", file=sys.stderr)
+
+
+def _run_template(args: argparse.Namespace) -> None:
+    TEMPLATES_DIR.mkdir(parents=True, exist_ok=True)
+    dest_pptx = TEMPLATES_DIR / f"{args.template_id}.pptx"
+
+    source_pptx = Path(args.pptx)
+    if source_pptx.resolve() != dest_pptx.resolve():
+        shutil.copyfile(source_pptx, dest_pptx)
+
+    try:
+        manifest = generate_manifest(args.template_id, dest_pptx)
+    except ValueError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        sys.exit(1)
+
+    manifest_path = TEMPLATES_DIR / f"{args.template_id}.manifest.json"
+    save_manifest(manifest, manifest_path)
+    print(f"Registered template '{args.template_id}' with {len(manifest.layouts)} layout(s).", file=sys.stderr)
+    print(f"Manifest saved to: {manifest_path}", file=sys.stderr)
+
+
 _HANDLERS = {
     "exam": _run_exam,
     "video": _run_video,
-    "lecture": _run_lecture,
+    "slide": _run_slide,
+    "template": _run_template,
 }
 
 
