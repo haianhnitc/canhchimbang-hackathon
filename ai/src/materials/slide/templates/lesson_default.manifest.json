@@ -1,10 +1,10 @@
 {
   "template_id": "lesson_default",
-  "pptx_path": "src\\materials\\slide\\templates\\lesson_default.pptx",
+  "pptx_path": "E:\\Document\\PROJECTS\\01_Main_coding_projects\\EDUTREE\\canhchimbang-hackathon\\ai\\src\\materials\\slide\\templates\\lesson_default.pptx",
   "layouts": {
     "cover": {
       "layout_id": "cover",
-      "description": "Title slide with main title, subtitle, and topic line.",
+      "description": "Title slide with main title, topic subtitle, and author info.",
       "source_slide_index": 1,
       "placeholders": [
         {
@@ -17,7 +17,7 @@
           "repeat_slots": null
         },
         {
-          "key": "topic",
+          "key": "subtitle",
           "shape_path": [
             "TextBox 9"
           ],
@@ -30,7 +30,7 @@
           "shape_path": [
             "TextBox 10"
           ],
-          "max_chars": 40,
+          "max_chars": 60,
           "role": null,
           "repeat_slots": null
         }
@@ -48,14 +48,14 @@
     },
     "section_header": {
       "layout_id": "section_header",
-      "description": "Section divider with a chapter number and title.",
+      "description": "Section divider slide with a large step title and a number badge.",
       "source_slide_index": 5,
       "placeholders": [
         {
           "key": "section_title",
           "shape_path": [
-            "Group 8",
-            "TextBox 10"
+            "Group 10",
+            "TextBox 12"
           ],
           "max_chars": 34,
           "role": "title",
@@ -64,169 +64,80 @@
         {
           "key": "section_number",
           "shape_path": [
-            "TextBox 13"
+            "TextBox 15"
           ],
-          "max_chars": 4,
+          "max_chars": 3,
           "role": null,
           "repeat_slots": null
         }
       ],
       "decorations": [
+        {
+          "shape_name": "Group 2",
+          "removable": true
+        },
+        {
+          "shape_name": "Group 4",
+          "removable": true
+        },
         {
           "shape_name": "Group 6",
           "removable": true
         },
         {
-          "shape_name": "Group 11",
-          "removable": true
-        }
-      ]
-    },
-    "content_bullet": {
-      "layout_id": "content_bullet",
-      "description": "Slide with a single bullet point and supporting text.",
-      "source_slide_index": 2,
-      "placeholders": [
-        {
-          "key": "bullet_title",
-          "shape_path": [
-            "TextBox 6"
-          ],
-          "max_chars": 50,
-          "role": "title",
-          "repeat_slots": null
-        },
-        {
-          "key": "bullet_text",
-          "shape_path": [
-            "TextBox 7"
-          ],
-          "max_chars": 120,
-          "role": null,
-          "repeat_slots": null
-        }
-      ],
-      "decorations": []
-    },
-    "content_wide": {
-      "layout_id": "content_wide",
-      "description": "Slide with a wide title area and a subtitle.",
-      "source_slide_index": 3,
-      "placeholders": [
-        {
-          "key": "wide_title",
-          "shape_path": [
-            "Group 4",
-            "TextBox 6"
-          ],
-          "max_chars": 60,
-          "role": "title",
-          "repeat_slots": null
-        },
-        {
-          "key": "subtitle",
-          "shape_path": [
-            "TextBox 9"
-          ],
-          "max_chars": 30,
-          "role": null,
-          "repeat_slots": null
-        }
-      ],
-      "decorations": [
-        {
-          "shape_name": "Group 10",
-          "removable": true
-        },
-        {
-          "shape_name": "Group 12",
-          "removable": true
-        }
-      ]
-    },
-    "profile": {
-      "layout_id": "profile",
-      "description": "Profile slide with name and role.",
-      "source_slide_index": 4,
-      "placeholders": [
-        {
-          "key": "name",
-          "shape_path": [
-            "TextBox 13"
-          ],
-          "max_chars": 25,
-          "role": "title",
-          "repeat_slots": null
-        },
-        {
-          "key": "role",
-          "shape_path": [
-            "TextBox 12"
-          ],
-          "max_chars": 60,
-          "role": null,
-          "repeat_slots": null
-        }
-      ],
-      "decorations": [
-        {
           "shape_name": "Group 8",
-          "removable": false
-        },
-        {
-          "shape_name": "Group 10",
           "removable": true
         },
         {
-          "shape_name": "Group 14",
+          "shape_name": "Group 13",
           "removable": true
         }
       ]
     },
-    "steps_list": {
-      "layout_id": "steps_list",
-      "description": "Slide with a question, multiple steps with numbered badges, and a bullet list.",
+    "content_bullets": {
+      "layout_id": "content_bullets",
+      "description": "Slide with a question, step-by-step instructions, and numbered bullet items.",
       "source_slide_index": 6,
       "placeholders": [
         {
           "key": "question",
           "shape_path": [
-            "TextBox 28"
+            "TextBox 33"
           ],
-          "max_chars": 65,
+          "max_chars": 55,
           "role": "title",
           "repeat_slots": null
         },
         {
-          "key": "step_description_0",
+          "key": "step_title",
           "shape_path": [
-            "TextBox 9"
+            "TextBox 11"
           ],
-          "max_chars": 120,
+          "max_chars": 25,
           "role": null,
           "repeat_slots": null
         },
         {
-          "key": "step_description_1",
+          "key": "description",
           "shape_path": [
             "TextBox 10"
           ],
-          "max_chars": 30,
+          "max_chars": 150,
           "role": null,
           "repeat_slots": null
         },
         {
-          "key": "bullet_list",
+          "key": "bullet_items",
           "shape_path": [
-            "TextBox 29"
+            "TextBox 34"
           ],
-          "max_chars": 100,
+          "max_chars": 20,
           "role": null,
           "repeat_slots": {
             "slot_shape_names": [
-              "Group 15",
-              "Group 20",
-              "Group 25"
+              "TextBox 34",
+              "TextBox 35",
+              "TextBox 36"
             ],
             "renumber": true
           }
@@ -234,173 +145,15 @@
       ],
       "decorations": [
         {
-          "shape_name": "Freeform 2",
-          "removable": false
-        },
-        {
-          "shape_name": "Group 3",
+          "shape_name": "Group 4",
           "removable": true
         },
         {
-          "shape_name": "Group 13",
+          "shape_name": "Group 6",
           "removable": true
         },
         {
-          "shape_name": "Group 18",
-          "removable": true
-        },
-        {
-          "shape_name": "Group 23",
-          "removable": true
-        }
-      ]
-    },
-    "experience": {
-      "layout_id": "experience",
-      "description": "Slide with a label, experience text, and a supporting paragraph.",
-      "source_slide_index": 7,
-      "placeholders": [
-        {
-          "key": "label",
-          "shape_path": [
-            "TextBox 15"
-          ],
-          "max_chars": 14,
-          "role": "title",
-          "repeat_slots": null
-        },
-        {
-          "key": "experience_text",
-          "shape_path": [
-            "TextBox 16"
-          ],
-          "max_chars": 100,
-          "role": null,
-          "repeat_slots": null
-        },
-        {
-          "key": "supporting_text",
-          "shape_path": [
-            "TextBox 17"
-          ],
-          "max_chars": 100,
-          "role": null,
-          "repeat_slots": null
-        }
-      ],
-      "decorations": [
-        {
-          "shape_name": "Freeform 4",
-          "removable": false
-        },
-        {
-          "shape_name": "Group 5",
-          "removable": true
-        },
-        {
-          "shape_name": "Group 13",
-          "removable": true
-        }
-      ]
-    },
-    "four_column": {
-      "layout_id": "four_column",
-      "description": "Slide with one main title and four columns each having a title and description.",
-      "source_slide_index": 8,
-      "placeholders": [
-        {
-          "key": "main_title",
-          "shape_path": [
-            "TextBox 9"
-          ],
-          "max_chars": 60,
-          "role": "title",
-          "repeat_slots": null
-        },
-        {
-          "key": "col1_title",
-          "shape_path": [
-            "TextBox 18"
-          ],
-          "max_chars": 15,
-          "role": null,
-          "repeat_slots": null
-        },
-        {
-          "key": "col1_desc",
-          "shape_path": [
-            "TextBox 17"
-          ],
-          "max_chars": 80,
-          "role": null,
-          "repeat_slots": null
-        },
-        {
-          "key": "col2_title",
-          "shape_path": [
-            "TextBox 26"
-          ],
-          "max_chars": 15,
-          "role": null,
-          "repeat_slots": null
-        },
-        {
-          "key": "col2_desc",
-          "shape_path": [
-            "TextBox 25"
-          ],
-          "max_chars": 80,
-          "role": null,
-          "repeat_slots": null
-        },
-        {
-          "key": "col3_title",
-          "shape_path": [
-            "TextBox 34"
-          ],
-          "max_chars": 15,
-          "role": null,
-          "repeat_slots": null
-        },
-        {
-          "key": "col3_desc",
-          "shape_path": [
-            "TextBox 52"
-          ],
-          "max_chars": 80,
-          "role": null,
-          "repeat_slots": null
-        },
-        {
-          "key": "col4_title",
-          "shape_path": [
-            "TextBox 53"
-          ],
-          "max_chars": 15,
-          "role": null,
-          "repeat_slots": null
-        },
-        {
-          "key": "col4_desc",
-          "shape_path": [
-            "TextBox 52"
-          ],
-          "max_chars": 80,
-          "role": null,
-          "repeat_slots": null
-        }
-      ],
-      "decorations": [
-        {
-          "shape_name": "Freeform 2",
-          "removable": false
-        },
-        {
-          "shape_name": "Group 3",
-          "removable": true
-        },
-        {
-          "shape_name": "Freeform 11",
+          "shape_name": "Group 8",
           "removable": true
         },
         {
@@ -408,70 +161,27 @@
           "removable": true
         },
         {
-          "shape_name": "Freeform 19",
+          "shape_name": "Group 19",
           "removable": true
         },
         {
-          "shape_name": "Group 20",
-          "removable": true
-        },
-        {
-          "shape_name": "Freeform 27",
-          "removable": true
-        },
-        {
-          "shape_name": "Group 28",
-          "removable": true
-        },
-        {
-          "shape_name": "TextBox 39",
-          "removable": true
-        },
-        {
-          "shape_name": "TextBox 44",
-          "removable": true
-        },
-        {
-          "shape_name": "Group 45",
-          "removable": true
-        },
-        {
-          "shape_name": "Group 47",
-          "removable": true
-        },
-        {
-          "shape_name": "TextBox 51",
-          "removable": true
-        },
-        {
-          "shape_name": "Freeform 59",
-          "removable": true
-        },
-        {
-          "shape_name": "Group 60",
-          "removable": true
-        },
-        {
-          "shape_name": "Group 62",
-          "removable": true
-        },
-        {
-          "shape_name": "Group 64",
+          "shape_name": "Group 26",
           "removable": true
         }
       ]
     },
-    "thank_you": {
-      "layout_id": "thank_you",
+    "ending": {
+      "layout_id": "ending",
       "description": "Closing slide with a farewell message.",
-      "source_slide_index": 9,
+      "source_slide_index": 8,
       "placeholders": [
         {
           "key": "farewell_text",
           "shape_path": [
+            "Group 4",
             "TextBox 6"
           ],
-          "max_chars": 24,
+          "max_chars": 32,
           "role": "title",
           "repeat_slots": null
         }

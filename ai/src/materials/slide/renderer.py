@@ -98,9 +98,10 @@ def _ensure_norm_autofit(shape: BaseShape, role: Optional[str] = None) -> None:
     text to fit a box; _bake_autofit_scale below fills in its fontScale
     explicitly rather than trusting the viewer to compute it live.
 
-    role="title" additionally turns word-wrap off: combined with the shrink
-    below, a long title shrinks until it fits on one line instead of
-    wrapping to two and spilling past the box's bottom edge.
+    A single-line box (a role="title" headline, or any box physically too
+    short for more than one line — see _is_single_line_box) additionally turns
+    word-wrap off: combined with the shrink below, its text shrinks until it
+    fits on one line instead of wrapping and spilling past the box's edge.
     """
     body_pr = shape.text_frame._txBody.find(qn("a:bodyPr"))
     if body_pr is None:
@@ -110,7 +111,7 @@ def _ensure_norm_autofit(shape: BaseShape, role: Optional[str] = None) -> None:
         if el is not None:
             body_pr.remove(el)
     body_pr.append(body_pr.makeelement(qn("a:normAutofit"), {}))
-    if role == "title":
+    if role == "title" or _is_single_line_box(shape):
         body_pr.set("wrap", "none")
 
 
@@ -120,6 +121,22 @@ def _shape_font_size_pt(shape: BaseShape) -> Optional[float]:
             if run.font.size is not None:
                 return run.font.size.pt
     return None
+
+
+def _is_single_line_box(shape: BaseShape) -> bool:
+    """
+    A box only tall enough for ~one line at the template's own font size is a
+    label/heading, not a paragraph — no matter what the manifest 'role' says.
+    Such a box should shrink its text to fit on ONE line (wrap off) instead of
+    wrapping to 2-3 lines and squeezing the font tiny to cram them into the
+    short box (which reads as an unreadable clump). This catches the common
+    case of a short label the manifest-writer didn't happen to tag as a title.
+    """
+    base_pt = _shape_font_size_pt(shape)
+    if base_pt is None or shape.height is None:
+        return False
+    max_lines = Emu(shape.height).inches * 72 / (_LINE_HEIGHT_FACTOR * base_pt)
+    return max_lines < 1.5
 
 
 def _fits_at(
@@ -194,7 +211,7 @@ def _bake_autofit_scale(
 
     width_in = Emu(shape.width).inches
     height_in = Emu(shape.height).inches
-    single_line = role == "title"
+    single_line = role == "title" or _is_single_line_box(shape)
 
     if _fits_at(line_lengths, width_in, height_in, base_pt, single_line):
         return _occupied_extent(line_lengths, width_in, height_in, base_pt, single_line)
@@ -253,8 +270,6 @@ def sync_paragraphs(
         run.text = text
 
     return _bake_autofit_scale(shape, items, role)
-
-    _bake_autofit_scale(shape, items, role)
 
 
 # ── Repeat slots (whole-shape duplication, e.g. numbered badges) ─────────────

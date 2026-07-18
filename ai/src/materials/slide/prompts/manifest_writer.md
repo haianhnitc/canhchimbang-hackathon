@@ -13,7 +13,8 @@ Mỗi shape có text kèm "box": {"left","top","width","height"} tính bằng in
 
 <rules>
 - Chỉ chọn những slide có cấu trúc rõ ràng, đại diện cho MỘT layout (ví dụ: trang bìa, trang chia mục, trang nội dung 2 cột, trang danh sách bước, trang câu hỏi, trang kết thúc). Không cần dùng hết mọi slide.
-- Mỗi layout có "layout_id" ngắn gọn, duy nhất, viết bằng snake_case tiếng Anh (ví dụ "cover", "section_header").
+- Mỗi layout có "layout_id" ngắn gọn, duy nhất, viết bằng snake_case tiếng Anh (ví dụ "cover", "content_two_col").
+- BẮT BUỘC: slide đóng vai trò "trang chia chương/mục" — thường có 1 tiêu đề lớn cộng 1 badge/ô nhỏ chứa SỐ THỨ TỰ chương (ví dụ "01", "1", "02") — PHẢI có layout_id CHÍNH XÁC là "section_header", với đúng 2 placeholder: "section_title" (role="title", tiêu đề chương) và "section_number" (ô chứa số thứ tự, max_chars nhỏ ~3). Đây là tên cố định hệ thống dựa vào để chia chương; KHÔNG được đặt tên khác (như "step", "divider"...). Nếu template không có slide nào như vậy thì template đó không dùng được — cứ tạo section_header từ slide gần giống nhất.
 - "source_slide_index" PHẢI là slide_index có thật trong <slide_structure>.
 - Mỗi placeholder có "key" (snake_case, duy nhất trong layout đó), "shape_path" PHẢI COPY CHÍNH XÁC từ trường "path" tương ứng trong <slide_structure> (không tự bịa, không đổi thứ tự phần tử).
 - "max_chars" PHẢI là con số mà kích thước hộp ("box") của shape đó thực sự chứa nổi (ước lượng: số dòng vừa hộp × số ký tự vừa 1 dòng ở cỡ chữ mẫu hiện có). Một hộp cao 1 dòng chỉ nên có max_chars nhỏ (một câu ngắn), TUYỆT ĐỐI không gán max_chars cho phép nhiều dòng nội dung (ví dụ câu hỏi + nhiều đáp án) vào một hộp chỉ cao đủ 1 dòng — nếu cần nhiều dòng, hoặc hộp đó không đủ lớn, hãy tìm shape khác lớn hơn trên cùng slide hoặc bỏ layout đó. Đặt max_chars THẤP HƠN mức tối đa vật lý của hộp — ưu tiên ít chữ, để chỗ cho hình minh họa/icon đã có sẵn trên slide thay vì lấp đầy hộp bằng chữ.

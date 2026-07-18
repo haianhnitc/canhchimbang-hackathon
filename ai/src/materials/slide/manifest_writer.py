@@ -23,7 +23,11 @@ from src.core import LLMClient
 
 from .introspect import extract_structure
 from .manifest import TemplateManifest
+from .pipeline import SECTION_HEADER_LAYOUT_ID
 from .renderer import _CHAR_WIDTH_FACTOR, _LINE_HEIGHT_FACTOR, _MIN_FONT_SCALE, find_shape
+
+# Placeholder keys the planner/pipeline require on the section_header layout.
+_SECTION_HEADER_KEYS = {"section_title", "section_number"}
 
 PROMPTS_DIR = Path(__file__).parent / "prompts"
 _MANIFEST_PROMPT = PROMPTS_DIR / "manifest_writer.md"
@@ -136,6 +140,23 @@ def validate_manifest(manifest: TemplateManifest, pptx_path: Path) -> list[str]:
                 find_shape(shapes, [deco.shape_name])
             except ValueError as exc:
                 errors.append(f"Layout '{layout_id}', decoration '{deco.shape_name}': {exc}")
+
+    # The pipeline splits a deck into chapters by a layout with this exact name
+    # and keys — enforce it here so a non-compliant generation is caught (and
+    # self-repaired) at authoring time instead of failing at the first plan.
+    section_header = manifest.layouts.get(SECTION_HEADER_LAYOUT_ID)
+    if section_header is None:
+        errors.append(
+            f"No layout named '{SECTION_HEADER_LAYOUT_ID}'. The chapter-divider slide "
+            f"(a big title + a short chapter-number badge) MUST be layout_id "
+            f"'{SECTION_HEADER_LAYOUT_ID}' with placeholders {sorted(_SECTION_HEADER_KEYS)}."
+        )
+    else:
+        missing = _SECTION_HEADER_KEYS - section_header.placeholder_keys()
+        if missing:
+            errors.append(
+                f"Layout '{SECTION_HEADER_LAYOUT_ID}' is missing required placeholder(s) {sorted(missing)}"
+            )
 
     return errors
 

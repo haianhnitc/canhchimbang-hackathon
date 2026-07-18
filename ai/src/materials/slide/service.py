@@ -14,7 +14,7 @@ Thin orchestration layer, split to match the two API endpoints:
 
 from __future__ import annotations
 
-import re
+import tempfile
 import uuid
 from pathlib import Path
 
@@ -26,13 +26,6 @@ from .renderer import render_deck
 from .registry import resolve_template
 from .schemas import GenerateSlideRequest, SlidePlan
 
-ARTIFACTS_DIR = Path(__file__).resolve().parents[3] / "artifacts"
-
-
-def _slugify(text: str) -> str:
-    slug = re.sub(r"[^a-zA-Z0-9]+", "_", text).strip("_").lower()
-    return slug or "slides"
-
 
 def plan_slide_deck(request: GenerateSlideRequest, client: LLMClient | None = None) -> SlidePlan:
     manifest = resolve_template(request.template_id)
@@ -43,8 +36,9 @@ def plan_slide_deck(request: GenerateSlideRequest, client: LLMClient | None = No
 def render_slide_plan(plan: SlidePlan) -> dict:
     """
     Render the (possibly FE-edited) plan to a .pptx, upload it to Cloudinary,
-    and return {job_id, asset, metadata} for the backend to persist. The local
-    file is scratch space — deleted once uploaded so decks don't pile up on disk.
+    and return {job_id, asset, metadata} for the backend to persist. Cloudinary's
+    SDK needs a real file path, so the bytes are written to an OS temp directory
+    that's removed automatically once the upload completes.
     """
     manifest = resolve_template(plan.template_id)
 
@@ -58,13 +52,11 @@ def render_slide_plan(plan: SlidePlan) -> dict:
 
     deck_bytes = render_deck(plan, manifest)
 
-    ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
     job_id = uuid.uuid4().hex
-    filename = f"{_slugify(plan.template_id)}_{job_id[:8]}.pptx"
-    output_path = ARTIFACTS_DIR / filename
-    output_path.write_bytes(deck_bytes)
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        output_path = Path(tmp_dir) / f"{job_id}.pptx"
+        output_path.write_bytes(deck_bytes)
 
-    try:
         # resource_type="raw": Cloudinary stores .pptx as an opaque file (not
         # transcoded like video/image). Keep the .pptx suffix in the public_id so
         # the delivery URL ends in .pptx and downloads open in PowerPoint.
@@ -74,8 +66,6 @@ def render_slide_plan(plan: SlidePlan) -> dict:
             subfolder="slides",
             resource_type="raw",
         )
-    finally:
-        output_path.unlink(missing_ok=True)
 
     return {
         "job_id": job_id,

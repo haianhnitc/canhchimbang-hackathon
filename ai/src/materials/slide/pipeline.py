@@ -38,7 +38,8 @@ def _layout_catalog(manifest: TemplateManifest) -> str:
     for layout in manifest.layouts.values():
         lines.append(f'- layout_id: "{layout.layout_id}" — {layout.description}')
         for ph in layout.placeholders:
-            lines.append(f'    - key: "{ph.key}" (max_chars={ph.max_chars})')
+            role_note = ' role="title", MỘT dòng duy nhất' if ph.role == "title" else ""
+            lines.append(f'    - key: "{ph.key}" (max_chars={ph.max_chars}{role_note})')
     return "\n".join(lines)
 
 

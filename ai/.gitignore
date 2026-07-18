@@ -3,5 +3,6 @@ __pycache__/
 *.py[cod]
 .env
 .claude
-/artifacts/
 output/
+pipeline.md
+/artifacts/add

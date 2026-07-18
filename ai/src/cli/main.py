@@ -102,6 +102,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="'minimal' strips every removable decoration from the new template for a lighter look",
     )
 
+    regen_parser = subparsers.add_parser(
+        "regenerate-manifest",
+        help="Rebuild the manifest of an already-registered template in place (after editing its .pptx).",
+    )
+    regen_parser.add_argument("--template-id", required=True, help="Registry key of the template to rebuild")
+
     return parser
 
 
@@ -205,12 +211,31 @@ def _run_customize_template(args: argparse.Namespace) -> None:
     print(f"Manifest saved to: {TEMPLATES_DIR / f'{args.template_id}.manifest.json'}", file=sys.stderr)
 
 
+def _run_regenerate_manifest(args: argparse.Namespace) -> None:
+    pptx_path = TEMPLATES_DIR / f"{args.template_id}.pptx"
+    if not pptx_path.exists():
+        print(f"Error: no registered template .pptx at {pptx_path}", file=sys.stderr)
+        sys.exit(1)
+
+    try:
+        manifest = generate_manifest(args.template_id, pptx_path)
+    except ValueError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        sys.exit(1)
+
+    manifest_path = TEMPLATES_DIR / f"{args.template_id}.manifest.json"
+    save_manifest(manifest, manifest_path)
+    print(f"Regenerated manifest for '{args.template_id}' with {len(manifest.layouts)} layout(s).", file=sys.stderr)
+    print(f"Manifest saved to: {manifest_path}", file=sys.stderr)
+
+
 _HANDLERS = {
     "exam": _run_exam,
     "video": _run_video,
     "slide": _run_slide,
     "template": _run_template,
     "customize-template": _run_customize_template,
+    "regenerate-manifest": _run_regenerate_manifest,
 }
 
 
