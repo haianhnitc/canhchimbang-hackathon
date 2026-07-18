@@ -49,19 +49,32 @@ def _build_prompt(request: GenerateSlideRequest, manifest: TemplateManifest) -> 
         .replace("{lesson_title}", request.lesson.title)
         .replace("{lesson_summary}", request.lesson.summary)
         .replace("{num_slides}", str(request.num_slides))
+        .replace("{num_slide_sections}", str(request.num_slide_sections))
         .replace("{style_prompt}", request.style_prompt or "(không có yêu cầu đặc biệt)")
         .replace("{layout_catalog}", _layout_catalog(manifest))
     )
 
 
+SECTION_HEADER_LAYOUT_ID = "section_header"
+MIN_SLIDES_PER_SECTION = 4
+
+
 # ── Step 4: Validator ─────────────────────────────────────────────────────────
 
-def validate_plan(plan: SlidePlan, manifest: TemplateManifest, num_slides: int | None = None) -> list[str]:
+def validate_plan(
+    plan: SlidePlan,
+    manifest: TemplateManifest,
+    num_slides: int | None = None,
+    num_slide_sections: int | None = None,
+) -> list[str]:
     """Returns human-readable error messages; an empty list means the plan is valid."""
     errors: list[str] = []
 
     if num_slides is not None and len(plan.slides) != num_slides:
         errors.append(f"Expected exactly {num_slides} slide(s), got {len(plan.slides)}")
+
+    if num_slide_sections is not None:
+        errors.extend(_validate_sections(plan, manifest, num_slide_sections))
 
     for i, slide in enumerate(plan.slides):
         layout = manifest.layouts.get(slide.layout_id)
@@ -97,6 +110,41 @@ def validate_plan(plan: SlidePlan, manifest: TemplateManifest, num_slides: int |
     return errors
 
 
+def _validate_sections(plan: SlidePlan, manifest: TemplateManifest, num_slide_sections: int) -> list[str]:
+    """
+    A "chương" (section) is a run of slides starting with a section_header
+    slide and continuing up to (but not including) the next section_header
+    slide, or the end of the deck. Each section must contain at least
+    MIN_SLIDES_PER_SECTION slides (the header itself + content slides).
+    """
+    if SECTION_HEADER_LAYOUT_ID not in manifest.layouts:
+        return [
+            f"Template '{manifest.template_id}' has no '{SECTION_HEADER_LAYOUT_ID}' layout, "
+            "so num_slide_sections is not supported for it"
+        ]
+
+    errors: list[str] = []
+    header_indices = [i for i, s in enumerate(plan.slides) if s.layout_id == SECTION_HEADER_LAYOUT_ID]
+
+    if len(header_indices) != num_slide_sections:
+        errors.append(
+            f"Expected exactly {num_slide_sections} '{SECTION_HEADER_LAYOUT_ID}' slide(s), "
+            f"got {len(header_indices)}"
+        )
+
+    bounds = header_indices + [len(plan.slides)]
+    for section_num, (start, end) in enumerate(zip(header_indices, bounds[1:]), start=1):
+        span = end - start
+        if span < MIN_SLIDES_PER_SECTION:
+            errors.append(
+                f"Section {section_num} (starting at slide index {start}) has only {span} "
+                f"slide(s), needs at least {MIN_SLIDES_PER_SECTION} "
+                f"(1 '{SECTION_HEADER_LAYOUT_ID}' + {MIN_SLIDES_PER_SECTION - 1} content slides)"
+            )
+
+    return errors
+
+
 # ── Step 3: LLM Planner (with self-repair against the Validator) ────────────
 
 def plan_slides(
@@ -104,6 +152,12 @@ def plan_slides(
     manifest: TemplateManifest,
     client: LLMClient | None = None,
 ) -> SlidePlan:
+    if SECTION_HEADER_LAYOUT_ID not in manifest.layouts:
+        raise ValueError(
+            f"Template '{manifest.template_id}' has no '{SECTION_HEADER_LAYOUT_ID}' layout, "
+            "so num_slide_sections is not supported for it"
+        )
+
     client = client or LLMClient()
     base_prompt = _build_prompt(request, manifest)
 
@@ -121,13 +175,15 @@ def plan_slides(
 
         raw = client.call_json(system_prompt=_SYSTEM_PROMPT, user_prompt=prompt)
         raw["template_id"] = manifest.template_id
+        raw["num_slides"] = request.num_slides
+        raw["num_slide_sections"] = request.num_slide_sections
         try:
             plan = SlidePlan.model_validate(raw)
         except ValidationError as exc:
             last_errors = [str(exc)]
             continue
 
-        errors = validate_plan(plan, manifest, request.num_slides)
+        errors = validate_plan(plan, manifest, request.num_slides, request.num_slide_sections)
         if not errors:
             return plan
         last_errors = errors
