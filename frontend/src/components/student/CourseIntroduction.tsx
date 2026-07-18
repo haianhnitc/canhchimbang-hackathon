@@ -69,8 +69,8 @@ export default function CourseIntroduction({ onNext }: CourseIntroductionProps) 
 
       <article className="reading-card">
         <button className="reading-card-toggle" type="button" onClick={() => setIsOpen(current => !current)} aria-expanded={isOpen}>
-          <span><ReadOutlined aria-hidden="true" /> Tổng quan khóa học</span>
-          <DownOutlined className={isOpen ? "" : "-rotate-90"} aria-hidden="true" />
+          <span className="reading-card-title"><span className="reading-card-icon"><ReadOutlined aria-hidden="true" /></span> Tổng quan khóa học</span>
+          <span className={`reading-card-chevron ${isOpen ? "" : "-rotate-90"}`}><DownOutlined aria-hidden="true" /></span>
         </button>
 
         {isOpen && <div className="reading-content">

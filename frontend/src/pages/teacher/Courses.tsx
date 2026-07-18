@@ -1,8 +1,9 @@
-import { ArrowLeftOutlined, BookOutlined, CheckCircleFilled, FilePptOutlined, PlusOutlined, QuestionCircleOutlined, RightOutlined, VideoCameraOutlined } from "@ant-design/icons";
+import { ArrowLeftOutlined, BookOutlined, CheckCircleFilled, FilePptOutlined, FileTextOutlined, PlusOutlined, QuestionCircleOutlined, ReadOutlined, RightOutlined, VideoCameraOutlined } from "@ant-design/icons";
 import { Input } from "antd";
 import Head from "next/head";
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
+import SlideCreator from "@/src/components/teacher/SlideCreator";
 import TeacherCourseSidebar from "@/src/components/teacher/TeacherCourseSidebar";
 import StudentLayout from "@/src/layouts/StudentLayout";
 import type { CourseMaterial, CourseMaterialType, CourseOutlineItem, TeacherCourseSection } from "@/src/types/teacher";
@@ -26,6 +27,35 @@ const materialOptions = [
   { type: "quiz" as const, title: "Quiz", description: "Tạo câu hỏi và bài kiểm tra nhanh", icon: QuestionCircleOutlined, colors: "from-[#20bcd5] to-[#6edbe9]", shadow: "shadow-[#20bcd52b]" },
 ];
 
+const textMaterialOptions = [
+  {
+    type: "summary" as const,
+    title: "Summary",
+    description: "Tạo bản tóm tắt các nội dung chính giúp học sinh ôn tập nhanh bài học.",
+    prompt: "Nhập phần tóm tắt các ý chính của bài học để học sinh dễ dàng ôn tập.",
+    placeholder: "Ví dụ: Trong bài học này, học sinh sẽ nắm được...",
+    icon: FileTextOutlined,
+    colors: "from-[#8b6ff0] to-[#5bb9e8]",
+  },
+  {
+    type: "reading" as const,
+    title: "Bài đọc",
+    description: "Soạn nội dung bài đọc chi tiết để học sinh nghiên cứu trong bài học.",
+    prompt: "Nhập nội dung bài đọc mà học sinh sẽ xem trong tiêu mục này.",
+    placeholder: "Nhập tiêu đề, nội dung và các ý chính của bài đọc...",
+    icon: ReadOutlined,
+    colors: "from-[#e48a55] to-[#f0bd62]",
+  },
+];
+
+type TextMaterialType = typeof textMaterialOptions[number]["type"];
+
+interface OutlineSetupDraft {
+  title: string;
+  summary: string;
+  reading: string;
+}
+
 function findOutlineItem(items: CourseOutlineItem[], id: string): CourseOutlineItem | null {
   for (const item of items) {
     if (item.id === id) return item;
@@ -45,6 +75,9 @@ export default function TeacherCoursesPage() {
   const [outline, setOutline] = useState<CourseOutlineItem[]>(initialOutline);
   const [selectedSection, setSelectedSection] = useState<TeacherCourseSection>("home");
   const [materials, setMaterials] = useState<Record<string, CourseMaterial[]>>({});
+  const [setupEditorType, setSetupEditorType] = useState<TextMaterialType | null>(null);
+  const [outlineSetupDrafts, setOutlineSetupDrafts] = useState<Record<string, OutlineSetupDraft>>({});
+  const [slideCreatorOutlineId, setSlideCreatorOutlineId] = useState<string | null>(null);
 
   const selectedOutline = useMemo(() => findOutlineItem(outline, selectedSection), [outline, selectedSection]);
 
@@ -54,26 +87,76 @@ export default function TeacherCoursesPage() {
 
   const renameOutline = (id: string, title: string) => {
     setOutline(current => updateOutlineItem(current, id, item => ({ ...item, title })));
+    setOutlineSetupDrafts(current => current[id]
+      ? { ...current, [id]: { ...current[id], title } }
+      : current);
   };
 
   const addOutline = (parentId: string | null) => {
     generatedId.current += 1;
-    const newItem: CourseOutlineItem = { id: `new-item-${generatedId.current}`, title: "Tiêu mục mới", children: [] };
+    const newItem: CourseOutlineItem = { id: `new-item-${generatedId.current}`, title: "Tiêu mục mới", children: [], isSetupComplete: false };
     setOutline(current => parentId
       ? updateOutlineItem(current, parentId, item => ({ ...item, children: [...item.children, newItem] }))
       : [...current, newItem]);
+    setOutlineSetupDrafts(current => ({
+      ...current,
+      [newItem.id]: { title: newItem.title, summary: "", reading: "" },
+    }));
+    setSetupEditorType(null);
     setSelectedSection(newItem.id);
   };
 
-  const addMaterial = (type: CourseMaterialType, title: string) => {
+  const updateOutlineSetupDraft = (id: string, field: keyof OutlineSetupDraft, value: string) => {
+    setOutlineSetupDrafts(current => ({
+      ...current,
+      [id]: { ...current[id], [field]: value },
+    }));
+    if (field === "title") {
+      setOutline(current => updateOutlineItem(current, id, item => ({ ...item, title: value })));
+    }
+  };
+
+  const completeOutlineSetup = () => {
+    if (!selectedOutline) return;
+    const draft = outlineSetupDrafts[selectedOutline.id];
+    const title = draft?.title.trim();
+    const summary = draft?.summary.trim();
+    const reading = draft?.reading.trim();
+    if (!title || !summary || !reading) return;
+
+    generatedId.current += 1;
+    const summaryMaterial: CourseMaterial = { id: `summary-${generatedId.current}`, type: "summary", title: "Summary", content: summary };
+    generatedId.current += 1;
+    const readingMaterial: CourseMaterial = { id: `reading-${generatedId.current}`, type: "reading", title: "Bài đọc", content: reading };
+
+    setOutline(current => updateOutlineItem(current, selectedOutline.id, item => ({ ...item, title, isSetupComplete: true })));
+    setMaterials(current => ({
+      ...current,
+      [selectedOutline.id]: [...(current[selectedOutline.id] ?? []), summaryMaterial, readingMaterial],
+    }));
+    setOutlineSetupDrafts(current => {
+      const next = { ...current };
+      delete next[selectedOutline.id];
+      return next;
+    });
+    setSetupEditorType(null);
+  };
+
+  const addMaterial = (type: CourseMaterialType, title: string, content?: string) => {
     if (!selectedOutline) return;
     generatedId.current += 1;
-    const newMaterial: CourseMaterial = { id: `${type}-${generatedId.current}`, type, title: `${title} mới` };
+    const newMaterial: CourseMaterial = { id: `${type}-${generatedId.current}`, type, title: `${title} mới`, content };
     setMaterials(current => ({ ...current, [selectedOutline.id]: [...(current[selectedOutline.id] ?? []), newMaterial] }));
+  };
+
+  const toggleSetupEditor = (type: TextMaterialType) => {
+    setSetupEditorType(current => current === type ? null : type);
   };
 
   const currentMaterials = selectedOutline ? materials[selectedOutline.id] ?? [] : [];
   const selectedOutlineHasChildren = Boolean(selectedOutline?.children.length);
+  const selectedSetupDraft = selectedOutline ? outlineSetupDrafts[selectedOutline.id] : undefined;
+  const isSelectedSetupValid = Boolean(selectedSetupDraft?.title.trim() && selectedSetupDraft.summary.trim() && selectedSetupDraft.reading.trim());
 
   return (
     <>
@@ -126,9 +209,78 @@ export default function TeacherCoursesPage() {
 
             {selectedOutline && (
               <section className="mx-auto max-w-5xl">
-                <div className="mb-7"><span className="text-xs font-bold tracking-wider text-[var(--purple)]">NỘI DUNG BÀI HỌC</span><h2 className="mt-2 text-2xl font-semibold text-[#28324a]">{selectedOutline.title}</h2><p className="mt-2 text-sm text-[#748099]">{selectedOutlineHasChildren ? "Chọn một tiêu mục con để tiếp tục chỉnh sửa." : "Chọn loại tài nguyên bạn muốn thêm vào tiêu mục này."}</p></div>
+                <div className="mb-7"><span className="text-xs font-bold tracking-wider text-[var(--purple)]">NỘI DUNG BÀI HỌC</span><h2 className="mt-2 text-2xl font-semibold text-[#28324a]">{selectedOutline.title || "Tiêu mục chưa đặt tên"}</h2><p className="mt-2 text-sm text-[#748099]">{selectedOutline.isSetupComplete === false ? "Hoàn thành thông tin bắt buộc trước khi sử dụng các công cụ sáng tạo." : selectedOutlineHasChildren ? "Chọn một tiêu mục con để tiếp tục chỉnh sửa." : "Chọn loại tài nguyên bạn muốn thêm vào tiêu mục này."}</p></div>
 
-                {selectedOutlineHasChildren ? (
+                {selectedOutline.isSetupComplete === false && selectedSetupDraft ? (
+                  <div className="overflow-hidden rounded-3xl border border-[#ddd3ff] bg-white/90 shadow-[0_18px_50px_#5b4e8315]">
+                    <div className="border-b border-[#ebe6fa] bg-gradient-to-r from-[#f3efff] via-white to-[#eef9ff] px-6 py-5">
+                      <div className="flex flex-wrap items-center justify-between gap-4">
+                        <div><span className="text-[11px] font-bold tracking-[0.16em] text-[var(--purple)]">THIẾT LẬP TIÊU MỤC MỚI</span><h3 className="mb-0 mt-1.5 text-xl font-semibold text-[#354159]">Chuẩn bị nội dung nền tảng</h3></div>
+                        <div className="flex items-center gap-2 text-[11px] font-semibold text-[#68748d]"><span className="rounded-full bg-white px-3 py-1.5 shadow-sm">1. Tên</span><RightOutlined className="text-[9px] text-[#aaa0c3]" /><span className="rounded-full bg-white px-3 py-1.5 shadow-sm">2. Summary</span><RightOutlined className="text-[9px] text-[#aaa0c3]" /><span className="rounded-full bg-white px-3 py-1.5 shadow-sm">3. Bài đọc</span></div>
+                      </div>
+                    </div>
+                    <div className="p-6">
+                      <label className="block">
+                        <span className="mb-2 block text-sm font-semibold text-[#3f4b63]">Tên tiêu mục <span className="text-[#e4588b]">*</span></span>
+                        <Input size="large" value={selectedSetupDraft.title} onChange={event => updateOutlineSetupDraft(selectedOutline.id, "title", event.target.value)} placeholder="Nhập tên tiêu mục" maxLength={150} showCount />
+                      </label>
+                      <div className="mt-6 space-y-5">
+                        {textMaterialOptions.map(option => {
+                          const Icon = option.icon;
+                          const isEditorOpen = setupEditorType === option.type;
+                          const content = selectedSetupDraft[option.type];
+                          const hasContent = Boolean(content.trim());
+                          return (
+                            <div key={option.type}>
+                              <button
+                                className="group flex w-full items-center gap-5 rounded-3xl border border-[#ddd3ff] bg-gradient-to-r from-[#f4f0ff] via-white to-[#eef9ff] p-5 text-left shadow-[0_14px_40px_#5b4e8312] transition duration-300 hover:-translate-y-1 hover:border-[#c7b6ff] hover:shadow-[0_20px_45px_#7146ef20] max-[520px]:items-start"
+                                type="button"
+                                onClick={() => toggleSetupEditor(option.type)}
+                                aria-expanded={isEditorOpen}
+                              >
+                                <span className={`grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br ${option.colors} text-2xl text-white shadow-lg shadow-[#7864f42b]`}><Icon /></span>
+                                <span className="min-w-0 flex-1">
+                                  <strong className="block text-lg text-[#354159]">Tạo {option.title} <span className="text-[#e4588b]">*</span></strong>
+                                  <span className="mt-1.5 block text-sm leading-6 text-[#6f7b93]">{option.description}</span>
+                                </span>
+                                <span className={`flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold shadow-sm max-[520px]:hidden ${hasContent ? "bg-[#eefbf6] text-[#2a9d73]" : "bg-white text-[var(--purple)]"}`}>{hasContent ? <><CheckCircleFilled /> Đã nhập</> : <><PlusOutlined /> Nhập nội dung</>}</span>
+                              </button>
+                              {isEditorOpen && (
+                                <div className="mt-3 rounded-3xl border border-[#ddd3ff] bg-white p-5 shadow-[0_14px_40px_#5b4e8310]">
+                                  <label htmlFor={`setup-${option.type}-content`} className="mb-2 block text-sm font-semibold text-[#354159]">Nội dung {option.title}</label>
+                                  <p className="mb-4 mt-0 text-xs leading-5 text-[#7a859b]">{option.prompt}</p>
+                                  <Input.TextArea
+                                    id={`setup-${option.type}-content`}
+                                    value={content}
+                                    onChange={event => updateOutlineSetupDraft(selectedOutline.id, option.type, event.target.value)}
+                                    placeholder={option.placeholder}
+                                    autoSize={{ minRows: option.type === "summary" ? 5 : 7, maxRows: option.type === "summary" ? 10 : 14 }}
+                                    maxLength={option.type === "summary" ? 5000 : 10000}
+                                    showCount
+                                    autoFocus
+                                  />
+                                  <div className="mt-5 flex justify-end">
+                                    <button className="rounded-xl bg-[var(--purple)] px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-[#7146ef2b] transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0" type="button" onClick={() => setSetupEditorType(null)} disabled={!hasContent}>Xong {option.title}</button>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#efecf7] pt-5">
+                        <span className="text-xs text-[#8791a5]">Cần hoàn thành đủ ba trường có dấu <span className="font-bold text-[#e4588b]">*</span></span>
+                        <button className="flex items-center gap-2 rounded-xl bg-[var(--purple)] px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-[#7146ef2b] transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0" type="button" onClick={completeOutlineSetup} disabled={!isSelectedSetupValid}>Hoàn tất và mở công cụ <RightOutlined className="text-xs" /></button>
+                      </div>
+                    </div>
+                  </div>
+                ) : slideCreatorOutlineId === selectedOutline.id ? (
+                  <SlideCreator
+                    lessonTitle={selectedOutline.title}
+                    onBack={() => setSlideCreatorOutlineId(null)}
+                    onSaveDraft={() => addMaterial("slide", "Slide")}
+                  />
+                ) : selectedOutlineHasChildren ? (
                   <div>
                     <div className="mb-4 flex items-center justify-between"><h3 className="m-0 text-base font-semibold text-[#354159]">Các tiêu mục con</h3><span className="rounded-full bg-[var(--lavender)] px-3 py-1 text-xs font-semibold text-[var(--purple)]">{selectedOutline.children.length} tiêu mục</span></div>
                     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -137,13 +289,29 @@ export default function TeacherCoursesPage() {
                   </div>
                 ) : (
                   <>
-                    <div className="grid gap-5 md:grid-cols-3">
+                    <div className="mb-4 flex items-end justify-between gap-4">
+                      <div>
+                        <span className="text-[11px] font-bold tracking-[0.18em] text-[var(--purple)]">CÔNG CỤ SÁNG TẠO NỔI BẬT</span>
+                        <h3 className="mb-0 mt-1.5 text-lg font-semibold text-[#354159]">Biến nội dung thành trải nghiệm học tập</h3>
+                      </div>
+                      <span className="hidden text-xs text-[#8791a5] sm:block">Chọn một công cụ để bắt đầu</span>
+                    </div>
+                    <div className="featured-material-grid grid gap-5 md:grid-cols-3">
                       {materialOptions.map(option => {
                         const Icon = option.icon;
-                        return <button className="group rounded-3xl border border-white bg-white/85 p-5 text-left shadow-[0_14px_40px_#5b4e8310] transition duration-300 hover:-translate-y-1 hover:border-[#d9ceff] hover:shadow-[0_20px_45px_#7146ef1c]" type="button" key={option.type} onClick={() => addMaterial(option.type, option.title)}><span className={`grid size-12 place-items-center rounded-2xl bg-gradient-to-br ${option.colors} text-xl text-white shadow-lg ${option.shadow}`}><Icon /></span><strong className="mt-5 block text-base text-[#354159]">Tạo {option.title}</strong><span className="mt-2 block text-xs leading-5 text-[#7a859b]">{option.description}</span><span className="mt-4 flex items-center gap-1.5 text-xs font-bold text-[var(--purple)]"><PlusOutlined /> Thêm mới</span></button>;
+                        return (
+                          <button className={`featured-material-card featured-material-${option.type} group relative overflow-hidden rounded-3xl border border-white bg-white/90 p-5 text-left`} type="button" key={option.type} onClick={() => option.type === "slide" ? setSlideCreatorOutlineId(selectedOutline.id) : addMaterial(option.type, option.title)}>
+                            <span className="featured-material-shine" aria-hidden="true" />
+                            <span className="featured-material-badge"><span aria-hidden="true" /> Nổi bật</span>
+                            <span className={`featured-material-icon grid size-12 place-items-center rounded-2xl bg-gradient-to-br ${option.colors} text-xl text-white shadow-lg ${option.shadow}`}><Icon /></span>
+                            <strong className="relative mt-5 block text-base text-[#354159]">Tạo {option.title}</strong>
+                            <span className="relative mt-2 block text-xs leading-5 text-[#7a859b]">{option.description}</span>
+                            <span className="featured-material-action relative mt-4 flex items-center gap-1.5 text-xs font-bold text-[var(--purple)]"><PlusOutlined /> Khám phá ngay</span>
+                          </button>
+                        );
                       })}
                     </div>
-                    {currentMaterials.length > 0 && <div className="mt-8"><h3 className="mb-4 text-base font-semibold text-[#354159]">Tài nguyên trong tiêu mục</h3><div className="space-y-3">{currentMaterials.map(material => <div className="flex items-center gap-3 rounded-2xl border border-white bg-white/75 p-4" key={material.id}><span className="grid size-9 place-items-center rounded-xl bg-[var(--lavender)] text-[var(--purple)]">{material.type === "video" ? <VideoCameraOutlined /> : material.type === "slide" ? <FilePptOutlined /> : <QuestionCircleOutlined />}</span><span className="text-sm font-semibold text-[#4d5870]">{material.title}</span><span className="ml-auto rounded-full bg-[#eefbf6] px-3 py-1 text-[11px] font-semibold text-[#2a9d73]">Bản nháp</span></div>)}</div></div>}
+                    {currentMaterials.length > 0 && <div className="mt-8"><h3 className="mb-4 text-base font-semibold text-[#354159]">Tài nguyên trong tiêu mục</h3><div className="space-y-3">{currentMaterials.map(material => <div className="flex items-start gap-3 rounded-2xl border border-white bg-white/75 p-4" key={material.id}><span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[var(--lavender)] text-[var(--purple)]">{material.type === "summary" ? <FileTextOutlined /> : material.type === "reading" ? <ReadOutlined /> : material.type === "video" ? <VideoCameraOutlined /> : material.type === "slide" ? <FilePptOutlined /> : <QuestionCircleOutlined />}</span><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-[#4d5870]">{material.title}</span>{material.content && <span className="mt-1 line-clamp-2 block text-xs leading-5 text-[#7a859b]">{material.content}</span>}</span><span className="shrink-0 rounded-full bg-[#eefbf6] px-3 py-1 text-[11px] font-semibold text-[#2a9d73]">Bản nháp</span></div>)}</div></div>}
                   </>
                 )}
               </section>

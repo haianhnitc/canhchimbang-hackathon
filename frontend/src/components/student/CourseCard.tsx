@@ -1,21 +1,34 @@
-import { ArrowUpOutlined, StarFilled } from "@ant-design/icons";
+import { ArrowRightOutlined, CalendarOutlined, StarFilled } from "@ant-design/icons";
 import Link from "next/link";
 import type { Course } from "@/src/types/student";
 import CourseArtwork from "./CourseArtwork";
 
-export default function CourseCard({ course, href }: { course: Course; href?: string }) {
+interface CourseCardProps {
+  course: Course;
+  href?: string;
+}
+
+export default function CourseCard({ course, href }: CourseCardProps) {
   return (
-    <Link className="group block min-w-0 transform-gpu cursor-pointer rounded-[20px] border border-white bg-white/80 p-2.5 shadow-[0_15px_38px_#55527d0c] transition-[transform,box-shadow,border-color] duration-[650ms] ease-in-out will-change-transform hover:-translate-y-1 hover:border-white/80 hover:shadow-[0_18px_42px_#5f49b51f] motion-reduce:transform-none motion-reduce:transition-none" href={href ?? `/student/Courses?course=${course.id}`}>
-      <div className="relative h-[170px] overflow-hidden rounded-[13px] bg-gradient-to-br from-[#f8f8ff] to-[#eef0ff] max-[760px]:h-[195px]"><div className="size-full transform-gpu transition-transform duration-700 ease-in-out group-hover:scale-[1.015] motion-reduce:transform-none motion-reduce:transition-none"><CourseArtwork kind={course.art} /></div><span className="absolute top-[13px] left-[13px] flex items-center gap-1.5 rounded-[7px] border border-[#ded4ff] bg-[#fbfaffde] px-[9px] py-[5px] text-xs font-bold text-[#7245e8] backdrop-blur-[5px]"><StarFilled aria-hidden="true" /> {course.category}</span></div>
-      <div className="px-[9px] pt-[15px] pb-[3px]">
-        <h3 className="mb-2.5 overflow-hidden text-[15px] leading-[1.35] text-ellipsis whitespace-nowrap">{course.title}</h3><p className="mb-[17px] text-sm text-[#748099]">Ngày hết hạn: {course.deadline}</p>
-        <div className="flex items-center justify-between text-xs text-[#526079]">
-          <span>Tiến độ: <b>{course.progress}%</b></span>
-          <span className="mt-[-8px] grid size-[34px] transform-gpu place-items-center rounded-[10px] border border-[#d9dce7] bg-white text-base text-[#3f4d66] transition-[transform,color,border-color] duration-[650ms] ease-in-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:border-[#c9c3ee] group-hover:text-[#6f55d8] motion-reduce:transform-none motion-reduce:transition-none"><ArrowUpOutlined className="rotate-45" aria-hidden="true" /></span>
+    <Link className={`course-showcase-card course-showcase-${course.art} group relative block min-w-0 overflow-hidden rounded-[24px] border border-white bg-white/95 p-2.5`} href={href ?? `/student/Courses?course=${course.id}`}>
+      <span className="course-showcase-shine" aria-hidden="true" />
+      <div className="course-showcase-art relative h-[178px] overflow-hidden rounded-[16px] bg-gradient-to-br from-white via-[#fdfcff] to-[#f5f3fb] max-[760px]:h-[205px]">
+        <div className="course-showcase-artwork size-full transform-gpu"><CourseArtwork kind={course.art} /></div>
+        <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#30255255] to-transparent" aria-hidden="true" />
+        <span className="absolute left-[13px] top-[13px] flex items-center gap-1.5 rounded-full border border-white/80 bg-white/85 px-3 py-1.5 text-[11px] font-bold text-[#7245e8] shadow-sm backdrop-blur-[8px]"><StarFilled aria-hidden="true" /> {course.category}</span>
+        <span className="absolute bottom-3 right-3 rounded-full border border-white/70 bg-[#26203999] px-2.5 py-1 text-[10px] font-semibold text-white backdrop-blur-md">{course.progress > 0 ? "Đang thực hiện" : "Sẵn sàng"}</span>
+      </div>
+      <div className="relative px-3 pb-3 pt-4">
+        <h3 className="mb-2 line-clamp-2 min-h-[42px] text-[16px] font-semibold leading-[1.35] text-[#303a51]">{course.title}</h3>
+        <p className="mb-4 flex items-center gap-2 text-xs text-[#7c879b]"><CalendarOutlined className="text-[#9a86d5]" aria-hidden="true" /> Hạn hoàn thành: {course.deadline}</p>
+        <div className="mb-2 flex items-center justify-between text-xs text-[#526079]">
+          <span>Tiến độ khóa học</span>
+          <strong className="text-[var(--purple)]">{course.progress}%</strong>
         </div>
-        <div className="h-[7px] overflow-hidden rounded-full bg-[#ebe8ff]">
-          <span className="block h-full rounded-full bg-gradient-to-r from-[#36d3e9] to-[#77e9ed]" style={{ width: `${Math.max(course.progress, 2)}%` }} />
+        <div className="course-showcase-progress h-[7px] overflow-hidden rounded-full bg-[#ebe8ff]">
+          <span className="block h-full rounded-full" style={{ width: `${Math.max(course.progress, 3)}%` }} />
         </div>
+        <span className="course-showcase-arrow relative ml-auto mt-4 grid size-10 place-items-center rounded-full"><ArrowRightOutlined className="course-showcase-arrow-icon relative z-[2]" aria-hidden="true" /></span>
       </div>
     </Link>
   );
