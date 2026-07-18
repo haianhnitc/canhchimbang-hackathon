@@ -10,7 +10,14 @@ import org.springframework.stereotype.Component;
 public class VideoGeneratorProperties {
 
     private String baseUrl = "http://examgenerator:1234";
+
+    // Two-step generation
+    private String contentPath = "/videos/content";
+    private String renderPath = "/videos/render";
+
+    // One-shot (backward compatibility)
     private String generatePath = "/videos/generate";
+
     private int connectTimeoutSeconds = 30;
     private int readTimeoutSeconds = 1800;
 }
