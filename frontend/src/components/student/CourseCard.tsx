@@ -11,7 +11,7 @@ interface CourseCardProps {
 }
 
 export default function CourseCard({ course, href, showProgress = true, onClick }: CourseCardProps) {
-  const className = `course-showcase-card course-showcase-${course.art} group relative block w-full min-w-0 overflow-hidden rounded-[24px] border border-white bg-white/95 p-2.5 text-left`;
+  const className = `card-enter course-showcase-card course-showcase-${course.art} group relative block w-full min-w-0 overflow-hidden rounded-[24px] border border-white bg-white/95 p-2.5 text-left`;
   const content = (
     <>
       <span className="course-showcase-shine" aria-hidden="true" />

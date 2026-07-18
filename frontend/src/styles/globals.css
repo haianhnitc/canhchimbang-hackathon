@@ -108,6 +108,132 @@
   }
 }
 
+.card-enter,
+.content-panel .chapter-card,
+.home-course-card,
+.home-lesson-card,
+.material-detail-panel .material-field-card {
+  animation: card-enter .64s cubic-bezier(.2, .8, .2, 1) backwards;
+}
+
+.course-showcase-card:nth-child(2),
+.featured-material-card:nth-child(2),
+.teacher-material-card:nth-child(2),
+.outline-setup-card:nth-of-type(2),
+.teacher-section-card:nth-child(2),
+.content-panel .timeline-row:nth-child(3) .chapter-card,
+.home-course-card:nth-child(2),
+.home-lesson-card:nth-child(2),
+.material-detail-panel .material-reading-card {
+  animation-delay: 90ms;
+}
+
+.course-showcase-card:nth-child(3),
+.featured-material-card:nth-child(3),
+.teacher-material-card:nth-child(3),
+.outline-setup-card:nth-of-type(3),
+.teacher-section-card:nth-child(3),
+.content-panel .timeline-row:nth-child(4) .chapter-card,
+.home-course-card:nth-child(3),
+.home-lesson-card:nth-child(3),
+.material-detail-panel .material-media-grid .material-field-card:first-child {
+  animation-delay: 180ms;
+}
+
+.course-showcase-card:nth-child(4),
+.teacher-material-card:nth-child(4),
+.teacher-section-card:nth-child(4),
+.content-panel .timeline-row:nth-child(5) .chapter-card,
+.home-course-card:nth-child(4),
+.home-lesson-card:nth-child(4),
+.material-detail-panel .material-media-grid .material-field-card:last-child {
+  animation-delay: 270ms;
+}
+
+.course-showcase-card:nth-child(n + 5),
+.teacher-material-card:nth-child(n + 5),
+.teacher-section-card:nth-child(n + 5),
+.home-course-card:nth-child(n + 5),
+.home-lesson-card:nth-child(n + 5) {
+  animation-delay: 360ms;
+}
+
+@keyframes card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(.975);
+    filter: blur(3px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.teacher-welcome .welcome-mascot {
+  animation: welcome-mascot-enter .75s cubic-bezier(.2, .9, .25, 1.2) both;
+}
+
+.teacher-welcome .welcome-title {
+  animation: welcome-copy-enter .62s .12s cubic-bezier(.2, .8, .2, 1) backwards;
+}
+
+.teacher-welcome .welcome-subtitle {
+  animation: welcome-copy-enter .62s .28s cubic-bezier(.2, .8, .2, 1) backwards;
+}
+
+.teacher-welcome .welcome-name {
+  color: transparent;
+  background: linear-gradient(100deg, #2d3445 5%, #7657e6 42%, #3db8d0 58%, #7657e6 72%, #2d3445 96%);
+  background-size: 260% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  animation: welcome-name-shimmer 2.4s .55s ease-out both;
+}
+
+@keyframes welcome-mascot-enter {
+  from {
+    opacity: 0;
+    transform: translateY(18px) rotate(-18deg) scale(.72);
+  }
+
+  65% {
+    opacity: 1;
+    transform: translateY(-4px) rotate(2deg) scale(1.06);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(-8deg) scale(1);
+  }
+}
+
+@keyframes welcome-copy-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(3px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes welcome-name-shimmer {
+  from {
+    background-position: 100% 50%;
+  }
+
+  to {
+    background-position: 0 50%;
+  }
+}
+
 .featured-material-card {
   isolation: isolate;
   min-height: 230px;
@@ -255,6 +381,18 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
+  .card-enter,
+  .content-panel .chapter-card,
+  .home-course-card,
+  .home-lesson-card,
+  .material-detail-panel .material-field-card,
+  .teacher-welcome .welcome-mascot,
+  .teacher-welcome .welcome-title,
+  .teacher-welcome .welcome-subtitle,
+  .teacher-welcome .welcome-name {
+    animation: none;
+  }
 
   .featured-material-card,
   .featured-material-icon,
@@ -472,6 +610,13 @@
   box-shadow: 0 7px 18px #5b4e8310;
 }
 
+.showcase-button-danger {
+  color: #d94564;
+  border-color: #f2c8d1;
+  background: linear-gradient(110deg, #fff 0%, #fff 62%, #fff0f3 100%);
+  box-shadow: 0 7px 18px #c43e5a14;
+}
+
 .showcase-button:hover,
 .showcase-button:focus-visible {
   transform: translateY(-3px) scale(1.025);
@@ -490,6 +635,14 @@
   color: #6841dd;
   border-color: #cbbcf2;
   box-shadow: 0 12px 26px #7146ef20;
+}
+
+.showcase-button-danger:hover,
+.showcase-button-danger:focus-visible {
+  color: #c92f50;
+  border-color: #e99aad;
+  background-position: 100% 50%;
+  box-shadow: 0 12px 26px #c43e5a24;
 }
 
 .showcase-button:hover::before,

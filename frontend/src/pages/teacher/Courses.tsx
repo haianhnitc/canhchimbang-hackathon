@@ -94,7 +94,7 @@ function MaterialCard({ material }: { material: CourseMaterial }) {
           : <QuestionCircleOutlined />;
 
   return (
-    <article className="flex items-start gap-3 rounded-2xl border border-white bg-white/75 p-4" key={material.id}>
+    <article className="card-enter teacher-material-card flex items-start gap-3 rounded-2xl border border-white bg-white/75 p-4" key={material.id}>
       <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[var(--lavender)] text-[var(--purple)]">{icon}</span>
       <div className="min-w-0 flex-1">
         <span className="block text-sm font-semibold text-[#4d5870]">{material.title}</span>
@@ -508,7 +508,7 @@ export default function TeacherCoursesPage() {
           <div className="sticky top-0 z-10 flex min-h-[72px] items-center justify-between border-b border-white/80 bg-white/70 px-7 backdrop-blur-xl">
             <div className="flex items-center gap-3">
               <Link className="grid size-10 place-items-center rounded-xl border border-[#e2ddf0] bg-white text-[#59657c] transition hover:border-[#cbbcff] hover:text-[var(--purple)]" href="/teacher/Dashboard" aria-label="Quay lại dashboard"><ArrowLeftOutlined /></Link>
-              <div><p className="m-0 text-xs font-semibold text-[var(--purple)]">TRÌNH BIÊN TẬP KHÓA HỌC</p><h1 className="m-0 mt-1 text-lg font-semibold text-[#28324a]">Nhà báo 4.0</h1></div>
+              <div><p className="m-0 text-xs font-semibold text-[var(--purple)]">TRÌNH BIÊN TẬP KHÓA HỌC</p><h1 className="m-0 mt-1 text-lg font-semibold text-[#28324a]">2025 CS 101 - Nhập môn Khoa học Máy tính với Python</h1></div>
             </div>
             <span className="flex items-center gap-2 rounded-full bg-[#effcf7] px-3 py-1.5 text-xs font-semibold text-[#2a9d73]"><CheckCircleFilled /> Đã lưu bản nháp</span>
           </div>
@@ -518,8 +518,8 @@ export default function TeacherCoursesPage() {
               <section className="mx-auto max-w-4xl">
                 <div className="mb-7"><span className="text-xs font-bold tracking-wider text-[var(--purple)]">{sectionLabels.home.toUpperCase()}</span><h2 className="mt-2 text-2xl font-semibold text-[#28324a]">Chỉnh sửa trang giới thiệu khóa học</h2><p className="mt-2 text-sm text-[#748099]">Thông tin này sẽ xuất hiện ở trang tổng quan mà học sinh nhìn thấy.</p></div>
                 <div className="space-y-5 rounded-3xl border border-white bg-white/80 p-6 shadow-[0_16px_45px_#5b4e8310]">
-                  <label className="block"><span className="mb-2 block text-sm font-semibold text-[#4d5870]">Tên khóa học</span><Input size="large" defaultValue="Nhà báo 4.0: Làm chủ nội dung trong kỷ nguyên AI" /></label>
-                  <label className="block"><span className="mb-2 block text-sm font-semibold text-[#4d5870]">Mô tả khóa học</span><Input.TextArea rows={5} defaultValue="Ứng dụng AI để phân tích đa phương tiện, tối ưu sản xuất nội dung và kiểm chứng thông tin." /></label>
+                  <label className="block"><span className="mb-2 block text-sm font-semibold text-[#4d5870]">Tên khóa học</span><Input size="large" defaultValue="2025 CS 101 - Nhập môn Khoa học Máy tính với Python" /></label>
+                  <label className="block"><span className="mb-2 block text-sm font-semibold text-[#4d5870]">Mô tả khóa học</span><Input.TextArea rows={5} defaultValue="Giúp học sinh hiểu cơ bản về Khoa học Máy tính và ứng dụng Python trong thực tế." /></label>
                   <div className="grid gap-4 sm:grid-cols-2"><label><span className="mb-2 block text-sm font-semibold text-[#4d5870]">Thời lượng</span><Input size="large" defaultValue="4 tuần" /></label><label><span className="mb-2 block text-sm font-semibold text-[#4d5870]">Số bài học</span><Input size="large" defaultValue="5 bài học" /></label></div>
                 </div>
               </section>
@@ -566,7 +566,7 @@ export default function TeacherCoursesPage() {
                           return (
                             <div key={option.type}>
                               <button
-                                className="group flex w-full items-center gap-5 rounded-3xl border border-[#ddd3ff] bg-gradient-to-r from-[#f4f0ff] via-white to-[#eef9ff] p-5 text-left shadow-[0_14px_40px_#5b4e8312] transition duration-300 hover:-translate-y-1 hover:border-[#c7b6ff] hover:shadow-[0_20px_45px_#7146ef20] max-[520px]:items-start"
+                                className="card-enter outline-setup-card group flex w-full items-center gap-5 rounded-3xl border border-[#ddd3ff] bg-gradient-to-r from-[#f4f0ff] via-white to-[#eef9ff] p-5 text-left shadow-[0_14px_40px_#5b4e8312] transition duration-300 hover:-translate-y-1 hover:border-[#c7b6ff] hover:shadow-[0_20px_45px_#7146ef20] max-[520px]:items-start"
                                 type="button"
                                 onClick={() => toggleSetupEditor(option.type)}
                                 aria-expanded={isEditorOpen}
@@ -619,6 +619,7 @@ export default function TeacherCoursesPage() {
                 ) : videoCreatorSectionId === selectedOutline.id ? (
                   <VideoCreator
                     sectionId={selectedOutline.id}
+                    sectionTitle={selectedOutline.title}
                     accessToken={accessToken ?? ""}
                     onBack={() => setVideoCreatorSectionId(null)}
                     onCompleted={video => saveGeneratedVideo(selectedOutline.id, video)}
@@ -635,23 +636,17 @@ export default function TeacherCoursesPage() {
                   <div>
                     <div className="mb-4 flex items-center justify-between"><h3 className="m-0 text-base font-semibold text-[#354159]">Các tiêu mục con</h3><span className="rounded-full bg-[var(--lavender)] px-3 py-1 text-xs font-semibold text-[var(--purple)]">{selectedOutline.children.length} tiêu mục</span></div>
                     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                      {selectedOutline.children.map(child => <button className="group flex min-h-[112px] items-center gap-4 rounded-2xl border border-white bg-white/85 p-4 text-left shadow-[0_12px_35px_#5b4e8310] transition duration-300 hover:-translate-y-0.5 hover:border-[#d5c8ff]" type="button" key={child.id} onClick={() => setSelectedSection(child.id)}><span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[var(--lavender)] text-lg text-[var(--purple)]"><BookOutlined /></span><span className="min-w-0 flex-1"><strong className="line-clamp-2 block text-sm leading-5 text-[#3f4b63]">{child.title}</strong><span className="mt-1 block text-xs text-[#8a94a7]">{child.children.length > 0 ? `${child.children.length} tiêu mục con` : "Có thể thêm tài nguyên"}</span></span><RightOutlined className="text-xs text-[#9c91bb] transition-transform group-hover:translate-x-1" /></button>)}
+                      {selectedOutline.children.map(child => <button className="card-enter teacher-section-card group flex min-h-[112px] items-center gap-4 rounded-2xl border border-white bg-white/85 p-4 text-left shadow-[0_12px_35px_#5b4e8310] transition duration-300 hover:-translate-y-0.5 hover:border-[#d5c8ff]" type="button" key={child.id} onClick={() => setSelectedSection(child.id)}><span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[var(--lavender)] text-lg text-[var(--purple)]"><BookOutlined /></span><span className="min-w-0 flex-1"><strong className="line-clamp-2 block text-sm leading-5 text-[#3f4b63]">{child.title}</strong><span className="mt-1 block text-xs text-[#8a94a7]">{child.children.length > 0 ? `${child.children.length} tiêu mục con` : "Có thể thêm tài nguyên"}</span></span><RightOutlined className="text-xs text-[#9c91bb] transition-transform group-hover:translate-x-1" /></button>)}
                     </div>
                   </div>
                 ) : (
                   <>
-                    <div className="mb-4 flex items-end justify-between gap-4">
-                      <div>
-                        <span className="text-[11px] font-bold tracking-[0.18em] text-[var(--purple)]">CÔNG CỤ SÁNG TẠO NỔI BẬT</span>
-                        <h3 className="mb-0 mt-1.5 text-lg font-semibold text-[#354159]">Biến nội dung thành trải nghiệm học tập</h3>
-                      </div>
-                      <span className="hidden text-xs text-[#8791a5] sm:block">Chọn một công cụ để bắt đầu</span>
-                    </div>
+
                     <div className="featured-material-grid grid gap-5 md:grid-cols-3">
                       {materialOptions.map(option => {
                         const Icon = option.icon;
                         return (
-                          <button className={`featured-material-card featured-material-${option.type} group relative overflow-hidden rounded-3xl border border-white bg-white/90 p-5 text-left`} type="button" key={option.type} onClick={() => {
+                          <button className={`card-enter featured-material-card featured-material-${option.type} group relative overflow-hidden rounded-3xl border border-white bg-white/90 p-5 text-left`} type="button" key={option.type} onClick={() => {
                             if (option.type === "video") setVideoCreatorSectionId(selectedOutline.id);
                             else if (option.type === "slide") setSlideCreatorOutlineId(selectedOutline.id);
                             else setQuizCreatorSectionId(selectedOutline.id);

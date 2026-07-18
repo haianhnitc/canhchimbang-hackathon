@@ -16,7 +16,7 @@ export default function AppRail({ homeHref = "/student/Dashboard" }: { homeHref?
   };
 
   return (
-    <aside className="rail relative z-10 flex min-h-screen w-[82px] flex-col items-center gap-[54px] border-r border-[#e4e5ee] bg-[rgba(252,252,255,.94)] px-2.5 pt-[25px] pb-5 max-[760px]:fixed max-[760px]:inset-x-0 max-[760px]:bottom-0 max-[760px]:min-h-16 max-[760px]:h-16 max-[760px]:w-full max-[760px]:flex-row max-[760px]:justify-between max-[760px]:gap-0 max-[760px]:border max-[760px]:px-[18px] max-[760px]:py-2">
+    <aside className="rail fixed inset-y-0 left-0 z-50 flex h-dvh max-h-dvh w-[82px] overflow-y-hidden flex-col items-center gap-[54px] border-r border-[#e4e5ee] bg-[rgba(252,252,255,.94)] px-2.5 pt-[25px] pb-5 max-[760px]:inset-x-0 max-[760px]:bottom-0 max-[760px]:top-auto max-[760px]:h-16 max-[760px]:min-h-16 max-[760px]:w-full max-[760px]:flex-row max-[760px]:justify-between max-[760px]:gap-0 max-[760px]:border max-[760px]:px-[18px] max-[760px]:py-2">
       <Link className="cursor-pointer border-0 bg-transparent p-0" href={homeHref} aria-label="Về trang chủ">
         <Image className="block size-[39px] rounded-xl object-contain shadow-[0_7px_14px_#715cf044] max-[760px]:size-[38px]" src="/logo.png" alt="" width={128} height={128} priority />
       </Link>
