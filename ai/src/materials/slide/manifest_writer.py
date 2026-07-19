@@ -111,7 +111,12 @@ def validate_manifest(manifest: TemplateManifest, pptx_path: Path) -> list[str]:
                             f"Layout '{layout_id}', placeholder '{ph.key}' repeat_slots: {exc}"
                         )
 
-            if shape is not None and shape.width is not None and shape.height is not None:
+            # A shape nested inside a group reports its box (and font) in the
+            # group's inflated child-coordinate space, not absolute slide inches,
+            # so the capacity estimate is unreliable and throws false positives.
+            # Skip the check for grouped shapes; top-level boxes are still checked.
+            grouped = len(ph.shape_path) > 1
+            if not grouped and shape is not None and shape.width is not None and shape.height is not None:
                 base_pt = None
                 for paragraph in shape.text_frame.paragraphs:
                     for run in paragraph.runs:

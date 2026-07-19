@@ -66,6 +66,18 @@ class DecorationSpec(BaseModel):
 class LayoutManifest(BaseModel):
     layout_id: str
     description: str
+    slide_type: Optional[str] = Field(
+        default=None,
+        description=(
+            "Semantic category of the slide (e.g. 'cover', 'section_header', 'definition', "
+            "'comparison', 'process', 'list', 'qa', 'closing'), authored at manifest time so the "
+            "planner can match content to layouts on an explicit signal, not just prose."
+        ),
+    )
+    best_for: Optional[str] = Field(
+        default=None,
+        description="One short phrase on what kind of lesson content this layout suits best.",
+    )
     source_slide_index: int
     placeholders: list[PlaceholderSpec]
     decorations: list[DecorationSpec] = Field(default_factory=list)

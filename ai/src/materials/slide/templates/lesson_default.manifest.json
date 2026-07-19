@@ -4,7 +4,9 @@
   "layouts": {
     "cover": {
       "layout_id": "cover",
-      "description": "Title slide with main title, topic subtitle, and author info.",
+      "description": "Title slide with main title, theme subtitle, and speaker info.",
+      "slide_type": "cover",
+      "best_for": "trang bìa bài giảng",
       "source_slide_index": 1,
       "placeholders": [
         {
@@ -21,21 +23,25 @@
           "shape_path": [
             "TextBox 9"
           ],
-          "max_chars": 30,
+          "max_chars": 40,
           "role": null,
           "repeat_slots": null
         },
         {
-          "key": "author",
+          "key": "speaker_info",
           "shape_path": [
             "TextBox 10"
           ],
-          "max_chars": 60,
+          "max_chars": 80,
           "role": null,
           "repeat_slots": null
         }
       ],
       "decorations": [
+        {
+          "shape_name": "Group 2",
+          "removable": false
+        },
         {
           "shape_name": "Group 4",
           "removable": true
@@ -46,23 +52,161 @@
         }
       ]
     },
+    "content_simple": {
+      "layout_id": "content_simple",
+      "description": "Simple content slide with a title and a single body text block.",
+      "slide_type": "detail",
+      "best_for": "định nghĩa kèm giải thích",
+      "source_slide_index": 2,
+      "placeholders": [
+        {
+          "key": "title",
+          "shape_path": [
+            "TextBox 6"
+          ],
+          "max_chars": 50,
+          "role": "title",
+          "repeat_slots": null
+        },
+        {
+          "key": "body_text",
+          "shape_path": [
+            "TextBox 7"
+          ],
+          "max_chars": 200,
+          "role": null,
+          "repeat_slots": null
+        }
+      ],
+      "decorations": [
+        {
+          "shape_name": "Group 2",
+          "removable": true
+        },
+        {
+          "shape_name": "Group 4",
+          "removable": true
+        }
+      ]
+    },
     "section_header": {
       "layout_id": "section_header",
-      "description": "Section divider slide with a large step title and a number badge.",
-      "source_slide_index": 5,
+      "description": "Section header with large title and chapter number badge.",
+      "slide_type": "section_header",
+      "best_for": "mở đầu chương mới",
+      "source_slide_index": 3,
       "placeholders": [
         {
           "key": "section_title",
           "shape_path": [
-            "Group 10",
-            "TextBox 12"
+            "Group 4",
+            "TextBox 6"
           ],
-          "max_chars": 34,
+          "max_chars": 50,
           "role": "title",
           "repeat_slots": null
         },
         {
           "key": "section_number",
+          "shape_path": [
+            "TextBox 9"
+          ],
+          "max_chars": 3,
+          "role": null,
+          "repeat_slots": null
+        }
+      ],
+      "decorations": [
+        {
+          "shape_name": "Group 2",
+          "removable": false
+        },
+        {
+          "shape_name": "Group 7",
+          "removable": true
+        },
+        {
+          "shape_name": "Group 10",
+          "removable": true
+        },
+        {
+          "shape_name": "Group 12",
+          "removable": true
+        }
+      ]
+    },
+    "profile": {
+      "layout_id": "profile",
+      "description": "Profile slide with name and description, suitable for introducing a person.",
+      "slide_type": "profile",
+      "best_for": "giới thiệu người",
+      "source_slide_index": 4,
+      "placeholders": [
+        {
+          "key": "person_name",
+          "shape_path": [
+            "TextBox 15"
+          ],
+          "max_chars": 30,
+          "role": "title",
+          "repeat_slots": null
+        },
+        {
+          "key": "description",
+          "shape_path": [
+            "TextBox 14"
+          ],
+          "max_chars": 120,
+          "role": null,
+          "repeat_slots": null
+        }
+      ],
+      "decorations": [
+        {
+          "shape_name": "Group 2",
+          "removable": true
+        },
+        {
+          "shape_name": "Group 4",
+          "removable": true
+        },
+        {
+          "shape_name": "Group 6",
+          "removable": true
+        },
+        {
+          "shape_name": "Group 8",
+          "removable": true
+        },
+        {
+          "shape_name": "Group 10",
+          "removable": true
+        },
+        {
+          "shape_name": "Group 12",
+          "removable": true
+        }
+      ]
+    },
+    "step_with_badge": {
+      "layout_id": "step_with_badge",
+      "description": "Single step with a large step name and a step number badge.",
+      "slide_type": "process",
+      "best_for": "một bước thực hiện",
+      "source_slide_index": 5,
+      "placeholders": [
+        {
+          "key": "step_name",
+          "shape_path": [
+            "Group 10",
+            "TextBox 12"
+          ],
+          "max_chars": 30,
+          "role": "title",
+          "repeat_slots": null
+        },
+        {
+          "key": "step_number",
           "shape_path": [
             "TextBox 15"
           ],
@@ -94,9 +238,11 @@
         }
       ]
     },
-    "content_bullets": {
-      "layout_id": "content_bullets",
-      "description": "Slide with a question, a short intro, and 3 fixed numbered bullet lines (one short phrase each).",
+    "list_with_badges": {
+      "layout_id": "list_with_badges",
+      "description": "List slide with a question, numbered items, and numbered badges.",
+      "slide_type": "list",
+      "best_for": "liệt kê nhiều mục có đánh số",
       "source_slide_index": 6,
       "placeholders": [
         {
@@ -104,17 +250,8 @@
           "shape_path": [
             "TextBox 33"
           ],
-          "max_chars": 55,
+          "max_chars": 65,
           "role": "title",
-          "repeat_slots": null
-        },
-        {
-          "key": "step_title",
-          "shape_path": [
-            "TextBox 11"
-          ],
-          "max_chars": 25,
-          "role": null,
           "repeat_slots": null
         },
         {
@@ -122,36 +259,69 @@
           "shape_path": [
             "TextBox 10"
           ],
-          "max_chars": 150,
+          "max_chars": 200,
           "role": null,
           "repeat_slots": null
         },
         {
-          "key": "bullet_1",
+          "key": "next_step",
+          "shape_path": [
+            "TextBox 11"
+          ],
+          "max_chars": 40,
+          "role": null,
+          "repeat_slots": null
+        },
+        {
+          "key": "item_1",
           "shape_path": [
             "TextBox 34"
           ],
-          "max_chars": 50,
-          "role": "title"
+          "max_chars": 30,
+          "role": null,
+          "repeat_slots": null
         },
         {
-          "key": "bullet_2",
+          "key": "item_2",
           "shape_path": [
             "TextBox 35"
           ],
-          "max_chars": 50,
-          "role": "title"
+          "max_chars": 30,
+          "role": null,
+          "repeat_slots": null
         },
         {
-          "key": "bullet_3",
+          "key": "item_3",
           "shape_path": [
             "TextBox 36"
           ],
-          "max_chars": 50,
-          "role": "title"
+          "max_chars": 30,
+          "role": null,
+          "repeat_slots": null
+        },
+        {
+          "key": "badges",
+          "shape_path": [
+            "Group 16",
+            "TextBox 18"
+          ],
+          "max_chars": 1,
+          "role": null,
+          "repeat_slots": {
+            "slot_shape_names": [
+              "Group 16",
+              "Group 23",
+              "Group 30"
+            ],
+            "renumber": true
+          }
         }
       ],
       "decorations": [
+        {
+          "shape_name": "Group 2",
+          "removable": false
+        },
         {
           "shape_name": "Group 4",
           "removable": true
@@ -169,32 +339,261 @@
           "removable": true
         },
         {
+          "shape_name": "Group 14",
+          "removable": true
+        },
+        {
           "shape_name": "Group 19",
+          "removable": true
+        },
+        {
+          "shape_name": "Group 21",
           "removable": true
         },
         {
           "shape_name": "Group 26",
           "removable": true
+        },
+        {
+          "shape_name": "Group 28",
+          "removable": true
         }
       ]
     },
-    "ending": {
-      "layout_id": "ending",
-      "description": "Closing slide with a farewell message.",
+    "comparison_four_col": {
+      "layout_id": "comparison_four_col",
+      "description": "Comparison slide with four columns, each with a title, text block, and optional stat badge.",
+      "slide_type": "comparison",
+      "best_for": "so sánh bốn mục",
+      "source_slide_index": 7,
+      "placeholders": [
+        {
+          "key": "main_title",
+          "shape_path": [
+            "TextBox 10"
+          ],
+          "max_chars": 50,
+          "role": "title",
+          "repeat_slots": null
+        },
+        {
+          "key": "subtitle",
+          "shape_path": [
+            "TextBox 11"
+          ],
+          "max_chars": 40,
+          "role": null,
+          "repeat_slots": null
+        },
+        {
+          "key": "stat_1",
+          "shape_path": [
+            "Group 18",
+            "TextBox 20"
+          ],
+          "max_chars": 6,
+          "role": null,
+          "repeat_slots": null
+        },
+        {
+          "key": "label_1",
+          "shape_path": [
+            "TextBox 21"
+          ],
+          "max_chars": 15,
+          "role": null,
+          "repeat_slots": null
+        },
+        {
+          "key": "stat_2",
+          "shape_path": [
+            "Group 28",
+            "TextBox 30"
+          ],
+          "max_chars": 6,
+          "role": null,
+          "repeat_slots": null
+        },
+        {
+          "key": "label_2",
+          "shape_path": [
+            "TextBox 35"
+          ],
+          "max_chars": 15,
+          "role": null,
+          "repeat_slots": null
+        },
+        {
+          "key": "label_3",
+          "shape_path": [
+            "TextBox 40"
+          ],
+          "max_chars": 15,
+          "role": null,
+          "repeat_slots": null
+        },
+        {
+          "key": "label_4",
+          "shape_path": [
+            "TextBox 48"
+          ],
+          "max_chars": 15,
+          "role": null,
+          "repeat_slots": null
+        },
+        {
+          "key": "text_1",
+          "shape_path": [
+            "TextBox 34"
+          ],
+          "max_chars": 100,
+          "role": null,
+          "repeat_slots": null
+        },
+        {
+          "key": "text_2",
+          "shape_path": [
+            "TextBox 31"
+          ],
+          "max_chars": 100,
+          "role": null,
+          "repeat_slots": null
+        },
+        {
+          "key": "text_3",
+          "shape_path": [
+            "TextBox 32"
+          ],
+          "max_chars": 100,
+          "role": null,
+          "repeat_slots": null
+        },
+        {
+          "key": "text_4",
+          "shape_path": [
+            "TextBox 33"
+          ],
+          "max_chars": 100,
+          "role": null,
+          "repeat_slots": null
+        },
+        {
+          "key": "badge_3",
+          "shape_path": [
+            "TextBox 55"
+          ],
+          "max_chars": 6,
+          "role": null,
+          "repeat_slots": null
+        },
+        {
+          "key": "badge_4",
+          "shape_path": [
+            "TextBox 56"
+          ],
+          "max_chars": 6,
+          "role": null,
+          "repeat_slots": null
+        }
+      ],
+      "decorations": [
+        {
+          "shape_name": "Group 2",
+          "removable": false
+        },
+        {
+          "shape_name": "Group 4",
+          "removable": true
+        },
+        {
+          "shape_name": "Group 6",
+          "removable": true
+        },
+        {
+          "shape_name": "Group 8",
+          "removable": true
+        },
+        {
+          "shape_name": "Group 12",
+          "removable": true
+        },
+        {
+          "shape_name": "Group 14",
+          "removable": true
+        },
+        {
+          "shape_name": "Group 16",
+          "removable": true
+        },
+        {
+          "shape_name": "Group 22",
+          "removable": true
+        },
+        {
+          "shape_name": "Group 24",
+          "removable": true
+        },
+        {
+          "shape_name": "Group 26",
+          "removable": true
+        },
+        {
+          "shape_name": "Group 36",
+          "removable": true
+        },
+        {
+          "shape_name": "Group 38",
+          "removable": true
+        },
+        {
+          "shape_name": "Group 41",
+          "removable": true
+        },
+        {
+          "shape_name": "Group 43",
+          "removable": true
+        },
+        {
+          "shape_name": "Group 46",
+          "removable": true
+        },
+        {
+          "shape_name": "Group 49",
+          "removable": true
+        },
+        {
+          "shape_name": "Group 51",
+          "removable": true
+        },
+        {
+          "shape_name": "Group 53",
+          "removable": true
+        }
+      ]
+    },
+    "closing": {
+      "layout_id": "closing",
+      "description": "Closing slide with a goodbye message.",
+      "slide_type": "closing",
+      "best_for": "trang kết thúc bài giảng",
       "source_slide_index": 8,
       "placeholders": [
         {
-          "key": "farewell_text",
+          "key": "goodbye_text",
           "shape_path": [
             "Group 4",
             "TextBox 6"
           ],
-          "max_chars": 32,
+          "max_chars": 30,
           "role": "title",
           "repeat_slots": null
         }
       ],
       "decorations": [
+        {
+          "shape_name": "Group 2",
+          "removable": false
+        },
         {
           "shape_name": "Group 7",
           "removable": true
