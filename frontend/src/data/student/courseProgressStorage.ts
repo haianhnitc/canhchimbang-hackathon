@@ -1,6 +1,7 @@
 import { cs101CourseOutline } from "./courseOutline";
 
 export const CURRENT_STUDENT_COURSE_ID = "cs101-python";
+export const STUDY_TIME_GOAL_SECONDS = 10 * 60 * 60;
 
 const STORAGE_VERSION = 1;
 const STORAGE_PREFIX = "eduone-course-progress";
@@ -42,6 +43,7 @@ export interface StoredCourseProgress {
   completedMaterials: string[];
   resolvedStatuses: Record<string, ResolvedCourseItemStatus>;
   progress: number;
+  studyTimeSeconds: number;
   surveyDraft?: StoredSurveyDraft;
 }
 
@@ -58,6 +60,12 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function clampPercentage(value: unknown) {
   return typeof value === "number" && Number.isFinite(value)
     ? Math.min(100, Math.max(0, Math.round(value)))
+    : 0;
+}
+
+function sanitizeStudyTimeSeconds(value: unknown) {
+  return typeof value === "number" && Number.isFinite(value)
+    ? Math.max(0, Math.floor(value))
     : 0;
 }
 
@@ -177,6 +185,7 @@ function createCourseProgress(value?: Partial<StoredCourseProgress>): StoredCour
     completedMaterials,
     resolvedStatuses: value?.resolvedStatuses ?? resolveCourseItemStatuses(introductionCompleted, surveyCompleted, completedMaterials),
     progress: value?.progress === undefined ? calculateCourseProgress(introductionCompleted, surveyCompleted, completedMaterials) : clampPercentage(value.progress),
+    studyTimeSeconds: sanitizeStudyTimeSeconds(value?.studyTimeSeconds),
     surveyDraft: sanitizeSurveyDraft(value?.surveyDraft),
   };
 }
