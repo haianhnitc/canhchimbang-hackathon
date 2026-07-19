@@ -17,7 +17,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class RepeatSlotSpec(BaseModel):
@@ -40,7 +40,27 @@ class PlaceholderSpec(BaseModel):
     key: str
     shape_path: list[str]
     max_chars: int
+    role: Optional[str] = Field(
+        default=None,
+        description=(
+            "'title' marks the slide's single headline shape: the renderer forces "
+            "no-wrap + shrink-to-fit so it stays on one line instead of wrapping and "
+            "overflowing into whatever sits below it. None/'body' get normal wrap."
+        ),
+    )
     repeat_slots: Optional[RepeatSlotSpec] = None
+
+
+class DecorationSpec(BaseModel):
+    """
+    A purely-ornamental top-level shape on the layout's source slide (mascot,
+    background blob, icon cluster) that carries no placeholder text. `removable`
+    marks whether the renderer may delete it outright for a 'minimal' DeckStyle
+    without leaving a structural gap (background frames/borders should be
+    `removable=False`; floating illustrations should be `True`).
+    """
+    shape_name: str
+    removable: bool = True
 
 
 class LayoutManifest(BaseModel):
@@ -48,6 +68,7 @@ class LayoutManifest(BaseModel):
     description: str
     source_slide_index: int
     placeholders: list[PlaceholderSpec]
+    decorations: list[DecorationSpec] = Field(default_factory=list)
 
     def placeholder_keys(self) -> set[str]:
         return {p.key for p in self.placeholders}

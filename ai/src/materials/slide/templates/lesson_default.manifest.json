@@ -1,18 +1,19 @@
 {
   "template_id": "lesson_default",
-  "pptx_path": "src\\materials\\slide\\templates\\lesson_default.pptx",
+  "pptx_path": "E:\\Document\\PROJECTS\\01_Main_coding_projects\\EDUTREE\\canhchimbang-hackathon\\ai\\src\\materials\\slide\\templates\\lesson_default.pptx",
   "layouts": {
     "cover": {
       "layout_id": "cover",
-      "description": "Opening slide with a big title, subtitle, and presenter line.",
+      "description": "Title slide with main title, topic subtitle, and author info.",
       "source_slide_index": 1,
       "placeholders": [
         {
-          "key": "title",
+          "key": "main_title",
           "shape_path": [
             "TextBox 8"
           ],
-          "max_chars": 60,
+          "max_chars": 44,
+          "role": "title",
           "repeat_slots": null
         },
         {
@@ -20,155 +21,187 @@
           "shape_path": [
             "TextBox 9"
           ],
-          "max_chars": 150,
+          "max_chars": 30,
+          "role": null,
           "repeat_slots": null
         },
         {
-          "key": "presenter",
+          "key": "author",
           "shape_path": [
             "TextBox 10"
           ],
           "max_chars": 60,
+          "role": null,
           "repeat_slots": null
+        }
+      ],
+      "decorations": [
+        {
+          "shape_name": "Group 4",
+          "removable": true
+        },
+        {
+          "shape_name": "Group 6",
+          "removable": true
         }
       ]
     },
     "section_header": {
       "layout_id": "section_header",
-      "description": "Section divider with a number and title.",
+      "description": "Section divider slide with a large step title and a number badge.",
       "source_slide_index": 5,
       "placeholders": [
         {
           "key": "section_title",
           "shape_path": [
-            "Group 8",
-            "TextBox 10"
+            "Group 10",
+            "TextBox 12"
           ],
-          "max_chars": 60,
+          "max_chars": 34,
+          "role": "title",
           "repeat_slots": null
         },
         {
           "key": "section_number",
           "shape_path": [
-            "TextBox 13"
-          ],
-          "max_chars": 3,
-          "repeat_slots": null
-        }
-      ]
-    },
-    "content_two_col": {
-      "layout_id": "content_two_col",
-      "description": "Title with two body text blocks side by side.",
-      "source_slide_index": 7,
-      "placeholders": [
-        {
-          "key": "title",
-          "shape_path": [
             "TextBox 15"
           ],
-          "max_chars": 40,
+          "max_chars": 3,
+          "role": null,
           "repeat_slots": null
+        }
+      ],
+      "decorations": [
+        {
+          "shape_name": "Group 2",
+          "removable": true
         },
         {
-          "key": "body_left",
-          "shape_path": [
-            "TextBox 16"
-          ],
-          "max_chars": 400,
-          "repeat_slots": null
+          "shape_name": "Group 4",
+          "removable": true
         },
         {
-          "key": "body_right",
-          "shape_path": [
-            "TextBox 17"
-          ],
-          "max_chars": 400,
-          "repeat_slots": null
+          "shape_name": "Group 6",
+          "removable": true
+        },
+        {
+          "shape_name": "Group 8",
+          "removable": true
+        },
+        {
+          "shape_name": "Group 13",
+          "removable": true
         }
       ]
     },
-    "bullet_steps": {
-      "layout_id": "bullet_steps",
-      "description": "Numbered steps list with badges 0/1/2 that clone/delete to match item count.",
+    "content_bullets": {
+      "layout_id": "content_bullets",
+      "description": "Slide with a question, a short intro, and 3 fixed numbered bullet lines (one short phrase each).",
       "source_slide_index": 6,
       "placeholders": [
         {
-          "key": "title",
+          "key": "question",
           "shape_path": [
-            "TextBox 28"
+            "TextBox 33"
           ],
-          "max_chars": 60,
+          "max_chars": 55,
+          "role": "title",
           "repeat_slots": null
         },
         {
-          "key": "intro",
+          "key": "step_title",
           "shape_path": [
-            "TextBox 9"
+            "TextBox 11"
           ],
-          "max_chars": 300,
+          "max_chars": 25,
+          "role": null,
           "repeat_slots": null
         },
         {
-          "key": "label",
+          "key": "description",
           "shape_path": [
             "TextBox 10"
           ],
-          "max_chars": 60,
+          "max_chars": 150,
+          "role": null,
           "repeat_slots": null
         },
         {
-          "key": "steps",
+          "key": "bullet_1",
           "shape_path": [
-            "TextBox 29"
+            "TextBox 34"
           ],
-          "max_chars": 600,
-          "repeat_slots": {
-            "slot_shape_names": [
-              "Group 15",
-              "Group 20",
-              "Group 25"
-            ],
-            "renumber": true
-          }
-        }
-      ]
-    },
-    "quiz_mcq": {
-      "layout_id": "quiz_mcq",
-      "description": "Quiz slide: counter/eyebrow label plus content_lines (question + answer choices, one per line).",
-      "source_slide_index": 9,
-      "placeholders": [
-        {
-          "key": "counter",
-          "shape_path": [
-            "TextBox 9"
-          ],
-          "max_chars": 30,
-          "repeat_slots": null
+          "max_chars": 50,
+          "role": "title"
         },
         {
-          "key": "content_lines",
+          "key": "bullet_2",
           "shape_path": [
-            "TextBox 18"
+            "TextBox 35"
           ],
-          "max_chars": 400,
-          "repeat_slots": null
+          "max_chars": 50,
+          "role": "title"
+        },
+        {
+          "key": "bullet_3",
+          "shape_path": [
+            "TextBox 36"
+          ],
+          "max_chars": 50,
+          "role": "title"
+        }
+      ],
+      "decorations": [
+        {
+          "shape_name": "Group 4",
+          "removable": true
+        },
+        {
+          "shape_name": "Group 6",
+          "removable": true
+        },
+        {
+          "shape_name": "Group 8",
+          "removable": true
+        },
+        {
+          "shape_name": "Group 12",
+          "removable": true
+        },
+        {
+          "shape_name": "Group 19",
+          "removable": true
+        },
+        {
+          "shape_name": "Group 26",
+          "removable": true
         }
       ]
     },
-    "closing": {
-      "layout_id": "closing",
-      "description": "Closing slide with a short farewell message.",
-      "source_slide_index": 10,
+    "ending": {
+      "layout_id": "ending",
+      "description": "Closing slide with a farewell message.",
+      "source_slide_index": 8,
       "placeholders": [
         {
-          "key": "message",
+          "key": "farewell_text",
           "shape_path": [
+            "Group 4",
             "TextBox 6"
           ],
-          "max_chars": 30,
+          "max_chars": 32,
+          "role": "title",
           "repeat_slots": null
+        }
+      ],
+      "decorations": [
+        {
+          "shape_name": "Group 7",
+          "removable": true
+        },
+        {
+          "shape_name": "Group 9",
+          "removable": true
         }
       ]
     }

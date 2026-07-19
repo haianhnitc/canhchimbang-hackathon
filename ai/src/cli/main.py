@@ -22,6 +22,7 @@ from src.materials.slide.registry import TEMPLATES_DIR, resolve_template
 from src.materials.slide.renderer import render_deck
 from src.materials.slide.schemas import GenerateSlideRequest, LessonInput
 from src.materials.slide.service import plan_slide_deck
+from src.materials.slide.template_customizer import customize_template
 from src.materials.video.schemas import GenerateVideoRequest
 from src.materials.video.service import generate_video
 
@@ -85,6 +86,27 @@ def build_parser() -> argparse.ArgumentParser:
     )
     template_parser.add_argument("--pptx", required=True, help="Path to the source .pptx file")
     template_parser.add_argument("--template-id", required=True, help="Registry key for the new template")
+
+    customize_parser = subparsers.add_parser(
+        "customize-template",
+        help="Recolor a registered template for a specific course and register the result as a new template.",
+    )
+    customize_parser.add_argument("--from-template", required=True, help="template_id of the base template")
+    customize_parser.add_argument("--template-id", required=True, help="Registry key for the new, customized template")
+    customize_parser.add_argument(
+        "--brief", required=True,
+        help="Short description of the course/mood to steer the recolor (e.g. 'Sinh học lớp 10, tươi sáng, xanh lá')",
+    )
+    customize_parser.add_argument(
+        "--decoration-level", choices=["full", "minimal"], default="full",
+        help="'minimal' strips every removable decoration from the new template for a lighter look",
+    )
+
+    regen_parser = subparsers.add_parser(
+        "regenerate-manifest",
+        help="Rebuild the manifest of an already-registered template in place (after editing its .pptx).",
+    )
+    regen_parser.add_argument("--template-id", required=True, help="Registry key of the template to rebuild")
 
     return parser
 
@@ -168,11 +190,52 @@ def _run_template(args: argparse.Namespace) -> None:
     print(f"Manifest saved to: {manifest_path}", file=sys.stderr)
 
 
+def _run_customize_template(args: argparse.Namespace) -> None:
+    try:
+        base_manifest = resolve_template(args.from_template)
+        manifest = customize_template(
+            base_manifest,
+            new_template_id=args.template_id,
+            brief=args.brief,
+            decoration_level=args.decoration_level,
+        )
+    except ValueError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        sys.exit(1)
+
+    print(
+        f"Registered template '{args.template_id}' (customized from '{args.from_template}') "
+        f"with {len(manifest.layouts)} layout(s).",
+        file=sys.stderr,
+    )
+    print(f"Manifest saved to: {TEMPLATES_DIR / f'{args.template_id}.manifest.json'}", file=sys.stderr)
+
+
+def _run_regenerate_manifest(args: argparse.Namespace) -> None:
+    pptx_path = TEMPLATES_DIR / f"{args.template_id}.pptx"
+    if not pptx_path.exists():
+        print(f"Error: no registered template .pptx at {pptx_path}", file=sys.stderr)
+        sys.exit(1)
+
+    try:
+        manifest = generate_manifest(args.template_id, pptx_path)
+    except ValueError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        sys.exit(1)
+
+    manifest_path = TEMPLATES_DIR / f"{args.template_id}.manifest.json"
+    save_manifest(manifest, manifest_path)
+    print(f"Regenerated manifest for '{args.template_id}' with {len(manifest.layouts)} layout(s).", file=sys.stderr)
+    print(f"Manifest saved to: {manifest_path}", file=sys.stderr)
+
+
 _HANDLERS = {
     "exam": _run_exam,
     "video": _run_video,
     "slide": _run_slide,
     "template": _run_template,
+    "customize-template": _run_customize_template,
+    "regenerate-manifest": _run_regenerate_manifest,
 }
 
 

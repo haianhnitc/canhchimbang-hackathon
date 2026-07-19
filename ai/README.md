@@ -219,11 +219,11 @@ Response: a `SlidePlan` JSON body — self-describing (carries its own
 Steps 5–6 (Renderer → Response). Request body is exactly the `SlidePlan`
 JSON returned by `/slides/plan` (optionally hand-edited first).
 
-Response: a `StreamingResponse` with
-`Content-Type: application/vnd.openxmlformats-officedocument.presentationml.presentation`
-— the raw `.pptx` bytes, not JSON. A copy of the generated deck is also
-written to `ai/artifacts/<template_id>_<8-char-id>.pptx` for server-side
-retention (gitignored — not tracked in version control).
+Response: a `SlideResponse` JSON body. The deck is uploaded to Cloudinary
+(`resource_type="raw"`, subfolder `slides`) from a temporary local file
+that's removed immediately after the upload completes — the response
+carries only `{job_id, asset, metadata}` (Cloudinary URL + metadata), never
+local file bytes or a local path.
 
 ### Video endpoints
 
@@ -542,8 +542,9 @@ hand-edited before rendering:
                       shape by name (descending into groups), overwrites its text run-by-run to
                       preserve formatting, and grows/shrinks repeatable content (bullets, quiz
                       choices, numbered-step badges) by cloning/deleting paragraphs or sibling shapes.
-(6) Response        The finished deck is packed to bytes, saved to ai/artifacts/, and streamed
-                      back via StreamingResponse. New templates/layouts can be added in
+(6) Response        The finished deck is packed to bytes, uploaded to Cloudinary from a
+                      temporary local file (removed immediately after), and {job_id, asset,
+                      metadata} is returned as JSON. New templates/layouts can be added in
                       registry.py without touching the LLM planner or renderer.
 ```
 
