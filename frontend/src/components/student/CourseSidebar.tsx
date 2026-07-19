@@ -1,5 +1,6 @@
 import { CheckOutlined, ClockCircleOutlined, DownOutlined, LockFilled, MenuFoldOutlined, MenuUnfoldOutlined } from "@ant-design/icons";
 import { useState } from "react";
+import { STUDY_TIME_GOAL_SECONDS } from "@/src/data/student/courseProgressStorage";
 import type { ResolvedCourseItemStatus } from "@/src/data/student/courseProgressStorage";
 import { courseGoals } from "@/src/data/student/mockData";
 import type { CourseView } from "@/src/types/student";
@@ -16,6 +17,7 @@ interface CourseSidebarProps {
   completedGoals: { lesson: boolean; survey: boolean };
   resolvedStatuses: Record<string, ResolvedCourseItemStatus>;
   progress: number;
+  studyTimeSeconds: number;
   selectedMaterial: { lessonIndex: number; sectionIndex: number } | null;
   isOpen: boolean;
   onToggle: () => void;
@@ -36,13 +38,23 @@ const preservedCourseSections = [
   },
 ] as const;
 
-export default function CourseSidebar({ lessons, view, onViewChange, selectedLesson, onLessonSelect, onSectionSelect, completedGoals, resolvedStatuses, progress, selectedMaterial, isOpen, onToggle }: CourseSidebarProps) {
+export default function CourseSidebar({ lessons, view, onViewChange, selectedLesson, onLessonSelect, onSectionSelect, completedGoals, resolvedStatuses, progress, studyTimeSeconds, selectedMaterial, isOpen, onToggle }: CourseSidebarProps) {
   const [areGoalsOpen, setAreGoalsOpen] = useState(true);
   const [isContentOpen, setIsContentOpen] = useState(true);
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({ introduction: true, survey: true, "lesson-1": true });
   const [selectedItem, setSelectedItem] = useState("overview");
-  const displayedGoals = courseGoals.map((goal, index) => ({ ...goal, status: index === 0 && completedGoals.lesson || index === 1 && completedGoals.survey ? "complete" : goal.status }));
+  const displayedGoals = courseGoals.map((goal, index) => ({
+    ...goal,
+    status: index === 0 && completedGoals.lesson
+      || index === 1 && completedGoals.survey
+      || index === 3 && studyTimeSeconds >= STUDY_TIME_GOAL_SECONDS
+      ? "complete"
+      : goal.status,
+  }));
   const completedGoalCount = displayedGoals.filter(goal => goal.status === "active" || goal.status === "complete").length;
+  const studyHours = Math.floor(studyTimeSeconds / 3600);
+  const studyMinutes = Math.floor(studyTimeSeconds % 3600 / 60);
+  const formattedStudyTime = `${String(studyHours).padStart(2, "0")} : ${String(studyMinutes).padStart(2, "0")}`;
   const courseSections = [
     ...preservedCourseSections,
     ...lessons.map((lesson, lessonIndex) => ({
@@ -76,7 +88,7 @@ export default function CourseSidebar({ lessons, view, onViewChange, selectedLes
       <div className="course-sidebar-top">
         <div className="course-preview">
           <CourseArtwork kind="education" compact />
-          <div className="time-strip"><span><ClockCircleOutlined aria-hidden="true" /> Thời gian học</span><strong>04 : 00</strong></div>
+          <div className="time-strip"><span><ClockCircleOutlined aria-hidden="true" /> Thời gian học</span><strong>{formattedStudyTime}</strong></div>
         </div>
         <button onClick={onToggle} aria-label={isOpen ? "Thu gọn thanh khóa học" : "Mở rộng thanh khóa học"} aria-expanded={isOpen}>
           {isOpen ? <MenuFoldOutlined className="text-[22px] !text-[var(--purple)]" aria-hidden="true" /> : <MenuUnfoldOutlined className="text-[22px] !text-[var(--purple)]" aria-hidden="true" />}

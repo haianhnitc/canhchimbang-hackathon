@@ -50,7 +50,15 @@ export default function CourseOverview({ lessons, isLoading = false, error, onOp
           <div className="hero-progress"><div><span>Tiến độ toàn khóa</span><strong>{completedCount}/{totalProgressItems} nội dung</strong></div><div className="hero-progress-track"><span style={{ width: `${progress}%` }} /></div></div>
           <div className="continue-bar"><button className="showcase-button showcase-button-primary" type="button" disabled={isLoading || !lessons.length && introductionCompleted && completedGoals.survey} onClick={continueLearning}>Tiếp tục học <ArrowRightOutlined className="showcase-button-icon !text-white" aria-hidden="true" /></button><span><small>BƯỚC TIẾP THEO</small><b>{isLoading ? "Đang đồng bộ nội dung..." : nextTitle}</b></span></div>
         </div>
-        <div className="hero-art mascot-hero"><span className="hero-orbit hero-orbit-one" aria-hidden="true" /><span className="hero-orbit hero-orbit-two" aria-hidden="true" /><span className="hero-spark hero-spark-one" aria-hidden="true" /><span className="hero-spark hero-spark-two" aria-hidden="true" /><div className="hero-mascot-stage"><Image className="hero-mascot-image" src="/images/course-completion-mascot.png" alt="Linh vật EduOne chào mừng bạn đến với khóa học" width={1294} height={1216} priority /></div></div>
+        <div className="hero-art mascot-hero">
+          <span className="hero-orbit hero-orbit-one" aria-hidden="true" />
+          <span className="hero-orbit hero-orbit-two" aria-hidden="true" />
+          <span className="hero-spark hero-spark-one" aria-hidden="true" />
+          <span className="hero-spark hero-spark-two" aria-hidden="true" />
+          <div className="hero-mascot-stage">
+            <Image className="hero-mascot-image" src="/images/course-completion-mascot.png" alt="Linh vật EduOne chào mừng bạn đến với khóa học" width={1294} height={1216} priority />
+          </div>
+        </div>
       </section>
       <section className="intro-section">
         <div className="section-heading"><div><span><EditOutlined aria-hidden="true" /></span><div><small>MỤC TIÊU KHÓA HỌC</small><h2>Bạn sẽ học được gì?</h2></div></div><p>Kiến thức và kỹ năng đạt được sau khi hoàn thành CS101.</p></div>

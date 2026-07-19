@@ -1,5 +1,5 @@
 import Head from "next/head";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { MessageFilled } from "@ant-design/icons";
 import CourseContent from "@/src/components/student/CourseContent";
 import CourseCompletionModal from "@/src/components/student/CourseCompletionModal";
@@ -32,6 +32,8 @@ export default function StudentCoursesPage() {
   const [isFloatingChatOpen, setIsFloatingChatOpen] = useState(false);
   const [showRecommendationToast, setShowRecommendationToast] = useState(false);
   const [completedMaterials, setCompletedMaterials] = useState<string[]>(initialProgress?.completedMaterials ?? []);
+  const [studyTimeSeconds, setStudyTimeSeconds] = useState(initialProgress?.studyTimeSeconds ?? 0);
+  const studyTimeSecondsRef = useRef(studyTimeSeconds);
   const [showCompletionPopup, setShowCompletionPopup] = useState(false);
   const [lessons, setLessons] = useState<LessonResponse[]>([]);
   const [isLessonsLoading, setIsLessonsLoading] = useState(true);
@@ -53,6 +55,54 @@ export default function StudentCoursesPage() {
     [completedMaterials, introductionCompleted, lessons, surveyCompleted],
   );
   const courseProgress = Math.round((Number(introductionCompleted) + Number(surveyCompleted) + completedMaterials.length) / Math.max(1, totalCourseMaterials + 2) * 100);
+
+  useEffect(() => {
+    if (!user?.id) return;
+
+    let lastTimestamp = Date.now();
+    let remainderMilliseconds = 0;
+    let wasVisible = !document.hidden;
+
+    const saveStudyTime = () => {
+      updateCourseProgress(user.id, { studyTimeSeconds: studyTimeSecondsRef.current });
+    };
+    const updateStudyTime = () => {
+      const now = Date.now();
+      if (wasVisible) {
+        remainderMilliseconds += now - lastTimestamp;
+        const elapsedSeconds = Math.floor(remainderMilliseconds / 1000);
+        if (elapsedSeconds > 0) {
+          remainderMilliseconds -= elapsedSeconds * 1000;
+          studyTimeSecondsRef.current += elapsedSeconds;
+          setStudyTimeSeconds(studyTimeSecondsRef.current);
+        }
+      }
+      lastTimestamp = now;
+      wasVisible = !document.hidden;
+    };
+    const handleVisibilityChange = () => {
+      updateStudyTime();
+      if (document.hidden) saveStudyTime();
+    };
+    const handleBeforeUnload = () => {
+      updateStudyTime();
+      saveStudyTime();
+    };
+
+    const timerId = window.setInterval(updateStudyTime, 1000);
+    const saveTimerId = window.setInterval(saveStudyTime, 15000);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    window.addEventListener("beforeunload", handleBeforeUnload);
+
+    return () => {
+      updateStudyTime();
+      saveStudyTime();
+      window.clearInterval(timerId);
+      window.clearInterval(saveTimerId);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    };
+  }, [user?.id]);
 
   useEffect(() => {
     if (isAuthLoading) return;
@@ -120,7 +170,7 @@ export default function StudentCoursesPage() {
     <title>EduOne</title>
   </Head>
     <StudentLayout className={`learning-frame ${view === "survey" ? "survey-view" : ""} ${isSidebarOpen ? "" : "sidebar-collapsed"}`}>
-      <CourseSidebar lessons={lessons} view={view} onViewChange={setView} selectedLesson={selectedLesson} onLessonSelect={openLesson} onSectionSelect={(lessonIndex, sectionIndex) => setSelectedMaterial({ lessonIndex, sectionIndex })} completedGoals={completedGoals} resolvedStatuses={resolvedStatuses} progress={courseProgress} selectedMaterial={selectedMaterial} isOpen={isSidebarOpen} onToggle={() => setIsSidebarOpen(current => !current)} />
+      <CourseSidebar lessons={lessons} view={view} onViewChange={setView} selectedLesson={selectedLesson} onLessonSelect={openLesson} onSectionSelect={(lessonIndex, sectionIndex) => setSelectedMaterial({ lessonIndex, sectionIndex })} completedGoals={completedGoals} resolvedStatuses={resolvedStatuses} progress={courseProgress} studyTimeSeconds={studyTimeSeconds} selectedMaterial={selectedMaterial} isOpen={isSidebarOpen} onToggle={() => setIsSidebarOpen(current => !current)} />
       {view === "survey" ? <PreCourseSurvey onBack={() => setView("overview")} onComplete={nextRecommendation => {
         setSurveyCompleted(true);
         setRecommendation(nextRecommendation);
