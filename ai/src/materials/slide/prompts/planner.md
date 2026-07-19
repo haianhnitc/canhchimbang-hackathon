@@ -26,6 +26,7 @@ Tóm tắt: {lesson_summary}
 <rules>
 - Tạo CHÍNH XÁC {num_slides} slide, không hơn không kém.
 - CHỈ được dùng layout_id có trong <available_layouts>.
+- CHỌN LAYOUT THEO NỘI DUNG: mỗi layout trong <available_layouts> có gắn loại (trong ngoặc vuông, ví dụ [comparison], [process]) và gợi ý "hợp nhất cho: ...". Hãy chọn layout có loại/gợi ý KHỚP nhất với nội dung của slide đang tạo (nội dung so sánh → layout [comparison]; các bước tuần tự → [process]; liệt kê ý ngang hàng → [list]; định nghĩa → [definition]...). Ưu tiên đa dạng layout thay vì lặp lại một layout cho mọi slide nội dung.
 - Mỗi slide phải điền ĐẦY ĐỦ và CHỈ những placeholder key thuộc đúng layout đó — không thêm, không thiếu.
 - Mỗi placeholder "content" LUÔN LUÔN là một mảng chuỗi (array of strings), kể cả khi chỉ có một dòng nội dung — ví dụ title chỉ có 1 dòng thì vẫn viết `"content": ["Tiêu đề bài học"]`.
 - ĐỊNH DẠNG NỘI DUNG — mỗi phần tử trong mảng "content" là MỘT dòng riêng khi hiển thị trên slide (renderer tạo mỗi phần tử thành một bullet/dòng riêng biệt), áp dụng theo từng loại placeholder:
