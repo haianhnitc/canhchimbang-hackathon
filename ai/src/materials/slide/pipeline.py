@@ -36,7 +36,11 @@ _SYSTEM_PROMPT = (
 def _layout_catalog(manifest: TemplateManifest) -> str:
     lines: list[str] = []
     for layout in manifest.layouts.values():
-        lines.append(f'- layout_id: "{layout.layout_id}" — {layout.description}')
+        type_note = f' [{layout.slide_type}]' if layout.slide_type else ""
+        header = f'- layout_id: "{layout.layout_id}"{type_note} — {layout.description}'
+        if layout.best_for:
+            header += f' (hợp nhất cho: {layout.best_for})'
+        lines.append(header)
         for ph in layout.placeholders:
             role_note = ' role="title", MỘT dòng duy nhất' if ph.role == "title" else ""
             lines.append(f'    - key: "{ph.key}" (max_chars={ph.max_chars}{role_note})')

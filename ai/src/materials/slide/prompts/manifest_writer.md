@@ -12,8 +12,10 @@ Mỗi shape có text kèm "box": {"left","top","width","height"} tính bằng in
 </slide_structure>
 
 <rules>
-- Chỉ chọn những slide có cấu trúc rõ ràng, đại diện cho MỘT layout (ví dụ: trang bìa, trang chia mục, trang nội dung 2 cột, trang danh sách bước, trang câu hỏi, trang kết thúc). Không cần dùng hết mọi slide.
+- BIẾN MỖI SLIDE THÀNH MỘT LAYOUT: mỗi slide trong <slide_structure> phải trở thành đúng một layout để có thể tái sử dụng — không bỏ sót slide nào (trừ slide hoàn toàn trống, không có shape text nào đáng dùng). Kể cả các slide trông na ná nhau vẫn tạo layout riêng cho từng cái.
 - Mỗi layout có "layout_id" ngắn gọn, duy nhất, viết bằng snake_case tiếng Anh (ví dụ "cover", "content_two_col").
+- "slide_type": PHÂN LOẠI mỗi layout thành MỘT loại ngữ nghĩa (snake_case), CHỌN loại gần nhất trong danh sách gợi ý sau, chỉ tự đặt loại mới nếu không có loại nào hợp: "cover" (trang bìa), "section_header" (trang chia chương), "definition" (một khái niệm/định nghĩa + giải thích), "comparison" (2+ mục đặt cạnh so sánh), "process" (các bước tuần tự có đánh số), "list" (danh sách các ý ngang hàng), "detail" (một tiêu đề + một khối nội dung dài), "qa" (câu hỏi + đáp án), "profile" (giới thiệu người/đơn vị), "closing" (trang kết thúc). Slide "section_header" (đã nêu ở rule trên) LUÔN có slide_type="section_header".
+- "best_for": MỘT cụm từ ngắn tiếng Việt mô tả loại NỘI DUNG BÀI HỌC mà layout này hợp nhất (ví dụ "so sánh hai khái niệm", "các bước thực hiện tuần tự", "định nghĩa kèm ví dụ", "liệt kê 3 đặc điểm ngang hàng"), để planner sau này chọn đúng layout cho từng nội dung.
 - BẮT BUỘC: slide đóng vai trò "trang chia chương/mục" — thường có 1 tiêu đề lớn cộng 1 badge/ô nhỏ chứa SỐ THỨ TỰ chương (ví dụ "01", "1", "02") — PHẢI có layout_id CHÍNH XÁC là "section_header", với đúng 2 placeholder: "section_title" (role="title", tiêu đề chương) và "section_number" (ô chứa số thứ tự, max_chars nhỏ ~3). Đây là tên cố định hệ thống dựa vào để chia chương; KHÔNG được đặt tên khác (như "step", "divider"...). Nếu template không có slide nào như vậy thì template đó không dùng được — cứ tạo section_header từ slide gần giống nhất.
 - "source_slide_index" PHẢI là slide_index có thật trong <slide_structure>.
 - Mỗi placeholder có "key" (snake_case, duy nhất trong layout đó), "shape_path" PHẢI COPY CHÍNH XÁC từ trường "path" tương ứng trong <slide_structure> (không tự bịa, không đổi thứ tự phần tử).
@@ -36,6 +38,8 @@ Mỗi shape có text kèm "box": {"left","top","width","height"} tính bằng in
     {
       "layout_id": "<snake_case>",
       "description": "<1 câu tiếng Anh>",
+      "slide_type": "<loại ngữ nghĩa, snake_case>",
+      "best_for": "<cụm từ ngắn: nội dung hợp nhất>",
       "source_slide_index": <int>,
       "placeholders": [
         {
