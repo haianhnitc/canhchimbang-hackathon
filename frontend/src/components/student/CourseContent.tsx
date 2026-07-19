@@ -1,5 +1,7 @@
 import { ArrowRightOutlined, BookOutlined, CheckCircleFilled, CheckOutlined, CloseCircleFilled, DownOutlined, FilePptOutlined, FileTextOutlined, InfoOutlined, LockFilled, PlayCircleFilled, QuestionCircleOutlined, ReadOutlined, ReloadOutlined, TrophyOutlined } from "@ant-design/icons";
 import { useState } from "react";
+import { createQuizCoachFeedback } from "@/src/data/student/quizRecommendationMock";
+import type { QuizCoachFeedback } from "@/src/data/student/quizRecommendationMock";
 import type { Chapter as ChapterData } from "@/src/types/student";
 import type { LessonResponse, QuizQuestionResponse } from "@/src/types/teacher";
 import CourseIntroduction from "./CourseIntroduction";
@@ -25,6 +27,7 @@ interface CourseContentProps {
   onCompleteMaterial: (lessonIndex: number, sectionIndex: number) => void;
   onOpenMaterial: (lessonIndex: number, sectionIndex: number) => void;
   onCourseComplete: () => void;
+  onQuizFeedback: (feedback: QuizCoachFeedback | null) => void;
 }
 
 function EmptyMedia({ type }: { type: "video" | "slide" }) {
@@ -38,7 +41,7 @@ interface SavedQuizAttempt {
   submittedAt: string;
 }
 
-function QuizPractice({ questions, sectionId, userId }: { questions: QuizQuestionResponse[]; sectionId: string; userId?: string }) {
+function QuizPractice({ questions, sectionId, sectionTitle, userId, onFeedback }: { questions: QuizQuestionResponse[]; sectionId: string; sectionTitle: string; userId?: string; onFeedback: (feedback: QuizCoachFeedback | null) => void }) {
   const storageKey = `eduone-quiz-attempt:${userId ?? "guest"}:${sectionId}`;
   const [attempt, setAttempt] = useState<SavedQuizAttempt | null>(() => {
     if (typeof window === "undefined") return null;
@@ -63,12 +66,14 @@ function QuizPractice({ questions, sectionId, userId }: { questions: QuizQuestio
       // Vẫn hiển thị kết quả nếu trình duyệt chặn localStorage.
     }
     setAttempt(nextAttempt);
+    onFeedback(createQuizCoachFeedback(questions, answers, sectionTitle));
   };
 
   const resetQuiz = () => {
     window.localStorage.removeItem(storageKey);
     setAnswers({});
     setAttempt(null);
+    onFeedback(null);
   };
 
   return <div>
@@ -93,7 +98,7 @@ function QuizPractice({ questions, sectionId, userId }: { questions: QuizQuestio
   </div>;
 }
 
-function MaterialDetail({ lessons, userId, lessonIndex, sectionIndex, onComplete, onOpenMaterial, onCourseComplete }: { lessons: LessonResponse[]; userId?: string; lessonIndex: number; sectionIndex: number; onComplete: () => void; onOpenMaterial: (lessonIndex: number, sectionIndex: number) => void; onCourseComplete: () => void }) {
+function MaterialDetail({ lessons, userId, lessonIndex, sectionIndex, onComplete, onOpenMaterial, onCourseComplete, onQuizFeedback }: { lessons: LessonResponse[]; userId?: string; lessonIndex: number; sectionIndex: number; onComplete: () => void; onOpenMaterial: (lessonIndex: number, sectionIndex: number) => void; onCourseComplete: () => void; onQuizFeedback: (feedback: QuizCoachFeedback | null) => void }) {
   const lesson = lessons[lessonIndex];
   const material = lesson?.sections[sectionIndex];
   if (!lesson || !material) return null;
@@ -130,14 +135,14 @@ function MaterialDetail({ lessons, userId, lessonIndex, sectionIndex, onComplete
       <section className="material-field-card material-media-card video" id="material-video"><div className="material-field-heading"><span><PlayCircleFilled /></span><div><small>VIDEO</small><h2>Video bài giảng</h2></div></div>{material.videoUrl ? <video className="aspect-video w-full rounded-2xl bg-black shadow-lg" controls preload="metadata" src={material.videoUrl}>Trình duyệt không hỗ trợ phát video.</video> : <EmptyMedia type="video" />}</section>
       <section className="material-field-card material-media-card slide" id="material-slide"><div className="material-field-heading"><span><FilePptOutlined /></span><div><small>SLIDE</small><h2>Slide bài giảng</h2></div></div>{material.slideUrl ? <div className="space-y-3"><div className="overflow-hidden rounded-2xl border border-[#eadfcf] bg-[#fffaf2] shadow-[0_8px_20px_#9d6f2b12]"><iframe className="aspect-video w-full border-0 bg-white" src={`https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(material.slideUrl)}`} title={`Slide bài giảng: ${material.title}`} loading="lazy" allowFullScreen /></div><div className="flex flex-wrap items-center justify-between gap-3"><span className="text-[11px] leading-5 text-[#8992a3]">Bạn có thể xem và chuyển trang slide ngay tại đây.</span><a className="showcase-button showcase-button-secondary flex cursor-pointer items-center gap-2 text-xs font-bold" href={material.slideUrl} target="_blank" rel="noreferrer"><FilePptOutlined className="showcase-button-icon" />Mở / Tải Slide</a></div></div> : <EmptyMedia type="slide" />}</section>
     </div>
-    <section className="material-field-card" id="material-quiz"><div className="material-field-heading"><span><QuestionCircleOutlined /></span><div><small>QUIZ</small><h2>Làm bài ôn tập</h2></div></div>{material.quiz?.length ? <QuizPractice questions={material.quiz} sectionId={material.id} userId={userId} /> : <div className="material-empty"><span><QuestionCircleOutlined /></span><strong>Quiz đang được cập nhật</strong><p>Câu hỏi ôn tập sẽ xuất hiện tại đây khi giáo viên xuất bản.</p></div>}</section>
+    <section className="material-field-card" id="material-quiz"><div className="material-field-heading"><span><QuestionCircleOutlined /></span><div><small>QUIZ</small><h2>Làm bài ôn tập</h2></div></div>{material.quiz?.length ? <QuizPractice questions={material.quiz} sectionId={material.id} sectionTitle={material.title} userId={userId} onFeedback={onQuizFeedback} /> : <div className="material-empty"><span><QuestionCircleOutlined /></span><strong>Quiz đang được cập nhật</strong><p>Câu hỏi ôn tập sẽ xuất hiện tại đây khi giáo viên xuất bản.</p></div>}</section>
     <footer className="material-completion-bar"><div><CheckOutlined /><span><strong>Đã học xong tiêu mục này?</strong><small>Đánh dấu hoàn thành để mở khóa nội dung tiếp theo.</small></span></div><button className="showcase-button showcase-button-primary material-completion-button" type="button" onClick={completeAndContinue}>{hasNextSection || hasNextLesson ? "Hoàn thành và tiếp theo" : "Hoàn thành khóa học"} <ArrowRightOutlined className="showcase-button-icon" /></button></footer>
   </main>;
 }
 
-export default function CourseContent({ lessons, userId, selectedLesson, selectedMaterial, onCompleteIntroduction, onOpenSurvey, onCompleteMaterial, onOpenMaterial, onCourseComplete }: CourseContentProps) {
+export default function CourseContent({ lessons, userId, selectedLesson, selectedMaterial, onCompleteIntroduction, onOpenSurvey, onCompleteMaterial, onOpenMaterial, onCourseComplete, onQuizFeedback }: CourseContentProps) {
   if (selectedLesson === 0) return <CourseIntroduction onNext={() => { onCompleteIntroduction(); onOpenSurvey(); }} />;
-  if (selectedMaterial) return <MaterialDetail key={`${selectedMaterial.lessonIndex}-${selectedMaterial.sectionIndex}`} lessons={lessons} userId={userId} {...selectedMaterial} onComplete={() => onCompleteMaterial(selectedMaterial.lessonIndex, selectedMaterial.sectionIndex)} onOpenMaterial={onOpenMaterial} onCourseComplete={onCourseComplete} />;
+  if (selectedMaterial) return <MaterialDetail key={`${selectedMaterial.lessonIndex}-${selectedMaterial.sectionIndex}`} lessons={lessons} userId={userId} {...selectedMaterial} onComplete={() => onCompleteMaterial(selectedMaterial.lessonIndex, selectedMaterial.sectionIndex)} onOpenMaterial={onOpenMaterial} onCourseComplete={onCourseComplete} onQuizFeedback={onQuizFeedback} />;
 
   const chapters: ChapterData[] = lessons.map((lesson, index) => ({ tag: `Bài ${index + 1}`, title: lesson.title, items: lesson.sections.map(section => section.title), locked: index > 0 }));
 
