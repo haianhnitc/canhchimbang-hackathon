@@ -87,6 +87,17 @@ class SlideItem(BaseModel):
         return next((p for p in self.placeholders if p.key == key), None)
 
 
+class DeckStyle(BaseModel):
+    """
+    The planner LLM's interpretation of `style_prompt` into concrete, renderable
+    knobs.
+    """
+    decoration_level: str = Field(
+        default="full",
+        description="'full' keeps every decorative shape; 'minimal' strips shapes the manifest marks removable",
+    )
+
+
 class SlidePlan(BaseModel):
     """
     Output of POST /slides/plan and input of POST /slides/generate.
@@ -100,6 +111,7 @@ class SlidePlan(BaseModel):
     num_slides: int
     num_slide_sections: int
     slides: list[SlideItem] = Field(default_factory=list)
+    style: Optional[DeckStyle] = None
 
     @model_validator(mode="after")
     def _require_slides(self) -> "SlidePlan":
