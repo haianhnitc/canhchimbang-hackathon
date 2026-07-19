@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import json
 import random
+import re
 from pathlib import Path
 
 from src.core import LLMClient
@@ -26,10 +27,14 @@ from src.core.json_utils import call_with_retry
 
 PROMPTS_DIR = Path(__file__).parent / "prompts"
 
+_PHASE_0 = PROMPTS_DIR / "phase_0_domain.md"
 _PHASE_1 = PROMPTS_DIR / "phase_1_skeleton.md"
 _PHASE_2 = PROMPTS_DIR / "phase_2_question.md"
 _PHASE_3 = PROMPTS_DIR / "phase_3_explanation.md"
 _PHASE_4 = PROMPTS_DIR / "phase_4_verification.md"
+
+# How many times to re-generate Step 2 when the dangling-code guard trips.
+_CODE_GUARD_RETRIES = 1
 
 # Required fields that must be present in every item for each step
 _REQUIRED_FIELDS: dict[str, list[str]] = {
@@ -58,6 +63,86 @@ def _topics_to_bullets(topics_str: str) -> str:
     """
     parts = [t.strip() for t in topics_str.split(".") if t.strip()]
     return "\n".join(f"- {p}" for p in parts)
+
+
+# ── Phase 0: domain resolver (topic → subject-specific formatting guidance) ────
+
+def _resolve_domain_guidance(client: LLMClient, topic_bullets: str) -> str:
+    """
+    Turn the request's topics into a short subject-specific formatting note that
+    gets injected into the Step 1/Step 2 prompts (`{domain_guidance}`). Keeps the
+    phase prompts as generic format frameworks while adapting *how* questions are
+    presented per domain — e.g. for programming topics it prescribes embedding
+    short code inline in a narrative instead of a dangling "Xét đoạn ... sau:".
+    Best-effort: if the call fails, generation proceeds with no extra guidance.
+    """
+    prompt = _read_prompt(_PHASE_0).replace("{topics}", topic_bullets)
+    try:
+        return client.call(
+            system_prompt="Bạn chỉ trả về một đoạn hướng dẫn ngắn bằng tiếng Việt, không kèm gì khác.",
+            user_prompt=prompt,
+            max_tokens=512,
+        ).strip()
+    except Exception:
+        return ""
+
+
+# ── Step 2 dangling-code guard (2C) ───────────────────────────────────────────
+
+# A question that points at a code block sitting at the very end with nothing
+# after it (the exact "Xét đoạn chương trình sau:            " failure).
+_CODE_REF_TRAILING = re.compile(
+    r"(đoạn\s+(chương\s+trình|mã|code|lệnh)|chương\s+trình|đoạn\s+code)"
+    r"[^.\n]*?(sau|dưới\s+đây)\s*[:：]?\s*$",
+    re.IGNORECASE,
+)
+# A question that mentions a code block anywhere...
+_CODE_MENTION = re.compile(
+    r"đoạn\s+(chương\s+trình|mã|code|lệnh)|chương\s+trình\s+(sau|dưới\s+đây)",
+    re.IGNORECASE,
+)
+# ...but contains no code-like token at all (so the code is genuinely absent).
+_CODE_TOKEN = re.compile(
+    r"[=(){}\[\];`]|\b(print|input|for|while|if|else|def|return|import|range|len|int|str|float|bool|True|False)\b"
+)
+
+
+def _has_dangling_code_reference(text: str) -> bool:
+    t = (text or "").strip()
+    if not t:
+        return False
+    if _CODE_REF_TRAILING.search(t):
+        return True
+    return bool(_CODE_MENTION.search(t) and not _CODE_TOKEN.search(t))
+
+
+def _dangling_code_ids(questions: list[dict]) -> list:
+    return [q.get("id") for q in questions if _has_dangling_code_reference(q.get("question_text", ""))]
+
+
+def _generate_step2(client: LLMClient, prompt2: str) -> list[dict]:
+    """
+    Step 2 with a semantic safety net: if any generated question references a
+    code block that isn't actually present, re-generate with a targeted
+    correction (up to _CODE_GUARD_RETRIES). Never hard-fails — a soft content
+    issue shouldn't 500 the whole exam, so the last attempt is returned as-is.
+    """
+    step2 = call_with_retry(client, prompt2, "Step 2", _REQUIRED_FIELDS["Step 2"])
+    for _ in range(_CODE_GUARD_RETRIES):
+        bad = _dangling_code_ids(step2)
+        if not bad:
+            break
+        correction = (
+            "\n\n<correction>\n"
+            f"Các câu hỏi id {bad} đang tham chiếu tới một đoạn code/chương trình nhưng KHÔNG có "
+            "code kèm theo (ví dụ kết thúc bằng 'Xét đoạn chương trình sau:' rồi bỏ trống). "
+            "SINH LẠI TOÀN BỘ danh sách: với câu hỏi lập trình, nhúng đoạn code NGẮN (một câu lệnh) "
+            "TRỰC TIẾP vào lời kể tình huống (ví dụ: 'Bạn An dùng câu lệnh: name = input(\"Nhập tên: \") "
+            "...'), TUYỆT ĐỐI KHÔNG dùng khối 'Xét đoạn ... sau:' để trống.\n"
+            "</correction>"
+        )
+        step2 = call_with_retry(client, prompt2 + correction, "Step 2", _REQUIRED_FIELDS["Step 2"])
+    return step2
 
 
 # ── Step data-transform helpers ───────────────────────────────────────────────
@@ -207,11 +292,15 @@ def run_pipeline(
     client = client or LLMClient()
     topic_bullets = _topics_to_bullets(topics)
 
+    # ── Phase 0: derive subject-specific formatting guidance from the topics ───
+    domain_guidance = _resolve_domain_guidance(client, topic_bullets)
+
     # ── Step 1: Skeleton generation ───────────────────────────────────────────
     prompt1 = (
         _read_prompt(_PHASE_1)
         .replace("{total_questions}", str(num_questions))
         .replace("{topics}",  topic_bullets)
+        .replace("{domain_guidance}", domain_guidance)
         .replace("{easy}",    str(easy))
         .replace("{medium}",  str(medium))
         .replace("{hard}",    str(hard))
@@ -223,13 +312,14 @@ def run_pipeline(
     # Serialise Step 1 output as clean JSON (no fences) for the {matrix} placeholder
     skeleton_clean = json.dumps(step1, ensure_ascii=False, indent=2)
 
-    # ── Step 2: Question generation ───────────────────────────────────────────
+    # ── Step 2: Question generation (with dangling-code guard) ────────────────
     prompt2 = (
         _read_prompt(_PHASE_2)
         .replace("{matrix}", skeleton_clean)
         .replace("{additional_requirements}", additional_requirements)
+        .replace("{domain_guidance}", domain_guidance)
     )
-    step2 = call_with_retry(client, prompt2, "Step 2", _REQUIRED_FIELDS["Step 2"])
+    step2 = _generate_step2(client, prompt2)
 
     # ── Step 3: Explanation generation ────────────────────────────────────────
     step3_input = _filter_for_step3(step2)

@@ -10,6 +10,10 @@ Thực hiện tạo nội dung chi tiết dựa trên ma trận câu hỏi ở d
 {matrix}
 </matrix>
 
+<domain_guidance>
+{domain_guidance}
+</domain_guidance>
+
 <requirements>
 Với mỗi câu hỏi, bạn cần tạo chi tiết:
 - Trước tiên, xác định nếu câu hỏi có `additional_content` khác `None`:
@@ -17,6 +21,7 @@ Với mỗi câu hỏi, bạn cần tạo chi tiết:
     + Nếu `additional_content` là `table`: Tạo một bảng dữ liệu dưới dạng Markdown để làm ngữ cảnh cho câu hỏi. Markdown chỉ bao gồm bảng, không bao gồm bất kỳ văn bản nào khác. Bảng không được chứa đáp án đúng hoặc dữ kiện để suy ra đáp án đúng một cách dễ dàng. Đồng thời, nội dung câu hỏi cần tham chiếu đến dữ kiện có trong bảng. Ví dụ: "Dựa vào bảng dưới đây, ...".
 - Nội dung câu hỏi: Nội dung câu hỏi này sinh ra dựa trên một khía cạnh cụ thể của phần kiến thức tương ứng. Cách viết phải thật tự nhiên, giống như trong đề thi thật và sách giáo khoa. Lưu ý, nội dung câu hỏi không được chứa đáp án đúng hoặc dữ kiện để suy ra đáp án đúng một cách dễ dàng. 
 - Nội dung câu hỏi không được quá ngắn gọn, máy móc. BẮT BUỘC sinh các câu hỏi có nội dung phong phú, đa dạng, sáng tạo.
+- TUÂN THỦ <domain_guidance> ở trên về cách trình bày đặc thù môn học. Mỗi câu hỏi phải TỰ CHỨA đầy đủ dữ kiện trong `question_text` (không tham chiếu tới nội dung không có sẵn). Với câu hỏi lập trình: nhúng code NGẮN trực tiếp inline trong lời văn (TUYỆT ĐỐI KHÔNG viết "Xét đoạn chương trình sau:" rồi bỏ trống hoặc để code ở nơi khác), NHƯNG phải ĐA DẠNG cách hỏi giữa các câu — KHÔNG lặp cùng một khuôn (ví dụ "Bạn [tên] viết chương trình... cách viết nào đúng?") cho mọi câu; luân phiên các dạng dự đoán kết quả / tìm lỗi / chọn cú pháp / so sánh / áp dụng khái niệm.
 - Câu hỏi BẮT BUỘC ở dạng trắc nghiệm (`multiple_choice`): Cần sinh 4 đáp án lựa chọn. Mức độ khó của câu trả lời phải tương ứng với mức độ khó của câu hỏi. Câu hỏi càng khó, mức độ nhiễu càng cao. Trong nội dung đáp án không được giải thích vì sao câu trả lời lại đúng, nó phải đúng một cách tự nhiên.
 - Cung cấp đáp án đúng của câu hỏi: chỉ đưa ra nhãn của đáp án đúng (A/B/C/D).
 - Toàn bộ nội dung văn bản câu hỏi và các đáp án đúng phải là tiếng Việt.
