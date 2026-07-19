@@ -4,6 +4,17 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+# Project root (the `ai/` dir). Bundled asset paths are resolved against it so
+# they work regardless of the process's current working directory (a bare
+# relative path would otherwise be resolved against ffmpeg's inherited CWD).
+_PROJECT_ROOT: Path = Path(__file__).resolve().parents[1]
+
+
+def _resolve_asset(value: str) -> Path:
+    """Resolve a possibly-relative bundled-asset path against the project root."""
+    path = Path(value)
+    return path if path.is_absolute() else (_PROJECT_ROOT / path)
+
 # ── DeepSeek API ──────────────────────────────────────────────────────────────
 DEEPSEEK_API_KEY: str = os.getenv("DEEPSEEK_API_KEY", "")
 DEEPSEEK_BASE_URL: str = "https://api.deepseek.com"
@@ -63,7 +74,7 @@ VIDEO_REGEN_LIMIT: int = int(os.getenv("VIDEO_REGEN_LIMIT", "2"))
 # Background music mixed under the narration in the final concatenated video.
 # Looped/trimmed to match video length and kept quiet so it never competes
 # with the narration.
-BACKGROUND_MUSIC_PATH: Path = Path(
+BACKGROUND_MUSIC_PATH: Path = _resolve_asset(
     os.getenv("BACKGROUND_MUSIC_PATH", "artifacts/soundsurfer-podcast-297666.mp3")
 )
 BACKGROUND_MUSIC_VOLUME: float = float(os.getenv("BACKGROUND_MUSIC_VOLUME", "0.12"))
