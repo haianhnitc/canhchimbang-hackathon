@@ -1,4 +1,4 @@
-import { ArrowLeftOutlined, CheckCircleFilled, DeleteOutlined, QuestionCircleOutlined, ReloadOutlined, ThunderboltOutlined } from "@ant-design/icons";
+import { ArrowLeftOutlined, CheckCircleFilled, DeleteOutlined, ExclamationCircleFilled, LoadingOutlined, QuestionCircleOutlined, ReloadOutlined, ThunderboltOutlined } from "@ant-design/icons";
 import { Alert, Input, InputNumber, Modal, Progress, Switch, Tag } from "antd";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { API_BASE_URL } from "@/src/auth/AuthContext";
@@ -61,6 +61,7 @@ export default function SectionQuizCreator({ sectionId, sectionTitle, accessToke
   const [isGenerating, setIsGenerating] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -145,14 +146,14 @@ export default function SectionQuizCreator({ sectionId, sectionTitle, accessToke
 
   const deleteQuiz = async () => {
     setIsDeleting(true);
-    setError("");
+    setDeleteError("");
     try {
       await request<void>(`/sections/${sectionId}/questions`, { method: "DELETE" });
       setQuestions([]);
       onChanged([]);
       setIsDeleteOpen(false);
     } catch (caughtError) {
-      setError(caughtError instanceof Error ? caughtError.message : "Không thể xóa quiz.");
+      setDeleteError(caughtError instanceof Error ? caughtError.message : "Không thể xóa quiz.");
     } finally {
       setIsDeleting(false);
     }
@@ -190,11 +191,59 @@ export default function SectionQuizCreator({ sectionId, sectionTitle, accessToke
           {customDifficulty && <div className={`rounded-xl px-3 py-2 text-xs font-semibold ${easy + medium + hard === numQuestions ? "bg-[#eefbf6] text-[#2a9d73]" : "bg-[#fff1f3] text-[#d45778]"}`}>Tổng: {easy + medium + hard}/{numQuestions} câu</div>}
           <label className="block"><span className="mb-2 block text-sm font-semibold text-[#4d5870]">Yêu cầu thêm</span><Input.TextArea value={requirement} onChange={event => setRequirement(event.target.value)} placeholder="Ví dụ: Tập trung vào khái niệm Python cơ bản, câu hỏi ngắn gọn..." autoSize={{ minRows: 5, maxRows: 10 }} maxLength={1500} showCount /></label>
           <button className="showcase-button showcase-button-primary flex h-12 w-full cursor-pointer items-center justify-center gap-2 font-bold" type="button" onClick={() => void generateQuiz()}><ThunderboltOutlined className="showcase-button-icon" />{questions.length ? "Tạo lại Quiz" : "Tạo Quiz bằng AI"}</button>
-          {questions.length > 0 && <button className="showcase-button showcase-button-danger flex w-full cursor-pointer items-center justify-center gap-2 font-bold" type="button" onClick={() => setIsDeleteOpen(true)}><DeleteOutlined className="showcase-button-icon" />Xóa toàn bộ Quiz</button>}
+          {questions.length > 0 && <button className="showcase-button showcase-button-danger flex h-12 w-full cursor-pointer items-center justify-center gap-2 font-bold" type="button" onClick={() => { setDeleteError(""); setIsDeleteOpen(true); }}><DeleteOutlined className="showcase-button-icon" />Xóa toàn bộ Quiz</button>}
         </aside>
       </section>
 
-      <Modal title="Xóa toàn bộ Quiz" open={isDeleteOpen} okText="Xóa Quiz" cancelText="Hủy" okButtonProps={{ danger: true }} confirmLoading={isDeleting} onOk={() => void deleteQuiz()} onCancel={() => { if (!isDeleting) setIsDeleteOpen(false); }}><p className="text-sm leading-6 text-[#5f6b82]">Bạn có chắc muốn xóa tất cả <strong>{questions.length} câu hỏi</strong> của section “{sectionTitle}”? Thao tác này không thể hoàn tác.</p></Modal>
+      <Modal
+        open={isDeleteOpen}
+        title={null}
+        footer={null}
+        width={480}
+        centered
+        closable={!isDeleting}
+        maskClosable={!isDeleting}
+        keyboard={!isDeleting}
+        styles={{
+          container: { padding: 0, overflow: "hidden", borderRadius: 28, boxShadow: "0 30px 90px rgba(67, 48, 112, .26)" },
+          body: { padding: 0 },
+          mask: { backdropFilter: "blur(5px)", background: "rgba(41, 34, 63, .38)" },
+        }}
+        onCancel={() => {
+          if (isDeleting) return;
+          setIsDeleteOpen(false);
+          setDeleteError("");
+        }}
+      >
+        <div className="relative overflow-hidden bg-white px-6 pb-6 pt-7 sm:px-8 sm:pb-8">
+          <div className="pointer-events-none absolute -right-16 -top-20 size-56 rounded-full bg-[#ffdbe3] blur-3xl" aria-hidden="true" />
+          <div className="pointer-events-none absolute -left-20 bottom-[-100px] size-52 rounded-full bg-[#eee7ff] blur-3xl" aria-hidden="true" />
+
+          <div className="relative">
+            <span className="mb-5 grid size-16 place-items-center rounded-[22px] border border-[#ffd7df] bg-gradient-to-br from-[#fff2f5] to-[#ffe4ea] text-2xl text-[#d94564] shadow-[0_12px_28px_#d9456424]">
+              <ExclamationCircleFilled aria-hidden="true" />
+            </span>
+            <span className="text-[10px] font-extrabold tracking-[.16em] text-[#d94564]">XÁC NHẬN XOÁ</span>
+            <h3 className="mb-0 mt-1.5 text-2xl font-bold tracking-[-.03em] text-[#303b52]">Xóa toàn bộ Quiz?</h3>
+            <p className="mb-0 mt-3 text-sm leading-6 text-[#68748b]">Quiz của section <strong className="font-semibold text-[#3d4860]">“{sectionTitle}”</strong> sẽ bị xóa khỏi khóa học.</p>
+
+            <div className="mt-5 flex items-center gap-3 rounded-2xl border border-[#f1dbe0] bg-[#fff8f9] p-4">
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-[#d94564] shadow-[0_6px_18px_#b9425c16]"><DeleteOutlined /></span>
+              <span><strong className="block text-sm text-[#445068]">{questions.length} câu hỏi sẽ bị xóa</strong><small className="mt-0.5 block text-xs text-[#8a93a5]">Thao tác này không thể hoàn tác.</small></span>
+            </div>
+
+            {deleteError && <Alert className="mt-4" type="error" showIcon title={deleteError} />}
+
+            <div className="mt-6 grid grid-cols-2 gap-3">
+              <button className="showcase-button showcase-button-secondary flex h-12 cursor-pointer items-center justify-center font-bold disabled:cursor-not-allowed disabled:opacity-60" type="button" disabled={isDeleting} onClick={() => { setIsDeleteOpen(false); setDeleteError(""); }}>Giữ lại Quiz</button>
+              <button className="showcase-button showcase-button-danger flex h-12 cursor-pointer items-center justify-center gap-2 font-bold disabled:cursor-not-allowed disabled:opacity-60" type="button" disabled={isDeleting} onClick={() => void deleteQuiz()}>
+                {isDeleting ? <LoadingOutlined spin aria-hidden="true" /> : <DeleteOutlined className="showcase-button-icon" aria-hidden="true" />}
+                {isDeleting ? "Đang xóa..." : "Xóa Quiz"}
+              </button>
+            </div>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }

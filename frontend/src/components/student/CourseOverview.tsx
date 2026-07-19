@@ -1,7 +1,7 @@
-import { ArrowRightOutlined, BookOutlined, CheckOutlined, ClockCircleOutlined, DownOutlined, EditOutlined, FileTextOutlined, LockFilled, PieChartOutlined, ReadOutlined, RobotOutlined, SafetyCertificateOutlined, SearchOutlined, TrophyOutlined, VideoCameraOutlined } from "@ant-design/icons";
+import { ArrowRightOutlined, BookOutlined, CheckOutlined, DownOutlined, EditOutlined, FileTextOutlined, LockFilled, PieChartOutlined, ReadOutlined, RobotOutlined, SafetyCertificateOutlined, SearchOutlined, TrophyOutlined, VideoCameraOutlined } from "@ant-design/icons";
 import Image from "next/image";
 import { useState } from "react";
-import { learningOutcomes } from "@/src/data/student/mockData";
+import { readCoursePresentation } from "@/src/data/student/coursePresentationStorage";
 import type { LessonResponse } from "@/src/types/teacher";
 
 const outcomeIcons = [SafetyCertificateOutlined, SearchOutlined, VideoCameraOutlined, PieChartOutlined, RobotOutlined];
@@ -19,6 +19,7 @@ interface CourseOverviewProps {
 }
 
 export default function CourseOverview({ lessons, isLoading = false, error, onOpenIntroduction, onOpenSurvey, onOpenMaterial, introductionCompleted, completedGoals, completedMaterials }: CourseOverviewProps) {
+  const [presentation] = useState(readCoursePresentation);
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({ introduction: true, survey: true, "lesson-0": true });
   const toggleGroup = (group: string) => setOpenGroups(current => ({ ...current, [group]: !current[group] }));
   const isMaterialAvailable = (lessonIndex: number, sectionIndex: number) => {
@@ -45,7 +46,7 @@ export default function CourseOverview({ lessons, isLoading = false, error, onOp
     <main className="overview-panel">
       <section className="overview-hero">
         <div className="hero-copy">
-          <span className="ai-badge"><RobotOutlined aria-hidden="true" /> LỘ TRÌNH HỌC TẬP CÁ NHÂN</span><h1>2025 CS 101 - Nhập môn Khoa học Máy tính với Python</h1><p>Học tư duy máy tính, làm chủ Python và xây dựng dự án đầu tiên của bạn.</p>
+          <span className="ai-badge"><RobotOutlined aria-hidden="true" /> {presentation.home.badge}</span><h1>{presentation.home.title}</h1><p>{presentation.home.description}</p>
           <div className="course-stats"><div><span>Bài học</span><b>{lessons.length || "—"}</b></div><div><span>Tiêu mục</span><b>{totalSections || "—"}</b></div><div><span>Tiến độ</span><b>{progress}%</b></div></div>
           <div className="hero-progress"><div><span>Tiến độ toàn khóa</span><strong>{completedCount}/{totalProgressItems} nội dung</strong></div><div className="hero-progress-track"><span style={{ width: `${progress}%` }} /></div></div>
           <div className="continue-bar"><button className="showcase-button showcase-button-primary" type="button" disabled={isLoading || !lessons.length && introductionCompleted && completedGoals.survey} onClick={continueLearning}>Tiếp tục học <ArrowRightOutlined className="showcase-button-icon !text-white" aria-hidden="true" /></button><span><small>BƯỚC TIẾP THEO</small><b>{isLoading ? "Đang đồng bộ nội dung..." : nextTitle}</b></span></div>
@@ -63,7 +64,7 @@ export default function CourseOverview({ lessons, isLoading = false, error, onOp
       <section className="intro-section">
         <div className="section-heading"><div><span><EditOutlined aria-hidden="true" /></span><div><small>MỤC TIÊU KHÓA HỌC</small><h2>Bạn sẽ học được gì?</h2></div></div><p>Kiến thức và kỹ năng đạt được sau khi hoàn thành CS101.</p></div>
         {error && <div className="mb-5 rounded-2xl border border-[#f2d5dc] bg-[#fff5f7] px-4 py-3 text-sm text-[#c84a64]">{error}</div>}
-        <div className="outcome-grid">{learningOutcomes.map((text, index) => { const OutcomeIcon = outcomeIcons[index]; return <article key={text}><div className={`outcome-icon c${index}`}><OutcomeIcon aria-hidden="true" /></div><p>{text}</p></article>; })}</div>
+        <div className="outcome-grid">{presentation.home.learningOutcomes.map((text, index) => { const OutcomeIcon = outcomeIcons[index % outcomeIcons.length]; return <article key={`${text}-${index}`}><div className={`outcome-icon c${index % outcomeIcons.length}`}><OutcomeIcon aria-hidden="true" /></div><p>{text}</p></article>; })}</div>
         <section className="home-curriculum" aria-labelledby="home-curriculum-title">
           <div className="home-curriculum-heading"><div><span><BookOutlined aria-hidden="true" /></span><div><small>LỘ TRÌNH HỌC TẬP</small><h2 id="home-curriculum-title">Nội dung khóa học</h2></div></div><p>{isLoading ? "Đang đồng bộ..." : `${lessons.length} bài học · ${lessons.reduce((total, lesson) => total + lesson.sections.length, 0)} tiêu mục`}</p></div>
           <div className="home-curriculum-quick-links">
