@@ -384,10 +384,47 @@ def _delete_slide(prs: Presentation, index: int) -> None:
 
 # ── Decorations (DeckStyle.decoration_level) ──────────────────────────────────
 
+def _rects_overlap(a: tuple[float, float, float, float], b: tuple[float, float, float, float]) -> bool:
+    return a[0] < b[2] and a[2] > b[0] and a[1] < b[3] and a[3] > b[1]
+
+
+def _shape_rect(shape: BaseShape) -> Optional[tuple[float, float, float, float]]:
+    if shape.left is None or shape.top is None or shape.width is None or shape.height is None:
+        return None
+    left, top = Emu(shape.left).inches, Emu(shape.top).inches
+    return (left, top, left + Emu(shape.width).inches, top + Emu(shape.height).inches)
+
+
+def _placeholder_nominal_rects(slide: Slide, layout: LayoutManifest) -> list[tuple[float, float, float, float]]:
+    """
+    The original (pre-fill) box of every placeholder on the slide. A decoration
+    overlapping one of these is that text's backdrop/frame — the object the
+    template designed the text's color to contrast against (a dark circle under
+    a white number, a panel under a title). Removing it would drop the text onto
+    a mismatched background and break the contrast the template guaranteed, so
+    such decorations must survive every removal path.
+    """
+    rects: list[tuple[float, float, float, float]] = []
+    for spec in layout.placeholders:
+        try:
+            shape = find_shape(slide.shapes, spec.shape_path)
+        except ValueError:
+            continue
+        rect = _shape_rect(shape)
+        if rect is not None:
+            rects.append(rect)
+    return rects
+
+
 def _apply_decoration_level(slide: Slide, layout: LayoutManifest, decoration_level: str) -> None:
-    """Strip shapes the manifest marks removable when the style asks for 'minimal'."""
+    """
+    Strip free-floating removable decorations for a 'minimal' look — but keep any
+    decoration that backs a placeholder (its contrast frame/panel); a lighter
+    look must not make text unreadable.
+    """
     if decoration_level != "minimal":
         return
+    nominal_rects = _placeholder_nominal_rects(slide, layout)
     for deco in layout.decorations:
         if not deco.removable:
             continue
@@ -395,11 +432,10 @@ def _apply_decoration_level(slide: Slide, layout: LayoutManifest, decoration_lev
             shape = find_shape(slide.shapes, [deco.shape_name])
         except ValueError:
             continue
+        deco_rect = _shape_rect(shape)
+        if deco_rect is not None and any(_rects_overlap(r, deco_rect) for r in nominal_rects):
+            continue  # backdrop that guarantees a placeholder's contrast — keep it
         shape._element.getparent().remove(shape._element)
-
-
-def _rects_overlap(a: tuple[float, float, float, float], b: tuple[float, float, float, float]) -> bool:
-    return a[0] < b[2] and a[2] > b[0] and a[1] < b[3] and a[3] > b[1]
 
 
 def _resolve_overlaps(
@@ -408,14 +444,16 @@ def _resolve_overlaps(
     occupied: dict[tuple[str, ...], tuple[float, float]],
 ) -> None:
     """
-    Compare each placeholder's ACTUAL rendered extent (from sync_paragraphs —
-    which can exceed the shape's nominal box when content doesn't fit even at
-    the minimum font) against the live position of every decoration the
-    manifest flagged for this layout, and remove any *removable* decoration
-    the content genuinely reaches into. Unlike DeckStyle.decoration_level
-    (a blanket style choice), this only touches a decoration when this
-    specific slide's content collides with it — so most slides keep every
-    decoration, and only the ones a long answer actually ran into disappear.
+    Only removes a decoration a placeholder's text OVERFLOWED into — never a
+    decoration the text was designed to sit inside. The distinction is purely
+    geometric: a decoration that already overlaps a placeholder's NOMINAL box
+    is that text's intended frame/backdrop (the circle behind a number badge,
+    the panel around a title) and is always kept; a decoration reached only by
+    the text's grown EXTENT (which can exceed the nominal box when content
+    doesn't fit even at the minimum font), and that the nominal box does NOT
+    touch, is something the overgrown text ran into and is removed if
+    removable. So most slides keep every decoration; only a decoration a long
+    answer genuinely spilled onto disappears.
 
     A collision against a *non-removable* decoration (background frame,
     structural furniture) can't be auto-fixed by deleting it — that's a
@@ -425,7 +463,8 @@ def _resolve_overlaps(
     if not layout.decorations:
         return
 
-    placeholder_rects: list[tuple[float, float, float, float]] = []
+    nominal_rects: list[tuple[float, float, float, float]] = []
+    extent_rects: list[tuple[float, float, float, float]] = []
     for spec in layout.placeholders:
         extent = occupied.get(tuple(spec.shape_path))
         if extent is None:
@@ -437,10 +476,13 @@ def _resolve_overlaps(
         if shape.left is None or shape.top is None:
             continue
         left, top = Emu(shape.left).inches, Emu(shape.top).inches
+        nominal_rects.append(
+            (left, top, left + Emu(shape.width).inches, top + Emu(shape.height).inches)
+        )
         width_in, height_in = extent
-        placeholder_rects.append((left, top, left + width_in, top + height_in))
+        extent_rects.append((left, top, left + width_in, top + height_in))
 
-    if not placeholder_rects:
+    if not extent_rects:
         return
 
     for deco in layout.decorations:
@@ -455,7 +497,11 @@ def _resolve_overlaps(
             d_left, d_top,
             d_left + Emu(deco_shape.width).inches, d_top + Emu(deco_shape.height).inches,
         )
-        colliding = any(_rects_overlap(r, d_rect) for r in placeholder_rects)
+        # A decoration the text was designed to sit inside (already overlaps the
+        # nominal box) is that text's frame/backdrop — never remove it.
+        if any(_rects_overlap(r, d_rect) for r in nominal_rects):
+            continue
+        colliding = any(_rects_overlap(r, d_rect) for r in extent_rects)
         if not colliding:
             continue
         if deco.removable:

@@ -59,6 +59,14 @@ def _build_prompt(request: GenerateSlideRequest, manifest: TemplateManifest) -> 
 SECTION_HEADER_LAYOUT_ID = "section_header"
 MIN_SLIDES_PER_SECTION = 4
 
+# LLMs count characters imprecisely, so content routinely lands a few chars over
+# max_chars (e.g. 46 vs 44) and would otherwise hard-fail the whole plan. The
+# manifest's max_chars is already only ~70% of the box's physical capacity
+# (manifest_writer._CAPACITY_SAFETY_MARGIN) and the renderer shrinks text to fit,
+# so a small overflow still renders cleanly — accept up to this tolerance instead
+# of rejecting content that would look fine.
+MAX_CHARS_TOLERANCE = 1.15
+
 
 # ── Step 4: Validator ─────────────────────────────────────────────────────────
 
@@ -108,10 +116,11 @@ def validate_plan(
             if spec is None:
                 continue
             joined_len = sum(len(line) for line in ph.content) + max(0, len(ph.content) - 1)
-            if joined_len > spec.max_chars:
+            allowed = int(spec.max_chars * MAX_CHARS_TOLERANCE)
+            if joined_len > allowed:
                 errors.append(
                     f"Slide {i} ({slide.layout_id}): placeholder '{ph.key}' is {joined_len} "
-                    f"chars, exceeds max_chars={spec.max_chars}"
+                    f"chars, exceeds the {allowed}-char limit (max_chars={spec.max_chars} + tolerance)"
                 )
 
     return errors

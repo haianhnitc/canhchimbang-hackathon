@@ -96,7 +96,7 @@
     },
     "content_bullets": {
       "layout_id": "content_bullets",
-      "description": "Slide with a question, step-by-step instructions, and numbered bullet items.",
+      "description": "Slide with a question, a short intro, and 3 fixed numbered bullet lines (one short phrase each).",
       "source_slide_index": 6,
       "placeholders": [
         {
@@ -127,20 +127,28 @@
           "repeat_slots": null
         },
         {
-          "key": "bullet_items",
+          "key": "bullet_1",
           "shape_path": [
             "TextBox 34"
           ],
-          "max_chars": 20,
-          "role": null,
-          "repeat_slots": {
-            "slot_shape_names": [
-              "TextBox 34",
-              "TextBox 35",
-              "TextBox 36"
-            ],
-            "renumber": true
-          }
+          "max_chars": 50,
+          "role": "title"
+        },
+        {
+          "key": "bullet_2",
+          "shape_path": [
+            "TextBox 35"
+          ],
+          "max_chars": 50,
+          "role": "title"
+        },
+        {
+          "key": "bullet_3",
+          "shape_path": [
+            "TextBox 36"
+          ],
+          "max_chars": 50,
+          "role": "title"
         }
       ],
       "decorations": [
