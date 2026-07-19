@@ -10,6 +10,10 @@ Tạo {total_questions} câu hỏi. Mỗi câu hỏi dựa trên ngẫu nhiên m
 {topics}
 </topics>
 
+<domain_guidance>
+{domain_guidance}
+</domain_guidance>
+
 <requirements>
 Với mỗi câu hỏi, bạn cần xác định:
 - Chủ đề, lĩnh vực chính của câu hỏi lấy ngẫu nhiên trong danh sách <topics>
