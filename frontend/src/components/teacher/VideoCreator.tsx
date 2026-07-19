@@ -56,7 +56,6 @@ export default function VideoCreator({ sectionId, sectionTitle, accessToken, onB
   const isMounted = useRef(true);
   const [durationMinutes, setDurationMinutes] = useState(2);
   const [requirement, setRequirement] = useState("");
-  const [voice, setVoice] = useState("");
   const [plan, setPlan] = useState<VideoPlanResponse | null>(null);
   const [video, setVideo] = useState<GeneratedVideo | null>(null);
   const [activeSegment, setActiveSegment] = useState(0);
@@ -164,7 +163,7 @@ export default function VideoCreator({ sectionId, sectionTitle, accessToken, onB
       const payload = {
         sectionId,
         segments: plan.segments,
-        voice: voice.trim() || null,
+        voice: null,
       };
       logVideoApi("POST /video-generation/generate - request", { payload });
       const response = await fetch(`${API_BASE_URL}/video-generation/generate`, {
@@ -323,7 +322,6 @@ export default function VideoCreator({ sectionId, sectionTitle, accessToken, onB
               <div className="px-2 pb-2"><Slider min={1} max={4} step={1} marks={{ 1: "1 phút", 2: "2 phút", 3: "3 phút", 4: "4 phút" }} value={durationMinutes} onChange={setDurationMinutes} /></div>
             </div>
             <label className="block"><span className="mb-2 block text-sm font-semibold text-[#3f4b63]">Phong cách và yêu cầu <span className="font-normal text-[#929bad]">(không bắt buộc)</span></span><Input.TextArea value={requirement} onChange={event => setRequirement(event.target.value)} placeholder="Ví dụ: Giải thích sinh động, dùng ví dụ thực tế, hình ảnh tối giản và phù hợp với học sinh..." autoSize={{ minRows: 6, maxRows: 10 }} maxLength={2000} showCount /></label>
-            <label className="block"><span className="mb-2 flex items-center gap-2 text-sm font-semibold text-[#3f4b63]"><SoundOutlined className="text-[var(--purple)]" />Giọng đọc <span className="font-normal text-[#929bad]">(không bắt buộc)</span></span><Input size="large" value={voice} onChange={event => setVoice(event.target.value)} placeholder="Để trống để dùng giọng đọc mặc định" /><span className="mt-2 block text-xs text-[#929bad]">Có thể nhập mã giọng, ví dụ: vi-VN-HoaiMyNeural.</span></label>
             <button className="showcase-button showcase-button-primary flex h-12 w-full cursor-pointer items-center justify-center gap-2 font-bold" type="button" onClick={() => void planVideo()}><PlayCircleOutlined className="showcase-button-icon" />Tạo kịch bản video</button>
           </div>
         </section>
@@ -333,7 +331,7 @@ export default function VideoCreator({ sectionId, sectionTitle, accessToken, onB
           <h4 className="mb-0 mt-5 text-lg font-semibold">Quy trình tạo video</h4>
           <p className="mt-2 text-xs leading-5 text-white/70">Bạn luôn được duyệt nội dung trước khi hệ thống bắt đầu render.</p>
           <div className="mt-6 space-y-5">{[{ step: "01", title: "AI lập kịch bản", text: "Phân tích bài học và chia nội dung thành từng cảnh." }, { step: "02", title: "Bạn kiểm duyệt", text: "Sửa lời đọc, hình ảnh và thời lượng cho từng cảnh." }, { step: "03", title: "Render video", text: "Dựng hình, lồng tiếng và lưu video vào tiêu mục." }].map(item => <div className="flex gap-3" key={item.step}><span className="grid size-8 shrink-0 place-items-center rounded-xl bg-white/15 text-[10px] font-bold">{item.step}</span><div><strong className="block text-sm">{item.title}</strong><span className="mt-1 block text-xs leading-5 text-white/70">{item.text}</span></div></div>)}</div>
-          <div className="mt-7 rounded-2xl border border-white/15 bg-white/10 p-4"><span className="text-[10px] font-bold uppercase tracking-[.16em] text-white/60">Thiết lập hiện tại</span><div className="mt-3 flex items-center justify-between text-xs"><span>Thời lượng</span><strong>{durationMinutes} phút</strong></div><div className="mt-2 flex items-center justify-between text-xs"><span>Giọng đọc</span><strong>{voice.trim() ? "Tùy chỉnh" : "Mặc định"}</strong></div></div>
+          <div className="mt-7 rounded-2xl border border-white/15 bg-white/10 p-4"><span className="text-[10px] font-bold uppercase tracking-[.16em] text-white/60">Thiết lập hiện tại</span><div className="mt-3 flex items-center justify-between text-xs"><span>Thời lượng</span><strong>{durationMinutes} phút</strong></div></div>
         </aside>
       </div>
     </div>
