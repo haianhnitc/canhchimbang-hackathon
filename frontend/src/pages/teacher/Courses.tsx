@@ -1,9 +1,11 @@
-import { ArrowLeftOutlined, BookOutlined, CheckCircleFilled, FilePptOutlined, FileTextOutlined, PlusOutlined, QuestionCircleOutlined, ReadOutlined, RightOutlined, VideoCameraOutlined } from "@ant-design/icons";
+import { ArrowLeftOutlined, BookOutlined, BulbOutlined, CalendarOutlined, CheckCircleFilled, DeleteOutlined, FilePptOutlined, FileTextOutlined, LinkOutlined, PlusOutlined, QuestionCircleOutlined, ReadOutlined, RightOutlined, SaveOutlined, TrophyOutlined, VideoCameraOutlined } from "@ant-design/icons";
 import { Alert, Input, Modal } from "antd";
 import Head from "next/head";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { API_BASE_URL, useAuth } from "@/src/auth/AuthContext";
+import { readCoursePresentation, saveCoursePresentation } from "@/src/data/student/coursePresentationStorage";
+import type { CoursePresentation } from "@/src/data/student/coursePresentationStorage";
 import SlideCreator from "@/src/components/teacher/SlideCreator";
 import type { GeneratedSlide } from "@/src/components/teacher/SlideCreator";
 import TeacherCourseSidebar from "@/src/components/teacher/TeacherCourseSidebar";
@@ -148,6 +150,8 @@ export default function TeacherCoursesPage() {
   const [deleteTarget, setDeleteTarget] = useState<DeleteOutlineTarget | null>(null);
   const [isDeletingOutline, setIsDeletingOutline] = useState(false);
   const [deleteOutlineError, setDeleteOutlineError] = useState("");
+  const [coursePresentation, setCoursePresentation] = useState(readCoursePresentation);
+  const [presentationSaveStatus, setPresentationSaveStatus] = useState<"idle" | "saved" | "error">("idle");
 
   useEffect(() => {
     if (isAuthLoading) return;
@@ -246,6 +250,37 @@ export default function TeacherCoursesPage() {
 
   const renameSection = (section: "home" | "live" | "content", title: string) => {
     setSectionLabels(current => ({ ...current, [section]: title }));
+  };
+
+  const updatePresentation = (update: (current: CoursePresentation) => CoursePresentation) => {
+    setCoursePresentation(update);
+    setPresentationSaveStatus("idle");
+  };
+
+  const updateLearningOutcome = (index: number, value: string) => {
+    updatePresentation(current => ({
+      ...current,
+      home: { ...current.home, learningOutcomes: current.home.learningOutcomes.map((outcome, outcomeIndex) => outcomeIndex === index ? value : outcome) },
+    }));
+  };
+
+  const updateLiveRequirement = (index: number, value: string) => {
+    updatePresentation(current => ({
+      ...current,
+      live: { ...current.live, requirements: current.live.requirements.map((requirement, requirementIndex) => requirementIndex === index ? value : requirement) },
+    }));
+  };
+
+  const updateLiveSession = (id: string, field: "title" | "date" | "videoUrl" | "quizUrl", value: string) => {
+    updatePresentation(current => ({
+      ...current,
+      live: { ...current.live, sessions: current.live.sessions.map(session => session.id === id ? { ...session, [field]: value } : session) },
+    }));
+  };
+
+  const savePresentation = () => {
+    const isSaved = saveCoursePresentation(coursePresentation);
+    setPresentationSaveStatus(isSaved ? "saved" : "error");
   };
 
   const openCreateLesson = () => {
@@ -508,30 +543,86 @@ export default function TeacherCoursesPage() {
           <div className="sticky top-0 z-10 flex min-h-[72px] items-center justify-between border-b border-white/80 bg-white/70 px-7 backdrop-blur-xl">
             <div className="flex items-center gap-3">
               <Link className="grid size-10 place-items-center rounded-xl border border-[#e2ddf0] bg-white text-[#59657c] transition hover:border-[#cbbcff] hover:text-[var(--purple)]" href="/teacher/Dashboard" aria-label="Quay lại dashboard"><ArrowLeftOutlined /></Link>
-              <div><p className="m-0 text-xs font-semibold text-[var(--purple)]">TRÌNH BIÊN TẬP KHÓA HỌC</p><h1 className="m-0 mt-1 text-lg font-semibold text-[#28324a]">2025 CS 101 - Nhập môn Khoa học Máy tính với Python</h1></div>
+              <div><p className="m-0 text-xs font-semibold text-[var(--purple)]">TRÌNH BIÊN TẬP KHÓA HỌC</p><h1 className="m-0 mt-1 text-lg font-semibold text-[#28324a]">{coursePresentation.home.title}</h1></div>
             </div>
             <span className="flex items-center gap-2 rounded-full bg-[#effcf7] px-3 py-1.5 text-xs font-semibold text-[#2a9d73]"><CheckCircleFilled /> Đã lưu bản nháp</span>
           </div>
 
           <div className="p-7 max-[760px]:p-4">
             {selectedSection === "home" && (
-              <section className="mx-auto max-w-4xl">
-                <div className="mb-7"><span className="text-xs font-bold tracking-wider text-[var(--purple)]">{sectionLabels.home.toUpperCase()}</span><h2 className="mt-2 text-2xl font-semibold text-[#28324a]">Chỉnh sửa trang giới thiệu khóa học</h2><p className="mt-2 text-sm text-[#748099]">Thông tin này sẽ xuất hiện ở trang tổng quan mà học sinh nhìn thấy.</p></div>
-                <div className="space-y-5 rounded-3xl border border-white bg-white/80 p-6 shadow-[0_16px_45px_#5b4e8310]">
-                  <label className="block"><span className="mb-2 block text-sm font-semibold text-[#4d5870]">Tên khóa học</span><Input size="large" defaultValue="2025 CS 101 - Nhập môn Khoa học Máy tính với Python" /></label>
-                  <label className="block"><span className="mb-2 block text-sm font-semibold text-[#4d5870]">Mô tả khóa học</span><Input.TextArea rows={5} defaultValue="Giúp học sinh hiểu cơ bản về Khoa học Máy tính và ứng dụng Python trong thực tế." /></label>
-                  <div className="grid gap-4 sm:grid-cols-2"><label><span className="mb-2 block text-sm font-semibold text-[#4d5870]">Thời lượng</span><Input size="large" defaultValue="4 tuần" /></label><label><span className="mb-2 block text-sm font-semibold text-[#4d5870]">Số bài học</span><Input size="large" defaultValue="5 bài học" /></label></div>
+              <section className="mx-auto max-w-6xl">
+                <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+                  <div><span className="text-xs font-bold tracking-wider text-[var(--purple)]">{sectionLabels.home.toUpperCase()}</span><h2 className="mt-2 text-2xl font-semibold text-[#28324a]">Thiết kế trang chủ khóa học</h2><p className="mt-2 text-sm text-[#748099]">Các trường dưới đây khớp trực tiếp với phần hero và mục tiêu học tập học sinh nhìn thấy.</p></div>
+                  <button className="showcase-button showcase-button-primary flex cursor-pointer items-center gap-2 font-bold" type="button" onClick={savePresentation}><SaveOutlined className="showcase-button-icon" />Lưu trang chủ</button>
+                </div>
+
+                {presentationSaveStatus === "saved" && <Alert className="mb-5" type="success" showIcon title="Đã lưu. Trang học sinh sẽ sử dụng nội dung mới." />}
+                {presentationSaveStatus === "error" && <Alert className="mb-5" type="error" showIcon title="Không thể lưu nội dung trên thiết bị này." />}
+
+                <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+                  <div className="space-y-5">
+                    <div className="overflow-hidden rounded-3xl border border-[#e1daf8] bg-white/90 shadow-[0_18px_50px_#5b4e8310]">
+                      <div className="flex items-center gap-3 border-b border-[#ebe7f6] bg-gradient-to-r from-[#f5f1ff] via-white to-[#eefcff] px-6 py-5"><span className="grid size-11 place-items-center rounded-2xl bg-gradient-to-br from-[#7657e6] to-[#55bad8] text-lg text-white shadow-lg"><BookOutlined /></span><div><span className="text-[10px] font-bold tracking-[.15em] text-[var(--purple)]">HERO KHÓA HỌC</span><h3 className="mb-0 mt-1 text-base font-semibold text-[#354159]">Thông điệp chào mừng</h3></div></div>
+                      <div className="space-y-5 p-6">
+                        <label className="block"><span className="mb-2 block text-sm font-semibold text-[#4d5870]">Nhãn nổi bật</span><Input size="large" value={coursePresentation.home.badge} maxLength={60} showCount onChange={event => updatePresentation(current => ({ ...current, home: { ...current.home, badge: event.target.value } }))} placeholder="Ví dụ: Lộ trình học tập cá nhân" /></label>
+                        <label className="block"><span className="mb-2 block text-sm font-semibold text-[#4d5870]">Tên khóa học <span className="text-[#e4588b]">*</span></span><Input size="large" value={coursePresentation.home.title} maxLength={150} showCount onChange={event => updatePresentation(current => ({ ...current, home: { ...current.home, title: event.target.value } }))} /></label>
+                        <label className="block"><span className="mb-2 block text-sm font-semibold text-[#4d5870]">Mô tả ngắn <span className="text-[#e4588b]">*</span></span><Input.TextArea rows={3} value={coursePresentation.home.description} maxLength={260} showCount onChange={event => updatePresentation(current => ({ ...current, home: { ...current.home, description: event.target.value } }))} placeholder="Mô tả giá trị chính học sinh nhận được..." /></label>
+                      </div>
+                    </div>
+
+                    <div className="rounded-3xl border border-[#e1daf8] bg-white/90 p-6 shadow-[0_18px_50px_#5b4e8310]">
+                      <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-3"><span className="grid size-11 place-items-center rounded-2xl bg-[#eefbf8] text-lg text-[#26a88c]"><TrophyOutlined /></span><div><span className="text-[10px] font-bold tracking-[.15em] text-[#26977f]">MỤC TIÊU KHÓA HỌC</span><h3 className="mb-0 mt-1 text-base font-semibold text-[#354159]">Học sinh sẽ học được gì?</h3></div></div><span className="rounded-full bg-[#f4f1fb] px-3 py-1 text-xs font-semibold text-[#796d91]">{coursePresentation.home.learningOutcomes.length}/5 mục tiêu</span></div>
+                      <div className="space-y-3">
+                        {coursePresentation.home.learningOutcomes.map((outcome, index) => <div className="flex items-start gap-3 rounded-2xl border border-[#ece7f6] bg-[#fbfaff] p-3" key={index}><span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white text-xs font-bold text-[var(--purple)] shadow-sm">{index + 1}</span><Input.TextArea className="flex-1" autoSize={{ minRows: 1, maxRows: 3 }} value={outcome} maxLength={180} onChange={event => updateLearningOutcome(index, event.target.value)} /><button className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-xl border-0 bg-transparent text-[#d85b75] transition hover:bg-[#fff0f3] disabled:cursor-not-allowed disabled:opacity-40" type="button" aria-label={`Xóa mục tiêu ${index + 1}`} disabled={coursePresentation.home.learningOutcomes.length === 1} onClick={() => updatePresentation(current => ({ ...current, home: { ...current.home, learningOutcomes: current.home.learningOutcomes.filter((_, outcomeIndex) => outcomeIndex !== index) } }))}><DeleteOutlined /></button></div>)}
+                      </div>
+                      {coursePresentation.home.learningOutcomes.length < 5 && <button className="showcase-button showcase-button-secondary mt-4 flex w-full cursor-pointer items-center justify-center gap-2 font-bold" type="button" onClick={() => updatePresentation(current => ({ ...current, home: { ...current.home, learningOutcomes: [...current.home.learningOutcomes, ""] } }))}><PlusOutlined className="showcase-button-icon" />Thêm mục tiêu học tập</button>}
+                    </div>
+                  </div>
+
+                  <aside className="sticky top-24 overflow-hidden rounded-3xl border border-[#ddd3ff] bg-gradient-to-br from-[#f7f3ff] via-white to-[#eafcff] p-5 shadow-[0_20px_55px_#5b4e8315]">
+                    <div className="mb-5 flex items-center justify-between"><span className="text-[10px] font-bold tracking-[.15em] text-[var(--purple)]">XEM TRƯỚC HỌC SINH</span><span className="size-2 rounded-full bg-[#45c69b] shadow-[0_0_0_4px_#45c69b22]" /></div>
+                    <span className="inline-flex max-w-full items-center gap-2 rounded-lg border border-[#d8caff] bg-white/80 px-3 py-2 text-[9px] font-bold text-[#7548eb]"><BulbOutlined /> <span className="truncate">{coursePresentation.home.badge || "Nhãn nổi bật"}</span></span>
+                    <h3 className="mt-5 text-2xl font-bold leading-tight tracking-[-.04em] text-[#303b52]">{coursePresentation.home.title || "Tên khóa học"}</h3>
+                    <p className="mt-4 text-sm leading-6 text-[#69758b]">{coursePresentation.home.description || "Mô tả ngắn sẽ hiển thị tại đây."}</p>
+                    <div className="mt-6 grid grid-cols-3 gap-2 border-t border-[#e5e0ef] pt-5 text-center"><span><small className="block text-[9px] text-[#8a94a7]">BÀI HỌC</small><strong className="mt-1 block text-sm text-[var(--purple)]">{outline.length || "—"}</strong></span><span><small className="block text-[9px] text-[#8a94a7]">TIÊU MỤC</small><strong className="mt-1 block text-sm text-[var(--purple)]">{outline.reduce((total, lesson) => total + lesson.children.length, 0) || "—"}</strong></span><span><small className="block text-[9px] text-[#8a94a7]">MỤC TIÊU</small><strong className="mt-1 block text-sm text-[var(--purple)]">{coursePresentation.home.learningOutcomes.length}</strong></span></div>
+                  </aside>
                 </div>
               </section>
             )}
 
             {selectedSection === "live" && (
-              <section className="mx-auto max-w-4xl">
-                <div className="mb-7"><span className="text-xs font-bold tracking-wider text-[var(--purple)]">{sectionLabels.live.toUpperCase()}</span><h2 className="mt-2 text-2xl font-semibold text-[#28324a]">Thiết lập phiên học trực tuyến</h2><p className="mt-2 text-sm text-[#748099]">Cấu hình đường dẫn và lịch Office Hours cho học sinh.</p></div>
-                <div className="grid gap-5 rounded-3xl border border-white bg-white/80 p-6 shadow-[0_16px_45px_#5b4e8310] sm:grid-cols-2">
-                  <label className="sm:col-span-2"><span className="mb-2 block text-sm font-semibold text-[#4d5870]">Đường dẫn phòng học</span><Input size="large" placeholder="https://meet.google.com/..." /></label>
-                  <label><span className="mb-2 block text-sm font-semibold text-[#4d5870]">Ngày tổ chức</span><Input size="large" type="date" /></label>
-                  <label><span className="mb-2 block text-sm font-semibold text-[#4d5870]">Thời gian</span><Input size="large" type="time" /></label>
+              <section className="mx-auto max-w-6xl">
+                <div className="mb-7 flex flex-wrap items-end justify-between gap-4"><div><span className="text-xs font-bold tracking-wider text-[var(--purple)]">{sectionLabels.live.toUpperCase()}</span><h2 className="mt-2 text-2xl font-semibold text-[#28324a]">Quản lý phiên học trực tuyến</h2><p className="mt-2 text-sm text-[#748099]">Tạo đúng các thẻ Office Hours, video và quiz được hiển thị phía học sinh.</p></div><button className="showcase-button showcase-button-primary flex cursor-pointer items-center gap-2 font-bold" type="button" onClick={savePresentation}><SaveOutlined className="showcase-button-icon" />Lưu phiên học</button></div>
+
+                {presentationSaveStatus === "saved" && <Alert className="mb-5" type="success" showIcon title="Đã lưu. Danh sách phiên học phía học sinh đã được cập nhật." />}
+                {presentationSaveStatus === "error" && <Alert className="mb-5" type="error" showIcon title="Không thể lưu nội dung trên thiết bị này." />}
+
+                <div className="space-y-5">
+                  <div className="overflow-hidden rounded-3xl border border-[#ded5ff] bg-white/90 shadow-[0_18px_50px_#5b4e8310]">
+                    <div className="flex items-center gap-3 border-b border-[#e9e5f5] bg-gradient-to-r from-[#f2edff] via-white to-[#eefdff] px-6 py-5"><span className="grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-[#7864f4] to-[#20bcd5] text-xl text-white shadow-lg"><VideoCameraOutlined /></span><div><span className="text-[10px] font-bold tracking-[.15em] text-[var(--purple)]">THÔNG TIN CHUNG</span><h3 className="mb-0 mt-1 text-base font-semibold text-[#354159]">Lời chào và điều kiện tham gia</h3></div></div>
+                    <div className="grid gap-5 p-6 lg:grid-cols-2">
+                      <label className="block lg:col-span-2"><span className="mb-2 block text-sm font-semibold text-[#4d5870]">Tiêu đề trang</span><Input size="large" value={coursePresentation.live.title} maxLength={100} onChange={event => updatePresentation(current => ({ ...current, live: { ...current.live, title: event.target.value } }))} /></label>
+                      <label className="block lg:col-span-2"><span className="mb-2 block text-sm font-semibold text-[#4d5870]">Lời giới thiệu</span><Input.TextArea rows={2} value={coursePresentation.live.introduction} maxLength={300} showCount onChange={event => updatePresentation(current => ({ ...current, live: { ...current.live, introduction: event.target.value } }))} /></label>
+                      {coursePresentation.live.requirements.map((requirement, index) => <label className="block" key={index}><span className="mb-2 block text-sm font-semibold text-[#4d5870]">Điều kiện / lưu ý {index + 1}</span><Input.TextArea autoSize={{ minRows: 3, maxRows: 5 }} value={requirement} maxLength={400} showCount onChange={event => updateLiveRequirement(index, event.target.value)} /></label>)}
+                    </div>
+                  </div>
+
+                  <div className="rounded-3xl border border-[#ded5ff] bg-white/80 p-5 shadow-[0_18px_50px_#5b4e8310] sm:p-6">
+                    <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div><span className="text-[10px] font-bold tracking-[.15em] text-[#20a9bd]">DANH SÁCH OFFICE HOURS</span><h3 className="mb-0 mt-1 text-lg font-semibold text-[#354159]">{coursePresentation.live.sessions.length} phiên học</h3></div><button className="showcase-button showcase-button-secondary flex cursor-pointer items-center gap-2 font-bold" type="button" onClick={() => updatePresentation(current => ({ ...current, live: { ...current.live, sessions: [...current.live.sessions, { id: `live-${Date.now()}`, title: "", date: "", videoUrl: "", quizUrl: "" }] } }))}><PlusOutlined className="showcase-button-icon" />Thêm phiên học</button></div>
+                    <div className="grid gap-4 xl:grid-cols-2">
+                      {coursePresentation.live.sessions.map((session, index) => <article className="group rounded-3xl border border-[#e4def5] bg-white p-5 shadow-[0_12px_35px_#5b4e830b] transition hover:-translate-y-0.5 hover:border-[#cfc2f3] hover:shadow-[0_18px_42px_#7146ef14]" key={session.id}>
+                        <div className="mb-5 flex items-center justify-between"><div className="flex items-center gap-3"><span className="grid size-11 place-items-center rounded-2xl bg-gradient-to-br from-[#20bcd5] to-[#7864f4] text-sm font-bold text-white shadow-md">{index + 1}</span><div><small className="block text-[9px] font-bold tracking-[.14em] text-[#9990ad]">PHIÊN TRỰC TUYẾN</small><strong className="mt-0.5 block text-sm text-[#435068]">Buổi {index + 1}</strong></div></div><button className="grid size-9 cursor-pointer place-items-center rounded-xl border-0 bg-[#fff3f5] text-[#d85b75] transition hover:bg-[#ffe5ea] disabled:cursor-not-allowed disabled:opacity-40" type="button" disabled={coursePresentation.live.sessions.length === 1} aria-label={`Xóa buổi ${index + 1}`} onClick={() => updatePresentation(current => ({ ...current, live: { ...current.live, sessions: current.live.sessions.filter(item => item.id !== session.id) } }))}><DeleteOutlined /></button></div>
+                        <div className="space-y-4">
+                          <label className="block"><span className="mb-2 block text-xs font-semibold text-[#59657c]">Tên phiên học <span className="text-[#e4588b]">*</span></span><Input value={session.title} placeholder="Ví dụ: AI Essentials for Everyone" maxLength={180} onChange={event => updateLiveSession(session.id, "title", event.target.value)} /></label>
+                          <label className="block"><span className="mb-2 flex items-center gap-2 text-xs font-semibold text-[#59657c]"><CalendarOutlined className="text-[var(--purple)]" />Ngày tổ chức</span><Input type="date" value={session.date} onChange={event => updateLiveSession(session.id, "date", event.target.value)} /></label>
+                          <div className="grid gap-3 sm:grid-cols-2">
+                            <label className="block"><span className="mb-2 flex items-center gap-2 text-xs font-semibold text-[#59657c]"><VideoCameraOutlined className="text-[#20a9bd]" />Link video</span><Input prefix={<LinkOutlined className="text-[#aaa1ba]" />} value={session.videoUrl} placeholder="https://..." onChange={event => updateLiveSession(session.id, "videoUrl", event.target.value)} /></label>
+                            <label className="block"><span className="mb-2 flex items-center gap-2 text-xs font-semibold text-[#59657c]"><QuestionCircleOutlined className="text-[#8a5ce9]" />Link quiz</span><Input prefix={<LinkOutlined className="text-[#aaa1ba]" />} value={session.quizUrl} placeholder="https://..." onChange={event => updateLiveSession(session.id, "quizUrl", event.target.value)} /></label>
+                          </div>
+                        </div>
+                      </article>)}
+                    </div>
+                  </div>
                 </div>
               </section>
             )}

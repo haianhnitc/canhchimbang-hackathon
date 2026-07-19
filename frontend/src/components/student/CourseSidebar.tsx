@@ -2,6 +2,7 @@ import { CheckOutlined, ClockCircleOutlined, DownOutlined, LockFilled, MenuFoldO
 import { useState } from "react";
 import { STUDY_TIME_GOAL_SECONDS } from "@/src/data/student/courseProgressStorage";
 import type { ResolvedCourseItemStatus } from "@/src/data/student/courseProgressStorage";
+import { readCoursePresentation } from "@/src/data/student/coursePresentationStorage";
 import { courseGoals } from "@/src/data/student/mockData";
 import type { CourseView } from "@/src/types/student";
 import type { LessonResponse } from "@/src/types/teacher";
@@ -39,6 +40,7 @@ const preservedCourseSections = [
 ] as const;
 
 export default function CourseSidebar({ lessons, view, onViewChange, selectedLesson, onLessonSelect, onSectionSelect, completedGoals, resolvedStatuses, progress, studyTimeSeconds, selectedMaterial, isOpen, onToggle }: CourseSidebarProps) {
+  const [presentation] = useState(readCoursePresentation);
   const [areGoalsOpen, setAreGoalsOpen] = useState(true);
   const [isContentOpen, setIsContentOpen] = useState(true);
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({ introduction: true, survey: true, "lesson-1": true });
@@ -95,7 +97,7 @@ export default function CourseSidebar({ lessons, view, onViewChange, selectedLes
         </button>
       </div>
       <div className="course-sidebar-content">
-        <h2>2025 CS 101 - Nhập môn Khoa học Máy tính với Python</h2>
+        <h2>{presentation.home.title}</h2>
         <p className="muted">Nội dung được đồng bộ từ khóa học</p>
         <div className="sidebar-progress-label">Tiến độ: {progress}%</div><div className="progress-track"><span style={{ width: `${progress}%` }} /></div>
         <div className="goal-box">
