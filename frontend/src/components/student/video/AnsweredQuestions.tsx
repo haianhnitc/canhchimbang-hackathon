@@ -1,4 +1,5 @@
 import { CheckCircleFilled, CloseCircleFilled, PlayCircleOutlined, ReloadOutlined } from "@ant-design/icons";
+import QuestionCode from "./QuestionCode";
 import { formatTime } from "@/src/types/videoLesson";
 import type { VideoAnswers, VideoLesson } from "@/src/types/videoLesson";
 
@@ -34,6 +35,7 @@ export default function AnsweredQuestions({ lesson, answers, onReview, onReset }
           <button type="button" onClick={() => onReview(Math.max(0, question.time - REVIEW_LEAD_SECONDS))} className="flex cursor-pointer items-center gap-2 rounded-full border-0 bg-[#eee9ff] px-3 py-1.5 text-xs font-bold text-[#7146ef]" title="Xem lại đoạn này"><PlayCircleOutlined />{formatTime(question.time)}</button>
         </div>
         <h3 className="mb-0 mt-2 text-sm font-bold leading-6">{question.question}</h3>
+        {question.code && <QuestionCode code={question.code} />}
         <ul className="m-0 mt-3 grid list-none gap-2 p-0 sm:grid-cols-2">{question.options.map((option, optionIndex) => {
           const isCorrect = optionIndex === question.answer;
           const isChosen = optionIndex === choice;

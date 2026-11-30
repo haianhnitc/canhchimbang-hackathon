@@ -1,242 +1,252 @@
 [
   {
-    "description" : "Lưu giá trị vào biến và nhận biết các kiểu dữ liệu cơ bản trong Python.",
-    "duration" : 63,
-    "id" : "bai-1",
-    "questions" : [
+    "description": "Lưu giá trị vào biến và nhận biết các kiểu dữ liệu cơ bản trong Python.",
+    "duration": 63,
+    "id": "bai-1",
+    "questions": [
       {
-        "answer" : 1,
-        "explanation" : "Dòng 2 lấy giá trị cũ của tuoi là 15, cộng 1 được 16, rồi gán lại vào tuoi. Vì vậy print(tuoi) in ra 16.",
-        "id" : "bai1-cau1",
-        "options" : [
+        "answer": 1,
+        "code": "tuoi = 15\ntuoi = tuoi + 1\nprint(tuoi)",
+        "explanation": "Dòng 2 lấy giá trị cũ của tuoi là 15, cộng 1 được 16, rồi gán lại vào tuoi. Vì vậy print(tuoi) in ra 16.",
+        "id": "bai1-cau1",
+        "options": [
           "15",
           "16",
           "tuoi + 1",
           "Chương trình báo lỗi"
         ],
-        "question" : "Sau ba dòng lệnh trên, màn hình in ra gì?",
-        "time" : 26
+        "question": "Chạy đoạn mã Python sau, màn hình in ra gì?",
+        "time": 26
       },
       {
-        "answer" : 2,
-        "explanation" : "diem_thi_2 chỉ gồm chữ cái, chữ số, dấu gạch dưới và bắt đầu bằng chữ cái. 2diem bắt đầu bằng số, \"diem thi\" có dấu cách, còn diem-thi bị hiểu là phép trừ.",
-        "id" : "bai1-cau2",
-        "options" : [
+        "answer": 2,
+        "explanation": "diem_thi_2 chỉ gồm chữ cái, chữ số, dấu gạch dưới và bắt đầu bằng chữ cái. 2diem bắt đầu bằng số, \"diem thi\" có dấu cách, còn diem-thi bị hiểu là phép trừ.",
+        "id": "bai1-cau2",
+        "options": [
           "2diem",
           "diem thi",
           "diem_thi_2",
           "diem-thi"
         ],
-        "question" : "Tên biến nào sau đây hợp lệ?",
-        "time" : 38
+        "question": "Trong Python, tên biến nào sau đây hợp lệ?",
+        "time": 38
       },
       {
-        "answer" : 3,
-        "explanation" : "Mọi giá trị đặt trong dấu nháy đều là chuỗi ký tự (str), kể cả khi bên trong toàn chữ số.",
-        "id" : "bai1-cau3",
-        "options" : [
+        "answer": 3,
+        "explanation": "Mọi giá trị đặt trong dấu nháy đều là chuỗi ký tự (str), kể cả khi bên trong toàn chữ số.",
+        "id": "bai1-cau3",
+        "options": [
           "int",
           "float",
           "bool",
           "str"
         ],
-        "question" : "Giá trị \"2026\" (có dấu nháy kép) thuộc kiểu dữ liệu nào?",
-        "time" : 51
+        "question": "Trong Python, giá trị \"2026\" (có dấu nháy kép) thuộc kiểu dữ liệu nào?",
+        "time": 51
       }
     ],
-    "title" : "Biến và kiểu dữ liệu",
-    "video" : "/videos/bai-1.mp4"
+    "title": "Biến và kiểu dữ liệu",
+    "video": "/videos/bai-1.mp4"
   },
   {
-    "description" : "Đọc dữ liệu từ bàn phím, in kết quả và dùng các phép toán.",
-    "duration" : 50,
-    "id" : "bai-2",
-    "questions" : [
+    "description": "Đọc dữ liệu từ bàn phím, in kết quả và dùng các phép toán.",
+    "duration": 50,
+    "id": "bai-2",
+    "questions": [
       {
-        "answer" : 0,
-        "explanation" : "input luôn trả về chuỗi. Muốn x là số nguyên phải viết x = int(input()).",
-        "id" : "bai2-cau1",
-        "options" : [
+        "answer": 0,
+        "code": "x = input()",
+        "explanation": "input luôn trả về chuỗi. Muốn x là số nguyên phải viết x = int(input()).",
+        "id": "bai2-cau1",
+        "options": [
           "str",
           "int",
           "float",
           "bool"
         ],
-        "question" : "Người dùng gõ 5 khi chạy x = input(). Biến x có kiểu gì?",
-        "time" : 21
+        "question": "Chạy dòng lệnh sau, gõ số 5 rồi nhấn Enter. Biến x có kiểu dữ liệu nào?",
+        "time": 21
       },
       {
-        "answer" : 1,
-        "explanation" : "a và b là chuỗi nên dấu + nối chuỗi, cho ra \"34\". Còn int(a) + int(b) mới cho kết quả 7.",
-        "id" : "bai2-cau2",
-        "options" : [
+        "answer": 1,
+        "code": "a = \"3\"\nb = \"4\"\nprint(a + b)",
+        "explanation": "a và b là chuỗi nên dấu + nối chuỗi, cho ra \"34\". Còn int(a) + int(b) mới cho kết quả 7.",
+        "id": "bai2-cau2",
+        "options": [
           "7",
           "34",
           "a + b",
           "Chương trình báo lỗi"
         ],
-        "question" : "Dòng print(a + b) với a = \"3\", b = \"4\" in ra gì?",
-        "time" : 31
+        "question": "Chạy đoạn mã Python sau, màn hình in ra gì?",
+        "time": 31
       },
       {
-        "answer" : 2,
-        "explanation" : "% là phép lấy phần dư. 17 chia 5 được 3, dư 2, nên 17 % 5 = 2.",
-        "id" : "bai2-cau3",
-        "options" : [
+        "answer": 2,
+        "explanation": "% là phép lấy phần dư. 17 chia 5 được 3, dư 2, nên 17 % 5 = 2.",
+        "id": "bai2-cau3",
+        "options": [
           "3",
           "3.4",
           "2",
           "12"
         ],
-        "question" : "Kết quả của 17 % 5 là bao nhiêu?",
-        "time" : 40
+        "question": "Trong Python, phép toán lấy phần dư 17 % 5 cho kết quả bao nhiêu?",
+        "time": 40
       }
     ],
-    "title" : "Nhập, xuất và toán tử",
-    "video" : "/videos/bai-2.mp4"
+    "title": "Nhập, xuất và toán tử",
+    "video": "/videos/bai-2.mp4"
   },
   {
-    "description" : "Cho chương trình tự quyết định với if, elif và else.",
-    "duration" : 54,
-    "id" : "bai-3",
-    "questions" : [
+    "description": "Cho chương trình tự quyết định với if, elif và else.",
+    "duration": 54,
+    "id": "bai-3",
+    "questions": [
       {
-        "answer" : 1,
-        "explanation" : "Điều kiện 4 >= 5 sai, nên chương trình bỏ qua khối if và chạy khối else, in ra \"Chưa đạt\".",
-        "id" : "bai3-cau1",
-        "options" : [
+        "answer": 1,
+        "code": "diem = 4\nif diem >= 5:\n    print(\"Đạt\")\nelse:\n    print(\"Chưa đạt\")",
+        "explanation": "Điều kiện 4 >= 5 sai, nên chương trình bỏ qua khối if và chạy khối else, in ra \"Chưa đạt\".",
+        "id": "bai3-cau1",
+        "options": [
           "Đạt",
           "Chưa đạt",
           "Cả hai dòng",
           "Không in gì"
         ],
-        "question" : "Với diem = 4, chương trình in ra gì?",
-        "time" : 20
+        "question": "Chạy đoạn mã Python sau, chương trình in ra gì?",
+        "time": 20
       },
       {
-        "answer" : 0,
-        "explanation" : "9 > 5 đúng nên nhánh đầu tiên chạy và in A. Các nhánh sau bị bỏ qua, dù 9 > 8 cũng đúng.",
-        "id" : "bai3-cau2",
-        "options" : [
+        "answer": 0,
+        "code": "x = 9\nif x > 5:\n    print(\"A\")\nelif x > 8:\n    print(\"B\")\nelse:\n    print(\"C\")",
+        "explanation": "9 > 5 đúng nên nhánh đầu tiên chạy và in A. Các nhánh sau bị bỏ qua, dù 9 > 8 cũng đúng.",
+        "id": "bai3-cau2",
+        "options": [
           "A",
           "B",
           "A rồi B",
           "C"
         ],
-        "question" : "Với x = 9, chương trình in ra gì?",
-        "time" : 32
+        "question": "Chạy đoạn mã Python sau, chương trình in ra gì?",
+        "time": 32
       },
       {
-        "answer" : 2,
-        "explanation" : "3 > 1 đúng nhưng 2 == 5 sai. and cần cả hai vế đúng, nên kết quả là False.",
-        "id" : "bai3-cau3",
-        "options" : [
+        "answer": 2,
+        "explanation": "3 > 1 đúng nhưng 2 == 5 sai. and cần cả hai vế đúng, nên kết quả là False.",
+        "id": "bai3-cau3",
+        "options": [
           "True",
           "Báo lỗi",
           "False",
           "2"
         ],
-        "question" : "Biểu thức (3 > 1) and (2 == 5) có giá trị gì?",
-        "time" : 44
+        "question": "Trong Python, biểu thức (3 > 1) and (2 == 5) có giá trị gì?",
+        "time": 44
       }
     ],
-    "title" : "Câu lệnh điều kiện",
-    "video" : "/videos/bai-3.mp4"
+    "title": "Câu lệnh điều kiện",
+    "video": "/videos/bai-3.mp4"
   },
   {
-    "description" : "Lặp lại công việc mà không phải viết đi viết lại một đoạn mã.",
-    "duration" : 40,
-    "id" : "bai-4",
-    "questions" : [
+    "description": "Lặp lại công việc mà không phải viết đi viết lại một đoạn mã.",
+    "duration": 40,
+    "id": "bai-4",
+    "questions": [
       {
-        "answer" : 2,
-        "explanation" : "range(4) bắt đầu từ 0 và dừng trước 4, nên i lần lượt là 0, 1, 2, 3.",
-        "id" : "bai4-cau1",
-        "options" : [
+        "answer": 2,
+        "code": "for i in range(4):\n    print(i)",
+        "explanation": "range(4) bắt đầu từ 0 và dừng trước 4, nên i lần lượt là 0, 1, 2, 3.",
+        "id": "bai4-cau1",
+        "options": [
           "1, 2, 3, 4",
           "0, 1, 2, 3, 4",
           "0, 1, 2, 3",
           "4"
         ],
-        "question" : "Vòng lặp for i in range(4) in ra những số nào?",
-        "time" : 16
+        "question": "Vòng lặp sau in ra những số nào (mỗi số trên một dòng)?",
+        "time": 16
       },
       {
-        "answer" : 3,
-        "explanation" : "n lần lượt là 1, 2, 4, 8, 16. Khi n = 8 vẫn nhỏ hơn 10 nên nhân đôi thành 16, sau đó điều kiện sai và in ra 16.",
-        "id" : "bai4-cau2",
-        "options" : [
+        "answer": 3,
+        "code": "n = 1\nwhile n < 10:\n    n = n * 2\nprint(n)",
+        "explanation": "n lần lượt là 1, 2, 4, 8, 16. Khi n = 8 vẫn nhỏ hơn 10 nên nhân đôi thành 16, sau đó điều kiện sai và in ra 16.",
+        "id": "bai4-cau2",
+        "options": [
           "8",
           "10",
           "32",
           "16"
         ],
-        "question" : "Đoạn mã trên in ra số nào?",
-        "time" : 26
+        "question": "Chạy đoạn mã Python sau, chương trình in ra số nào?",
+        "time": 26
       },
       {
-        "answer" : 0,
-        "explanation" : "Chương trình in 0, 1, 2. Khi i = 3, lệnh break chạy trước print nên vòng lặp dừng, tổng cộng 3 số.",
-        "id" : "bai4-cau3",
-        "options" : [
+        "answer": 0,
+        "code": "for i in range(10):\n    if i == 3:\n        break\n    print(i)",
+        "explanation": "Chương trình in 0, 1, 2. Khi i = 3, lệnh break chạy trước print nên vòng lặp dừng, tổng cộng 3 số.",
+        "id": "bai4-cau3",
+        "options": [
           "3 số",
           "4 số",
           "9 số",
           "10 số"
         ],
-        "question" : "Đoạn mã trên in ra bao nhiêu số?",
-        "time" : 32
+        "question": "Chạy đoạn mã Python sau, chương trình in ra bao nhiêu số?",
+        "time": 32
       }
     ],
-    "title" : "Vòng lặp for và while",
-    "video" : "/videos/bai-4.mp4"
+    "title": "Vòng lặp for và while",
+    "video": "/videos/bai-4.mp4"
   },
   {
-    "description" : "Gom đoạn mã thành hàm để dùng lại nhiều lần.",
-    "duration" : 45,
-    "id" : "bai-5",
-    "questions" : [
+    "description": "Gom đoạn mã thành hàm để dùng lại nhiều lần.",
+    "duration": 45,
+    "id": "bai-5",
+    "questions": [
       {
-        "answer" : 1,
-        "explanation" : "Python dùng từ khoá def, ví dụ def chao(ten): rồi thụt lề phần thân hàm.",
-        "id" : "bai5-cau1",
-        "options" : [
+        "answer": 1,
+        "explanation": "Python dùng từ khoá def, ví dụ def chao(ten): rồi thụt lề phần thân hàm.",
+        "id": "bai5-cau1",
+        "options": [
           "function",
           "def",
           "func",
           "define"
         ],
-        "question" : "Từ khoá nào dùng để định nghĩa hàm trong Python?",
-        "time" : 21
+        "question": "Từ khoá nào dùng để định nghĩa hàm trong Python?",
+        "time": 21
       },
       {
-        "answer" : 2,
-        "explanation" : "tong(2, 3) trả về 5, sau đó nhân 2 được 10 và gán vào kq.",
-        "id" : "bai5-cau2",
-        "options" : [
+        "answer": 2,
+        "code": "def tong(a, b):\n    return a + b\n\nkq = tong(2, 3) * 2\nprint(kq)",
+        "explanation": "tong(2, 3) trả về 5, sau đó nhân 2 được 10 và gán vào kq.",
+        "id": "bai5-cau2",
+        "options": [
           "5",
           "7",
           "10",
           "None"
         ],
-        "question" : "Chương trình trên in ra bao nhiêu?",
-        "time" : 29
+        "question": "Chạy đoạn mã Python sau, chương trình in ra bao nhiêu?",
+        "time": 29
       },
       {
-        "answer" : 0,
-        "explanation" : "x = 99 tạo một biến cục bộ trong hàm doi. Biến x bên ngoài không đổi nên vẫn in ra 1.",
-        "id" : "bai5-cau3",
-        "options" : [
+        "answer": 0,
+        "code": "x = 1\ndef doi():\n    x = 99\ndoi()\nprint(x)",
+        "explanation": "x = 99 tạo một biến cục bộ trong hàm doi. Biến x bên ngoài không đổi nên vẫn in ra 1.",
+        "id": "bai5-cau3",
+        "options": [
           "1",
           "99",
           "None",
           "Chương trình báo lỗi"
         ],
-        "question" : "Chương trình trên in ra gì?",
-        "time" : 38
+        "question": "Chạy đoạn mã Python sau, chương trình in ra gì?",
+        "time": 38
       }
     ],
-    "title" : "Hàm trong Python",
-    "video" : "/videos/bai-5.mp4"
+    "title": "Hàm trong Python",
+    "video": "/videos/bai-5.mp4"
   }
 ]

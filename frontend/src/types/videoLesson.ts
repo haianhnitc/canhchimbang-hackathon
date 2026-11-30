@@ -2,7 +2,10 @@ export interface VideoQuestion {
   id: string;
   /** Giây trong video, đến mốc này thì dừng để hỏi. */
   time: number;
+  /** Phải tự đủ nghĩa: lúc hỏi thì hình video đã bị che. */
   question: string;
+  /** Đoạn mã mà câu hỏi nhắc tới. */
+  code?: string;
   options: string[];
   /** Chỉ số đáp án đúng trong options. */
   answer: number;
