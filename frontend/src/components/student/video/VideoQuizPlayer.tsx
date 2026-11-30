@@ -1,6 +1,7 @@
 import { CaretRightFilled, CheckCircleFilled, CloseCircleFilled, FullscreenExitOutlined, FullscreenOutlined, MutedOutlined, PauseOutlined, SoundOutlined } from "@ant-design/icons";
 import { useEffect, useImperativeHandle, useRef, useState } from "react";
 import type { Ref } from "react";
+import QuestionCode from "./QuestionCode";
 import { formatTime } from "@/src/types/videoLesson";
 import type { VideoAnswers, VideoLesson } from "@/src/types/videoLesson";
 
@@ -138,8 +139,9 @@ export default function VideoQuizPlayer({ lesson, answers, onAnswer, ref }: Vide
   const controlClass = "grid size-9 shrink-0 cursor-pointer place-items-center rounded-lg border-0 bg-transparent text-lg text-white hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-40";
 
   return <div ref={containerRef} className={`flex flex-col overflow-hidden bg-[#0f0d24] ${isFullscreen ? "h-full justify-center" : "rounded-2xl shadow-lg"}`}>
-    <div className={`relative w-full ${isFullscreen ? "min-h-0 flex-1" : active ? "min-h-[440px] sm:min-h-0 sm:aspect-video" : "aspect-video"}`}>
-      <video ref={videoRef} className="absolute inset-0 size-full cursor-pointer" src={lesson.video} preload="metadata" playsInline disablePictureInPicture
+    {/* Xếp chồng bằng grid để khung tự cao thêm khi câu hỏi dài hơn video. */}
+    <div className={`relative w-full ${isFullscreen ? "min-h-0 flex-1" : "grid grid-cols-[minmax(0,1fr)]"}`}>
+      <video ref={videoRef} className={`cursor-pointer ${isFullscreen ? "absolute inset-0 size-full" : "aspect-video w-full self-center [grid-area:1/1]"}`} src={lesson.video} preload="auto" playsInline disablePictureInPicture
         onClick={togglePlay}
         onPlay={() => { if (activeIdRef.current) videoRef.current?.pause(); else setIsPlaying(true); }}
         onPause={() => setIsPlaying(false)}
@@ -149,10 +151,11 @@ export default function VideoQuizPlayer({ lesson, answers, onAnswer, ref }: Vide
 
       {!isPlaying && !active && <button type="button" onClick={play} aria-label="Phát video" className="absolute left-1/2 top-1/2 grid size-20 -translate-x-1/2 -translate-y-1/2 cursor-pointer place-items-center rounded-full border-0 bg-[#7146ef] text-4xl text-white shadow-xl hover:scale-105"><CaretRightFilled /></button>}
 
-      {active && <div className="absolute inset-0 flex overflow-y-auto bg-[#0f0d24]/85 p-3 backdrop-blur-sm sm:p-6" role="dialog" aria-label="Câu hỏi trong video">
+      {active && <div className={`z-10 flex bg-[#0f0d24]/85 p-3 backdrop-blur-sm sm:p-6 ${isFullscreen ? "absolute inset-0 overflow-y-auto" : "relative [grid-area:1/1]"}`} role="dialog" aria-label="Câu hỏi trong video">
         <div className="m-auto w-full max-w-2xl rounded-2xl bg-white p-4 shadow-2xl sm:p-6">
           <div className="flex items-center justify-between gap-3 text-xs font-bold text-[#7146ef]"><span>Câu {activeIndex + 1}/{lesson.questions.length}</span><span>Mốc {formatTime(active.time)}</span></div>
           <h3 className="mb-0 mt-2 text-sm font-bold leading-6 text-[#172039] sm:text-lg">{active.question}</h3>
+          {active.code && <QuestionCode code={active.code} />}
           <div className="mt-3 grid gap-2 sm:grid-cols-2">{active.options.map((option, index) => {
             const isCorrect = isAnswered && index === active.answer;
             const isWrong = isAnswered && index === chosen && !isCorrect;
@@ -175,7 +178,7 @@ export default function VideoQuizPlayer({ lesson, answers, onAnswer, ref }: Vide
       <button type="button" className={controlClass} onClick={togglePlay} disabled={Boolean(active)} aria-label={isPlaying ? "Tạm dừng" : "Phát"}>{isPlaying ? <PauseOutlined /> : <CaretRightFilled />}</button>
       <span className="shrink-0 text-xs tabular-nums">{formatTime(time)} / {formatTime(duration)}</span>
       <div className="relative mx-2 flex h-9 min-w-0 flex-1 items-center">
-        <input type="range" min={0} max={duration} step={0.1} value={Math.min(time, duration)} disabled={Boolean(active)} onChange={event => seek(Number(event.target.value))} aria-label="Tua video" className="w-full cursor-pointer accent-[#7146ef]" />
+        <input type="range" min={0} max={duration} step={0.1} value={Math.min(time, duration)} disabled={Boolean(active)} onChange={event => seek(Number(event.target.value))} aria-label="Tua video" className="w-full cursor-pointer accent-[#7146ef] [color-scheme:light]" />
         {lesson.questions.map((question, index) => {
           const choice = answers[question.id];
           const tone = choice === undefined ? "bg-[#ffc53d]" : choice === question.answer ? "bg-[#32c48d]" : "bg-[#f0607f]";
