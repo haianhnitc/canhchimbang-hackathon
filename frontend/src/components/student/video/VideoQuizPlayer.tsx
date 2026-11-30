@@ -3,7 +3,7 @@ import { useEffect, useImperativeHandle, useRef, useState } from "react";
 import type { Ref } from "react";
 import QuestionCode from "./QuestionCode";
 import { formatTime } from "@/src/types/videoLesson";
-import type { VideoAnswers, VideoLesson } from "@/src/types/videoLesson";
+import type { VideoAnswers, VideoLesson, VideoQuestion } from "@/src/types/videoLesson";
 
 /** Thời gian hiện đúng/sai trước khi phát tiếp. */
 const FEEDBACK_MS = 2000;
@@ -27,6 +27,10 @@ export default function VideoQuizPlayer({ lesson, answers, onAnswer, ref }: Vide
   const feedbackTimer = useRef<number | undefined>(undefined);
   const [activeId, setActiveId] = useState<string | null>(null);
   const activeIdRef = useRef<string | null>(null);
+  const lastTimeRef = useRef(0);
+  /** Lựa chọn của lần hỏi đang mở, tách khỏi câu trả lời đã lưu để làm lại được. */
+  const [picked, setPicked] = useState<number>();
+  const [isReplay, setIsReplay] = useState(false);
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(lesson.duration);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -35,24 +39,46 @@ export default function VideoQuizPlayer({ lesson, answers, onAnswer, ref }: Vide
 
   const activeIndex = lesson.questions.findIndex(question => question.id === activeId);
   const active = lesson.questions[activeIndex];
-  const chosen = active ? answers[active.id] : undefined;
-  const isAnswered = chosen !== undefined;
+  const isAnswered = picked !== undefined;
+  const wasCorrect = active ? answers[active.id] === active.answer : false;
+  /** Safari tô phần chưa xem trùng màu nền nên thanh tua được tự vẽ. */
+  const played = Math.min(100, (time / duration) * 100);
 
   const setActive = (id: string | null) => {
     activeIdRef.current = id;
     setActiveId(id);
   };
 
-  /** Dừng tại câu chưa làm sớm nhất đã đi qua, nên tua vượt cũng bị kéo về. */
+  const open = (question: VideoQuestion, replay: boolean) => {
+    const video = videoRef.current;
+    if (!video) return;
+    setPicked(undefined);
+    setIsReplay(replay);
+    setActive(question.id);
+    video.pause();
+    video.currentTime = question.time;
+    lastTimeRef.current = question.time;
+    setTime(question.time);
+  };
+
+  /**
+   * Câu chưa làm: dừng tại câu sớm nhất đã đi qua, nên tua vượt cũng bị kéo về.
+   * Câu đã làm: chỉ hỏi lại khi video phát qua mốc, tua qua thì thôi.
+   */
   const checkQuestion = () => {
     const video = videoRef.current;
     if (!video || activeIdRef.current) return;
-    const due = lesson.questions.find(question => answersRef.current[question.id] === undefined && video.currentTime >= question.time);
-    if (!due) return;
-    setActive(due.id);
-    video.pause();
-    video.currentTime = due.time;
-    setTime(due.time);
+    const now = video.currentTime;
+    const last = lastTimeRef.current;
+    const due = lesson.questions.find(question => answersRef.current[question.id] === undefined && now >= question.time);
+    if (due) {
+      open(due, false);
+      return;
+    }
+    lastTimeRef.current = now;
+    if (video.paused || video.seeking) return;
+    const replay = lesson.questions.find(question => last < question.time && now >= question.time && now - last < 1.5);
+    if (replay) open(replay, true);
   };
 
   useEffect(() => {
@@ -106,6 +132,7 @@ export default function VideoQuizPlayer({ lesson, answers, onAnswer, ref }: Vide
       if (!video) return;
       video.pause();
       video.currentTime = 0;
+      lastTimeRef.current = 0;
       setTime(0);
     },
     seekAndPlay: seconds => {
@@ -117,6 +144,13 @@ export default function VideoQuizPlayer({ lesson, answers, onAnswer, ref }: Vide
 
   const resume = () => {
     window.clearTimeout(feedbackTimer.current);
+    const video = videoRef.current;
+    const closing = lesson.questions.find(question => question.id === activeIdRef.current);
+    if (video && closing) {
+      // Nhích qua mốc để câu vừa đóng không bật lại ngay.
+      video.currentTime = closing.time + 0.05;
+      lastTimeRef.current = closing.time + 0.05;
+    }
     setActive(null);
     // Còn câu khác cùng mốc thì hỏi tiếp, không thì phát.
     checkQuestion();
@@ -125,6 +159,7 @@ export default function VideoQuizPlayer({ lesson, answers, onAnswer, ref }: Vide
 
   const choose = (choice: number) => {
     if (!active || isAnswered) return;
+    setPicked(choice);
     answersRef.current = { ...answersRef.current, [active.id]: choice };
     onAnswer(active.id, choice);
     feedbackTimer.current = window.setTimeout(resume, FEEDBACK_MS);
@@ -141,7 +176,7 @@ export default function VideoQuizPlayer({ lesson, answers, onAnswer, ref }: Vide
   return <div ref={containerRef} className={`flex flex-col overflow-hidden bg-[#0f0d24] ${isFullscreen ? "h-full justify-center" : "rounded-2xl shadow-lg"}`}>
     {/* Xếp chồng bằng grid để khung tự cao thêm khi câu hỏi dài hơn video. */}
     <div className={`relative w-full ${isFullscreen ? "min-h-0 flex-1" : "grid grid-cols-[minmax(0,1fr)]"}`}>
-      <video ref={videoRef} className={`cursor-pointer ${isFullscreen ? "absolute inset-0 size-full" : "aspect-video w-full self-center [grid-area:1/1]"}`} src={lesson.video} preload="auto" playsInline disablePictureInPicture
+      <video ref={videoRef} className={`cursor-pointer ${active ? "pointer-events-none" : ""} ${isFullscreen ? "absolute inset-0 size-full" : "aspect-video w-full self-center [grid-area:1/1]"}`} src={lesson.video} preload="auto" playsInline disablePictureInPicture
         onClick={togglePlay}
         onPlay={() => { if (activeIdRef.current) videoRef.current?.pause(); else setIsPlaying(true); }}
         onPause={() => setIsPlaying(false)}
@@ -151,14 +186,14 @@ export default function VideoQuizPlayer({ lesson, answers, onAnswer, ref }: Vide
 
       {!isPlaying && !active && <button type="button" onClick={play} aria-label="Phát video" className="absolute left-1/2 top-1/2 grid size-20 -translate-x-1/2 -translate-y-1/2 cursor-pointer place-items-center rounded-full border-0 bg-[#7146ef] text-4xl text-white shadow-xl hover:scale-105"><CaretRightFilled /></button>}
 
-      {active && <div className={`z-10 flex bg-[#0f0d24]/85 p-3 backdrop-blur-sm sm:p-6 ${isFullscreen ? "absolute inset-0 overflow-y-auto" : "relative [grid-area:1/1]"}`} role="dialog" aria-label="Câu hỏi trong video">
+      {active && <div className={`z-10 flex bg-[#0f0d24]/95 p-3 [transform:translateZ(0)] sm:p-6 ${isFullscreen ? "absolute inset-0 overflow-y-auto" : "relative [grid-area:1/1]"}`} role="dialog" aria-label="Câu hỏi trong video">
         <div className="m-auto w-full max-w-2xl rounded-2xl bg-white p-4 shadow-2xl sm:p-6">
-          <div className="flex items-center justify-between gap-3 text-xs font-bold text-[#7146ef]"><span>Câu {activeIndex + 1}/{lesson.questions.length}</span><span>Mốc {formatTime(active.time)}</span></div>
+          <div className="flex items-center justify-between gap-3 text-xs font-bold text-[#7146ef]"><span>Câu {activeIndex + 1}/{lesson.questions.length}{isReplay ? " · Đã làm" : ""}</span><span>Mốc {formatTime(active.time)}</span></div>
           <h3 className="mb-0 mt-2 text-sm font-bold leading-6 text-[#172039] sm:text-lg">{active.question}</h3>
           {active.code && <QuestionCode code={active.code} />}
           <div className="mt-3 grid gap-2 sm:grid-cols-2">{active.options.map((option, index) => {
             const isCorrect = isAnswered && index === active.answer;
-            const isWrong = isAnswered && index === chosen && !isCorrect;
+            const isWrong = isAnswered && index === picked && !isCorrect;
             const state = isCorrect ? "border-[#32a77e] bg-[#eefbf6] text-[#1f6f53]" : isWrong ? "border-[#d75370] bg-[#fff1f4] text-[#b0354f]" : "border-[#e2ddf2] bg-white text-[#3d4963] enabled:hover:border-[#7146ef] enabled:hover:bg-[#f4f0ff]";
             return <button type="button" key={option} disabled={isAnswered} onClick={() => choose(index)} className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border-2 px-3 py-2 text-left text-xs transition disabled:cursor-default sm:text-sm ${state}`}>
               <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-[#f2effb] font-bold">{String.fromCharCode(65 + index)}</span>
@@ -166,8 +201,12 @@ export default function VideoQuizPlayer({ lesson, answers, onAnswer, ref }: Vide
               {isCorrect ? <CheckCircleFilled /> : isWrong ? <CloseCircleFilled /> : null}
             </button>;
           })}</div>
+          {isReplay && !isAnswered && <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+            <span className="text-xs text-[#72809a] sm:text-sm">Lần trước bạn trả lời <strong className={wasCorrect ? "text-[#238563]" : "text-[#c33f5b]"}>{wasCorrect ? "đúng" : "sai"}</strong>. Chọn lại hoặc bỏ qua.</span>
+            <button type="button" onClick={resume} className="cursor-pointer rounded-lg border border-[#d8d0f2] bg-white px-4 py-2 text-xs font-bold text-[#7146ef] hover:bg-[#f4f0ff]">Bỏ qua</button>
+          </div>}
           {isAnswered && <div className="mt-3 flex flex-wrap items-center justify-between gap-3" aria-live="polite">
-            <strong className={`text-sm ${chosen === active.answer ? "text-[#238563]" : "text-[#c33f5b]"}`}>{chosen === active.answer ? "Chính xác!" : "Chưa đúng."} <span className="font-normal text-[#72809a]">Video sẽ phát tiếp…</span></strong>
+            <strong className={`text-sm ${picked === active.answer ? "text-[#238563]" : "text-[#c33f5b]"}`}>{picked === active.answer ? "Chính xác!" : "Chưa đúng."} <span className="font-normal text-[#72809a]">Video sẽ phát tiếp…</span></strong>
             <button type="button" onClick={resume} className="cursor-pointer rounded-lg border-0 bg-[#7146ef] px-4 py-2 text-xs font-bold text-white">Tiếp tục ngay</button>
           </div>}
         </div>
@@ -178,7 +217,7 @@ export default function VideoQuizPlayer({ lesson, answers, onAnswer, ref }: Vide
       <button type="button" className={controlClass} onClick={togglePlay} disabled={Boolean(active)} aria-label={isPlaying ? "Tạm dừng" : "Phát"}>{isPlaying ? <PauseOutlined /> : <CaretRightFilled />}</button>
       <span className="shrink-0 text-xs tabular-nums">{formatTime(time)} / {formatTime(duration)}</span>
       <div className="relative mx-2 flex h-9 min-w-0 flex-1 items-center">
-        <input type="range" min={0} max={duration} step={0.1} value={Math.min(time, duration)} disabled={Boolean(active)} onChange={event => seek(Number(event.target.value))} aria-label="Tua video" className="w-full cursor-pointer accent-[#7146ef] [color-scheme:light]" />
+        <input type="range" min={0} max={duration} step={0.1} value={Math.min(time, duration)} disabled={Boolean(active)} onChange={event => seek(Number(event.target.value))} aria-label="Tua video" style={{ background: `linear-gradient(90deg, #7146ef ${played}%, #ffffff4d ${played}%)` }} className="h-1.5 w-full cursor-pointer appearance-none rounded-full disabled:cursor-not-allowed [&::-moz-range-thumb]:size-3.5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-white [&::-webkit-slider-thumb]:size-3.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white" />
         {lesson.questions.map((question, index) => {
           const choice = answers[question.id];
           const tone = choice === undefined ? "bg-[#ffc53d]" : choice === question.answer ? "bg-[#32c48d]" : "bg-[#f0607f]";
