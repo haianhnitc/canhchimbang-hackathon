@@ -5,6 +5,7 @@ import CourseCard from "@/src/components/student/CourseCard";
 import MascotIcon from "@/src/components/student/MascotIcon";
 import { courses } from "@/src/data/student/mockData";
 import { readCourseProgress } from "@/src/data/student/courseProgressStorage";
+import { readVideoAnswers, VIDEO_COURSE_PATH, VIDEO_COURSE_TITLE, videoCourseProgress } from "@/src/data/student/videoCourse";
 import StudentLayout from "@/src/layouts/StudentLayout";
 import type { Course } from "@/src/types/student";
 
@@ -12,6 +13,15 @@ const teacherCourse: Course = {
   id: "cs101-python",
   category: "Khoa học máy tính",
   title: "2025 CS 101 - Nhập môn Khoa học Máy tính với Python",
+  deadline: "Chưa thiết lập",
+  progress: 0,
+  art: "education",
+};
+
+const videoCourse: Course = {
+  id: "python-video",
+  category: "Khoa học máy tính",
+  title: VIDEO_COURSE_TITLE,
   deadline: "Chưa thiết lập",
   progress: 0,
   art: "education",
@@ -28,10 +38,11 @@ export default function CourseDashboard({ name, role, userId }: CourseDashboardP
   const [isCreateCourseOpen, setIsCreateCourseOpen] = useState(false);
   const isTeacher = role === "teacher";
   const [savedCourseProgress] = useState(() => !isTeacher && userId ? readCourseProgress(userId).progress : null);
+  const [videoProgress] = useState(() => !isTeacher && userId ? videoCourseProgress(readVideoAnswers(userId)) : 0);
   const homeHref = isTeacher ? "/teacher/Dashboard" : "/student/Dashboard";
   const displayedCourses = isTeacher
     ? [teacherCourse, ...courses]
-    : [teacherCourse, ...courses].map(course => course.id === teacherCourse.id && savedCourseProgress !== null ? { ...course, progress: savedCourseProgress } : course);
+    : [{ ...videoCourse, progress: videoProgress }, teacherCourse, ...courses].map(course => course.id === teacherCourse.id && savedCourseProgress !== null ? { ...course, progress: savedCourseProgress } : course);
 
   return (
     <StudentLayout homeHref={homeHref} className="h-dvh min-h-0 grid-cols-[82px_1fr] overflow-hidden py-3 pr-3.5 max-[760px]:grid-cols-1 max-[760px]:p-0">
@@ -60,11 +71,12 @@ export default function CourseDashboard({ name, role, userId }: CourseDashboardP
             </div>
             <div className="grid grid-cols-3 gap-[25px] max-[1000px]:grid-cols-2 max-[760px]:grid-cols-1">
               {displayedCourses.map(course => {
-                const isAvailableCourse = course.id === teacherCourse.id;
+                const isVideoCourse = course.id === videoCourse.id;
+                const isAvailableCourse = isVideoCourse || course.id === teacherCourse.id;
                 return (
                   <CourseCard
                     course={course}
-                    href={isAvailableCourse ? isTeacher ? "/teacher/Courses" : "/student/Courses?course=cs101-python" : undefined}
+                    href={isVideoCourse ? VIDEO_COURSE_PATH : isAvailableCourse ? isTeacher ? "/teacher/Courses" : "/student/Courses?course=cs101-python" : undefined}
                     showProgress={!isTeacher}
                     isAvailable={isAvailableCourse}
                     onClick={!isAvailableCourse
