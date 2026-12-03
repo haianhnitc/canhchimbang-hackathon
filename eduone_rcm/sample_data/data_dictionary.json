@@ -1,0 +1,13 @@
+{
+  "course_catalog.json": "7 bài và các section đã chuẩn hóa ID, giữ nội dung gốc.",
+  "competencies.json": "26 năng lực và quan hệ prerequisite.",
+  "activities.json": "Các section gốc và activity bổ trợ/kiểm tra có thể recommend.",
+  "onboarding_questions.json": "Metadata 20 câu đầu vào.",
+  "learners.json": "Danh sách học viên và bài hiện tại.",
+  "onboarding_responses.json": "Câu trả lời thô của 6 học viên cho 20 câu.",
+  "learner_profiles.json": "Hồ sơ đã chuẩn hóa để engine dùng.",
+  "learning_events.json": "Log quiz/code/activity mô phỏng.",
+  "learner_competency_states.json": "Mastery và confidence theo năng lực.",
+  "recommendations.json": "Ban đầu rỗng; API sẽ ghi recommendation vào đây.",
+  "expected_recommendations.json": "Kết quả mong đợi dùng để test engine."
+}

@@ -1,0 +1,253 @@
+[
+  {
+    "learner_id": "S001",
+    "age_band": "13–14",
+    "grade_band": "Lớp 7",
+    "prior_programming": "Chưa từng học",
+    "independence_level": "Làm được khi hướng dẫn từng bước",
+    "genai_experience": "Chưa từng dùng",
+    "device_constraint": "Máy tính cá nhân",
+    "technical_readiness": "Đã chạy được",
+    "internet_stability": "Ổn định",
+    "available_time": "1–2 giờ",
+    "goal_vector": [
+      "Hiểu tư duy lập trình",
+      "Học Python",
+      "Tạo game/ứng dụng"
+    ],
+    "project_goal": [
+      "Trò chơi"
+    ],
+    "interest_vector": [
+      "Game",
+      "Không gian",
+      "Công nghệ"
+    ],
+    "preferred_content_format": [
+      "Video ngắn",
+      "Ví dụ code",
+      "Thực hành trực tiếp"
+    ],
+    "preferred_help_type": [
+      "Ví dụ dễ hơn",
+      "Gợi ý từng bước"
+    ],
+    "initial_risk_factors": [
+      "Bài quá khó"
+    ],
+    "completion_intent": 8,
+    "initial_diagnostic_score": 0.25,
+    "initial_diagnostic_confidence": 0.25,
+    "preferred_duration_minutes": 10
+  },
+  {
+    "learner_id": "S002",
+    "age_band": "13–14",
+    "grade_band": "Lớp 8",
+    "prior_programming": "Đã học Scratch/lập trình khối",
+    "independence_level": "Làm được khi có vài gợi ý",
+    "genai_experience": "Đã thử 1–2 lần",
+    "device_constraint": "Máy tính cá nhân",
+    "technical_readiness": "Đã chạy được",
+    "internet_stability": "Ổn định",
+    "available_time": "1–2 giờ",
+    "goal_vector": [
+      "Học Python",
+      "Tạo game/ứng dụng",
+      "Làm một dự án"
+    ],
+    "project_goal": [
+      "Trò chơi",
+      "Ứng dụng có giao diện"
+    ],
+    "interest_vector": [
+      "Game",
+      "Không gian",
+      "Khoa học"
+    ],
+    "preferred_content_format": [
+      "Ví dụ code",
+      "Thực hành trực tiếp",
+      "Trò chơi/thử thách"
+    ],
+    "preferred_help_type": [
+      "Gợi ý từng bước",
+      "Video giải thích ngắn"
+    ],
+    "initial_risk_factors": [
+      "Thiếu thời gian"
+    ],
+    "completion_intent": 9,
+    "initial_diagnostic_score": 0.75,
+    "initial_diagnostic_confidence": 0.25,
+    "preferred_duration_minutes": 10
+  },
+  {
+    "learner_id": "S003",
+    "age_band": "15–16",
+    "grade_band": "Lớp 10",
+    "prior_programming": "Đã học Python dưới 3 tháng",
+    "independence_level": "Gần như tự làm",
+    "genai_experience": "Thỉnh thoảng dùng",
+    "device_constraint": "Máy tính cá nhân",
+    "technical_readiness": "Đã chạy được",
+    "internet_stability": "Ổn định",
+    "available_time": "3–4 giờ",
+    "goal_vector": [
+      "Học Python",
+      "Chuẩn bị học AI",
+      "Làm một dự án"
+    ],
+    "project_goal": [
+      "Sản phẩm có dùng GenAI",
+      "Ứng dụng có giao diện"
+    ],
+    "interest_vector": [
+      "Công nghệ",
+      "Khoa học",
+      "Không gian"
+    ],
+    "preferred_content_format": [
+      "Ví dụ code",
+      "Bài đọc",
+      "Thực hành trực tiếp"
+    ],
+    "preferred_help_type": [
+      "Ví dụ dễ hơn",
+      "Hỏi giáo viên/trợ giảng"
+    ],
+    "initial_risk_factors": [
+      "Không có trở ngại đáng kể"
+    ],
+    "completion_intent": 10,
+    "initial_diagnostic_score": 1.0,
+    "initial_diagnostic_confidence": 0.25,
+    "preferred_duration_minutes": 10
+  },
+  {
+    "learner_id": "S004",
+    "age_band": "13–14",
+    "grade_band": "Lớp 8",
+    "prior_programming": "Đã học Python dưới 3 tháng",
+    "independence_level": "Làm được khi có vài gợi ý",
+    "genai_experience": "Đã thử 1–2 lần",
+    "device_constraint": "Máy tính dùng chung",
+    "technical_readiness": "Đã chạy được",
+    "internet_stability": "Đôi khi gián đoạn",
+    "available_time": "Dưới 1 giờ",
+    "goal_vector": [
+      "Học Python",
+      "Làm một dự án",
+      "Tạo game/ứng dụng"
+    ],
+    "project_goal": [
+      "Trò chơi"
+    ],
+    "interest_vector": [
+      "Game",
+      "Thể thao",
+      "Công nghệ"
+    ],
+    "preferred_content_format": [
+      "Video ngắn",
+      "Ví dụ code",
+      "Thực hành trực tiếp"
+    ],
+    "preferred_help_type": [
+      "Gợi ý từng bước",
+      "Ví dụ dễ hơn"
+    ],
+    "initial_risk_factors": [
+      "Thiếu thời gian",
+      "Mạng/thiết bị"
+    ],
+    "completion_intent": 7,
+    "initial_diagnostic_score": 0.75,
+    "initial_diagnostic_confidence": 0.25,
+    "preferred_duration_minutes": 5
+  },
+  {
+    "learner_id": "S005",
+    "age_band": "13–14",
+    "grade_band": "Lớp 7",
+    "prior_programming": "Chưa từng học",
+    "independence_level": "Làm được khi hướng dẫn từng bước",
+    "genai_experience": "Chưa từng dùng",
+    "device_constraint": "Máy tính cá nhân",
+    "technical_readiness": "Đã cài nhưng đang lỗi",
+    "internet_stability": "Ổn định",
+    "available_time": "1–2 giờ",
+    "goal_vector": [
+      "Hiểu tư duy lập trình",
+      "Học Python",
+      "Học cùng bạn bè"
+    ],
+    "project_goal": [
+      "Hoạt họa/hình ảnh"
+    ],
+    "interest_vector": [
+      "Nghệ thuật",
+      "Âm nhạc",
+      "Game"
+    ],
+    "preferred_content_format": [
+      "Thầy cô giải thích",
+      "Video ngắn",
+      "Học cùng nhóm"
+    ],
+    "preferred_help_type": [
+      "Video giải thích ngắn",
+      "Hỏi giáo viên/trợ giảng"
+    ],
+    "initial_risk_factors": [
+      "Mạng/thiết bị",
+      "Không biết hỏi ai"
+    ],
+    "completion_intent": 8,
+    "initial_diagnostic_score": 0.0,
+    "initial_diagnostic_confidence": 0.25,
+    "preferred_duration_minutes": 10
+  },
+  {
+    "learner_id": "S006",
+    "age_band": "15–16",
+    "grade_band": "Lớp 9",
+    "prior_programming": "Đã học Python dưới 3 tháng",
+    "independence_level": "Làm được khi có vài gợi ý",
+    "genai_experience": "Thỉnh thoảng dùng",
+    "device_constraint": "Máy tính cá nhân",
+    "technical_readiness": "Đã chạy được",
+    "internet_stability": "Ổn định",
+    "available_time": "1–2 giờ",
+    "goal_vector": [
+      "Học Python",
+      "Chuẩn bị học AI",
+      "Tạo game/ứng dụng"
+    ],
+    "project_goal": [
+      "Trò chơi",
+      "Sản phẩm có dùng GenAI"
+    ],
+    "interest_vector": [
+      "Game",
+      "Công nghệ",
+      "Không gian"
+    ],
+    "preferred_content_format": [
+      "Ví dụ code",
+      "Thực hành trực tiếp",
+      "Trò chơi/thử thách"
+    ],
+    "preferred_help_type": [
+      "Gợi ý từng bước",
+      "Hỏi trợ lý AI"
+    ],
+    "initial_risk_factors": [
+      "Bài quá dài"
+    ],
+    "completion_intent": 9,
+    "initial_diagnostic_score": 1.0,
+    "initial_diagnostic_confidence": 0.25,
+    "preferred_duration_minutes": 10
+  }
+]

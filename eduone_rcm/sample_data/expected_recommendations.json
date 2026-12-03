@@ -1,0 +1,38 @@
+[
+  {
+    "learner_id": "S005",
+    "expected_case_id": "LP_ONBOARDING_START",
+    "expected_activity_id": "ACT_L01_S04",
+    "note": "Chưa sẵn sàng Thonny nên bắt đầu onboarding kỹ thuật."
+  },
+  {
+    "learner_id": "S002",
+    "expected_case_id": "PR_CURRENT_FIRST_ERROR",
+    "expected_activity_id": "ACT_L02_S10",
+    "note": "Sai lần đầu ở while, chỉ gợi ý nhẹ."
+  },
+  {
+    "learner_id": "S003",
+    "expected_case_id": "PR_REPEATED_MISCONCEPTION",
+    "expected_activity_id": "REM_WHILE_DEBUG_01",
+    "note": "Lặp cùng lỗi while, trong khi prerequisite đã tốt."
+  },
+  {
+    "learner_id": "S006",
+    "expected_case_id": "PR_PREREQUISITE_GAP",
+    "expected_activity_id": "REM_VARIABLE_UPDATE_01",
+    "note": "While lỗi do không cập nhật biến đếm."
+  },
+  {
+    "learner_id": "S001",
+    "expected_case_id": "PR_POST_REMEDIATION_CHECK",
+    "expected_activity_id": "CHECK_VARIABLE_UPDATE_01",
+    "note": "Vừa hoàn thành bài bổ trợ biến."
+  },
+  {
+    "learner_id": "S003",
+    "expected_case_id": "LP_NEXT_CORE_LESSON",
+    "expected_activity_id": "ACT_L03_S01",
+    "note": "Kịch bản sau khi thêm event hoàn thành L02 và mastery đạt ngưỡng."
+  }
+]

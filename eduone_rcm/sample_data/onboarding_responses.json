@@ -1,0 +1,1021 @@
+[
+  {
+    "learner_id": "S001",
+    "question_id": "Q01",
+    "answer": "13–14",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S001",
+    "question_id": "Q02",
+    "answer": "Lớp 7",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S001",
+    "question_id": "Q03",
+    "answer": "Chưa từng học",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S001",
+    "question_id": "Q04",
+    "answer": "Làm được khi hướng dẫn từng bước",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S001",
+    "question_id": "Q05",
+    "answer": "Chưa từng dùng",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S001",
+    "question_id": "Q06",
+    "answer": "Máy tính cá nhân",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S001",
+    "question_id": "Q07",
+    "answer": "Đã chạy được",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S001",
+    "question_id": "Q08",
+    "answer": "Ổn định",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S001",
+    "question_id": "Q09",
+    "answer": "1–2 giờ",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S001",
+    "question_id": "Q10",
+    "answer": [
+      "Hiểu tư duy lập trình",
+      "Học Python",
+      "Tạo game/ứng dụng"
+    ],
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S001",
+    "question_id": "Q11",
+    "answer": [
+      "Trò chơi"
+    ],
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S001",
+    "question_id": "Q12",
+    "answer": [
+      "Game",
+      "Không gian",
+      "Công nghệ"
+    ],
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S001",
+    "question_id": "Q13",
+    "answer": [
+      "Video ngắn",
+      "Ví dụ code",
+      "Thực hành trực tiếp"
+    ],
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S001",
+    "question_id": "Q14",
+    "answer": [
+      "Ví dụ dễ hơn",
+      "Gợi ý từng bước"
+    ],
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S001",
+    "question_id": "Q15",
+    "answer": [
+      "Bài quá khó"
+    ],
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S001",
+    "question_id": "Q16",
+    "answer": 8,
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S001",
+    "question_id": "Q17",
+    "answer": "A",
+    "submitted_at": "2026-07-18T09:00:00+07:00",
+    "is_correct": false,
+    "competency_ids": [
+      "C02_PRINT_INPUT",
+      "C03_VARIABLE",
+      "C04_DATA_TYPES",
+      "C05_TYPE_CONVERSION"
+    ],
+    "diagnostic_confidence": 0.25
+  },
+  {
+    "learner_id": "S001",
+    "question_id": "Q18",
+    "answer": "D",
+    "submitted_at": "2026-07-18T09:00:00+07:00",
+    "is_correct": false,
+    "competency_ids": [
+      "C07_IF_ELSE",
+      "C08_BOOLEAN_LOGIC"
+    ],
+    "diagnostic_confidence": 0.25
+  },
+  {
+    "learner_id": "S001",
+    "question_id": "Q19",
+    "answer": "B",
+    "submitted_at": "2026-07-18T09:00:00+07:00",
+    "is_correct": true,
+    "competency_ids": [
+      "C09_WHILE",
+      "C16_DEBUGGING"
+    ],
+    "diagnostic_confidence": 0.25
+  },
+  {
+    "learner_id": "S001",
+    "question_id": "Q20",
+    "answer": "D",
+    "submitted_at": "2026-07-18T09:00:00+07:00",
+    "is_correct": false,
+    "competency_ids": [
+      "C06_OPERATORS",
+      "C07_IF_ELSE",
+      "C10_LIST",
+      "C11_FOR",
+      "C12_AGGREGATION",
+      "C16_DEBUGGING"
+    ],
+    "diagnostic_confidence": 0.25
+  },
+  {
+    "learner_id": "S002",
+    "question_id": "Q01",
+    "answer": "13–14",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S002",
+    "question_id": "Q02",
+    "answer": "Lớp 8",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S002",
+    "question_id": "Q03",
+    "answer": "Đã học Scratch/lập trình khối",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S002",
+    "question_id": "Q04",
+    "answer": "Làm được khi có vài gợi ý",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S002",
+    "question_id": "Q05",
+    "answer": "Đã thử 1–2 lần",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S002",
+    "question_id": "Q06",
+    "answer": "Máy tính cá nhân",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S002",
+    "question_id": "Q07",
+    "answer": "Đã chạy được",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S002",
+    "question_id": "Q08",
+    "answer": "Ổn định",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S002",
+    "question_id": "Q09",
+    "answer": "1–2 giờ",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S002",
+    "question_id": "Q10",
+    "answer": [
+      "Học Python",
+      "Tạo game/ứng dụng",
+      "Làm một dự án"
+    ],
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S002",
+    "question_id": "Q11",
+    "answer": [
+      "Trò chơi",
+      "Ứng dụng có giao diện"
+    ],
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S002",
+    "question_id": "Q12",
+    "answer": [
+      "Game",
+      "Không gian",
+      "Khoa học"
+    ],
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S002",
+    "question_id": "Q13",
+    "answer": [
+      "Ví dụ code",
+      "Thực hành trực tiếp",
+      "Trò chơi/thử thách"
+    ],
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S002",
+    "question_id": "Q14",
+    "answer": [
+      "Gợi ý từng bước",
+      "Video giải thích ngắn"
+    ],
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S002",
+    "question_id": "Q15",
+    "answer": [
+      "Thiếu thời gian"
+    ],
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S002",
+    "question_id": "Q16",
+    "answer": 9,
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S002",
+    "question_id": "Q17",
+    "answer": "B",
+    "submitted_at": "2026-07-18T09:00:00+07:00",
+    "is_correct": true,
+    "competency_ids": [
+      "C02_PRINT_INPUT",
+      "C03_VARIABLE",
+      "C04_DATA_TYPES",
+      "C05_TYPE_CONVERSION"
+    ],
+    "diagnostic_confidence": 0.25
+  },
+  {
+    "learner_id": "S002",
+    "question_id": "Q18",
+    "answer": "B",
+    "submitted_at": "2026-07-18T09:00:00+07:00",
+    "is_correct": true,
+    "competency_ids": [
+      "C07_IF_ELSE",
+      "C08_BOOLEAN_LOGIC"
+    ],
+    "diagnostic_confidence": 0.25
+  },
+  {
+    "learner_id": "S002",
+    "question_id": "Q19",
+    "answer": "A",
+    "submitted_at": "2026-07-18T09:00:00+07:00",
+    "is_correct": false,
+    "competency_ids": [
+      "C09_WHILE",
+      "C16_DEBUGGING"
+    ],
+    "diagnostic_confidence": 0.25
+  },
+  {
+    "learner_id": "S002",
+    "question_id": "Q20",
+    "answer": "A",
+    "submitted_at": "2026-07-18T09:00:00+07:00",
+    "is_correct": true,
+    "competency_ids": [
+      "C06_OPERATORS",
+      "C07_IF_ELSE",
+      "C10_LIST",
+      "C11_FOR",
+      "C12_AGGREGATION",
+      "C16_DEBUGGING"
+    ],
+    "diagnostic_confidence": 0.25
+  },
+  {
+    "learner_id": "S003",
+    "question_id": "Q01",
+    "answer": "15–16",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S003",
+    "question_id": "Q02",
+    "answer": "Lớp 10",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S003",
+    "question_id": "Q03",
+    "answer": "Đã học Python dưới 3 tháng",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S003",
+    "question_id": "Q04",
+    "answer": "Gần như tự làm",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S003",
+    "question_id": "Q05",
+    "answer": "Thỉnh thoảng dùng",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S003",
+    "question_id": "Q06",
+    "answer": "Máy tính cá nhân",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S003",
+    "question_id": "Q07",
+    "answer": "Đã chạy được",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S003",
+    "question_id": "Q08",
+    "answer": "Ổn định",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S003",
+    "question_id": "Q09",
+    "answer": "3–4 giờ",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S003",
+    "question_id": "Q10",
+    "answer": [
+      "Học Python",
+      "Chuẩn bị học AI",
+      "Làm một dự án"
+    ],
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S003",
+    "question_id": "Q11",
+    "answer": [
+      "Sản phẩm có dùng GenAI",
+      "Ứng dụng có giao diện"
+    ],
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S003",
+    "question_id": "Q12",
+    "answer": [
+      "Công nghệ",
+      "Khoa học",
+      "Không gian"
+    ],
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S003",
+    "question_id": "Q13",
+    "answer": [
+      "Ví dụ code",
+      "Bài đọc",
+      "Thực hành trực tiếp"
+    ],
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S003",
+    "question_id": "Q14",
+    "answer": [
+      "Ví dụ dễ hơn",
+      "Hỏi giáo viên/trợ giảng"
+    ],
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S003",
+    "question_id": "Q15",
+    "answer": [
+      "Không có trở ngại đáng kể"
+    ],
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S003",
+    "question_id": "Q16",
+    "answer": 10,
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S003",
+    "question_id": "Q17",
+    "answer": "B",
+    "submitted_at": "2026-07-18T09:00:00+07:00",
+    "is_correct": true,
+    "competency_ids": [
+      "C02_PRINT_INPUT",
+      "C03_VARIABLE",
+      "C04_DATA_TYPES",
+      "C05_TYPE_CONVERSION"
+    ],
+    "diagnostic_confidence": 0.25
+  },
+  {
+    "learner_id": "S003",
+    "question_id": "Q18",
+    "answer": "B",
+    "submitted_at": "2026-07-18T09:00:00+07:00",
+    "is_correct": true,
+    "competency_ids": [
+      "C07_IF_ELSE",
+      "C08_BOOLEAN_LOGIC"
+    ],
+    "diagnostic_confidence": 0.25
+  },
+  {
+    "learner_id": "S003",
+    "question_id": "Q19",
+    "answer": "B",
+    "submitted_at": "2026-07-18T09:00:00+07:00",
+    "is_correct": true,
+    "competency_ids": [
+      "C09_WHILE",
+      "C16_DEBUGGING"
+    ],
+    "diagnostic_confidence": 0.25
+  },
+  {
+    "learner_id": "S003",
+    "question_id": "Q20",
+    "answer": "A",
+    "submitted_at": "2026-07-18T09:00:00+07:00",
+    "is_correct": true,
+    "competency_ids": [
+      "C06_OPERATORS",
+      "C07_IF_ELSE",
+      "C10_LIST",
+      "C11_FOR",
+      "C12_AGGREGATION",
+      "C16_DEBUGGING"
+    ],
+    "diagnostic_confidence": 0.25
+  },
+  {
+    "learner_id": "S004",
+    "question_id": "Q01",
+    "answer": "13–14",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S004",
+    "question_id": "Q02",
+    "answer": "Lớp 8",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S004",
+    "question_id": "Q03",
+    "answer": "Đã học Python dưới 3 tháng",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S004",
+    "question_id": "Q04",
+    "answer": "Làm được khi có vài gợi ý",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S004",
+    "question_id": "Q05",
+    "answer": "Đã thử 1–2 lần",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S004",
+    "question_id": "Q06",
+    "answer": "Máy tính dùng chung",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S004",
+    "question_id": "Q07",
+    "answer": "Đã chạy được",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S004",
+    "question_id": "Q08",
+    "answer": "Đôi khi gián đoạn",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S004",
+    "question_id": "Q09",
+    "answer": "Dưới 1 giờ",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S004",
+    "question_id": "Q10",
+    "answer": [
+      "Học Python",
+      "Làm một dự án",
+      "Tạo game/ứng dụng"
+    ],
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S004",
+    "question_id": "Q11",
+    "answer": [
+      "Trò chơi"
+    ],
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S004",
+    "question_id": "Q12",
+    "answer": [
+      "Game",
+      "Thể thao",
+      "Công nghệ"
+    ],
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S004",
+    "question_id": "Q13",
+    "answer": [
+      "Video ngắn",
+      "Ví dụ code",
+      "Thực hành trực tiếp"
+    ],
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S004",
+    "question_id": "Q14",
+    "answer": [
+      "Gợi ý từng bước",
+      "Ví dụ dễ hơn"
+    ],
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S004",
+    "question_id": "Q15",
+    "answer": [
+      "Thiếu thời gian",
+      "Mạng/thiết bị"
+    ],
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S004",
+    "question_id": "Q16",
+    "answer": 7,
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S004",
+    "question_id": "Q17",
+    "answer": "B",
+    "submitted_at": "2026-07-18T09:00:00+07:00",
+    "is_correct": true,
+    "competency_ids": [
+      "C02_PRINT_INPUT",
+      "C03_VARIABLE",
+      "C04_DATA_TYPES",
+      "C05_TYPE_CONVERSION"
+    ],
+    "diagnostic_confidence": 0.25
+  },
+  {
+    "learner_id": "S004",
+    "question_id": "Q18",
+    "answer": "B",
+    "submitted_at": "2026-07-18T09:00:00+07:00",
+    "is_correct": true,
+    "competency_ids": [
+      "C07_IF_ELSE",
+      "C08_BOOLEAN_LOGIC"
+    ],
+    "diagnostic_confidence": 0.25
+  },
+  {
+    "learner_id": "S004",
+    "question_id": "Q19",
+    "answer": "B",
+    "submitted_at": "2026-07-18T09:00:00+07:00",
+    "is_correct": true,
+    "competency_ids": [
+      "C09_WHILE",
+      "C16_DEBUGGING"
+    ],
+    "diagnostic_confidence": 0.25
+  },
+  {
+    "learner_id": "S004",
+    "question_id": "Q20",
+    "answer": "B",
+    "submitted_at": "2026-07-18T09:00:00+07:00",
+    "is_correct": false,
+    "competency_ids": [
+      "C06_OPERATORS",
+      "C07_IF_ELSE",
+      "C10_LIST",
+      "C11_FOR",
+      "C12_AGGREGATION",
+      "C16_DEBUGGING"
+    ],
+    "diagnostic_confidence": 0.25
+  },
+  {
+    "learner_id": "S005",
+    "question_id": "Q01",
+    "answer": "13–14",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S005",
+    "question_id": "Q02",
+    "answer": "Lớp 7",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S005",
+    "question_id": "Q03",
+    "answer": "Chưa từng học",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S005",
+    "question_id": "Q04",
+    "answer": "Làm được khi hướng dẫn từng bước",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S005",
+    "question_id": "Q05",
+    "answer": "Chưa từng dùng",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S005",
+    "question_id": "Q06",
+    "answer": "Máy tính cá nhân",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S005",
+    "question_id": "Q07",
+    "answer": "Đã cài nhưng đang lỗi",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S005",
+    "question_id": "Q08",
+    "answer": "Ổn định",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S005",
+    "question_id": "Q09",
+    "answer": "1–2 giờ",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S005",
+    "question_id": "Q10",
+    "answer": [
+      "Hiểu tư duy lập trình",
+      "Học Python",
+      "Học cùng bạn bè"
+    ],
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S005",
+    "question_id": "Q11",
+    "answer": [
+      "Hoạt họa/hình ảnh"
+    ],
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S005",
+    "question_id": "Q12",
+    "answer": [
+      "Nghệ thuật",
+      "Âm nhạc",
+      "Game"
+    ],
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S005",
+    "question_id": "Q13",
+    "answer": [
+      "Thầy cô giải thích",
+      "Video ngắn",
+      "Học cùng nhóm"
+    ],
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S005",
+    "question_id": "Q14",
+    "answer": [
+      "Video giải thích ngắn",
+      "Hỏi giáo viên/trợ giảng"
+    ],
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S005",
+    "question_id": "Q15",
+    "answer": [
+      "Mạng/thiết bị",
+      "Không biết hỏi ai"
+    ],
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S005",
+    "question_id": "Q16",
+    "answer": 8,
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S005",
+    "question_id": "Q17",
+    "answer": "C",
+    "submitted_at": "2026-07-18T09:00:00+07:00",
+    "is_correct": false,
+    "competency_ids": [
+      "C02_PRINT_INPUT",
+      "C03_VARIABLE",
+      "C04_DATA_TYPES",
+      "C05_TYPE_CONVERSION"
+    ],
+    "diagnostic_confidence": 0.25
+  },
+  {
+    "learner_id": "S005",
+    "question_id": "Q18",
+    "answer": "A",
+    "submitted_at": "2026-07-18T09:00:00+07:00",
+    "is_correct": false,
+    "competency_ids": [
+      "C07_IF_ELSE",
+      "C08_BOOLEAN_LOGIC"
+    ],
+    "diagnostic_confidence": 0.25
+  },
+  {
+    "learner_id": "S005",
+    "question_id": "Q19",
+    "answer": "C",
+    "submitted_at": "2026-07-18T09:00:00+07:00",
+    "is_correct": false,
+    "competency_ids": [
+      "C09_WHILE",
+      "C16_DEBUGGING"
+    ],
+    "diagnostic_confidence": 0.25
+  },
+  {
+    "learner_id": "S005",
+    "question_id": "Q20",
+    "answer": "D",
+    "submitted_at": "2026-07-18T09:00:00+07:00",
+    "is_correct": false,
+    "competency_ids": [
+      "C06_OPERATORS",
+      "C07_IF_ELSE",
+      "C10_LIST",
+      "C11_FOR",
+      "C12_AGGREGATION",
+      "C16_DEBUGGING"
+    ],
+    "diagnostic_confidence": 0.25
+  },
+  {
+    "learner_id": "S006",
+    "question_id": "Q01",
+    "answer": "15–16",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S006",
+    "question_id": "Q02",
+    "answer": "Lớp 9",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S006",
+    "question_id": "Q03",
+    "answer": "Đã học Python dưới 3 tháng",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S006",
+    "question_id": "Q04",
+    "answer": "Làm được khi có vài gợi ý",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S006",
+    "question_id": "Q05",
+    "answer": "Thỉnh thoảng dùng",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S006",
+    "question_id": "Q06",
+    "answer": "Máy tính cá nhân",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S006",
+    "question_id": "Q07",
+    "answer": "Đã chạy được",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S006",
+    "question_id": "Q08",
+    "answer": "Ổn định",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S006",
+    "question_id": "Q09",
+    "answer": "1–2 giờ",
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S006",
+    "question_id": "Q10",
+    "answer": [
+      "Học Python",
+      "Chuẩn bị học AI",
+      "Tạo game/ứng dụng"
+    ],
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S006",
+    "question_id": "Q11",
+    "answer": [
+      "Trò chơi",
+      "Sản phẩm có dùng GenAI"
+    ],
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S006",
+    "question_id": "Q12",
+    "answer": [
+      "Game",
+      "Công nghệ",
+      "Không gian"
+    ],
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S006",
+    "question_id": "Q13",
+    "answer": [
+      "Ví dụ code",
+      "Thực hành trực tiếp",
+      "Trò chơi/thử thách"
+    ],
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S006",
+    "question_id": "Q14",
+    "answer": [
+      "Gợi ý từng bước",
+      "Hỏi trợ lý AI"
+    ],
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S006",
+    "question_id": "Q15",
+    "answer": [
+      "Bài quá dài"
+    ],
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S006",
+    "question_id": "Q16",
+    "answer": 9,
+    "submitted_at": "2026-07-18T09:00:00+07:00"
+  },
+  {
+    "learner_id": "S006",
+    "question_id": "Q17",
+    "answer": "B",
+    "submitted_at": "2026-07-18T09:00:00+07:00",
+    "is_correct": true,
+    "competency_ids": [
+      "C02_PRINT_INPUT",
+      "C03_VARIABLE",
+      "C04_DATA_TYPES",
+      "C05_TYPE_CONVERSION"
+    ],
+    "diagnostic_confidence": 0.25
+  },
+  {
+    "learner_id": "S006",
+    "question_id": "Q18",
+    "answer": "B",
+    "submitted_at": "2026-07-18T09:00:00+07:00",
+    "is_correct": true,
+    "competency_ids": [
+      "C07_IF_ELSE",
+      "C08_BOOLEAN_LOGIC"
+    ],
+    "diagnostic_confidence": 0.25
+  },
+  {
+    "learner_id": "S006",
+    "question_id": "Q19",
+    "answer": "B",
+    "submitted_at": "2026-07-18T09:00:00+07:00",
+    "is_correct": true,
+    "competency_ids": [
+      "C09_WHILE",
+      "C16_DEBUGGING"
+    ],
+    "diagnostic_confidence": 0.25
+  },
+  {
+    "learner_id": "S006",
+    "question_id": "Q20",
+    "answer": "A",
+    "submitted_at": "2026-07-18T09:00:00+07:00",
+    "is_correct": true,
+    "competency_ids": [
+      "C06_OPERATORS",
+      "C07_IF_ELSE",
+      "C10_LIST",
+      "C11_FOR",
+      "C12_AGGREGATION",
+      "C16_DEBUGGING"
+    ],
+    "diagnostic_confidence": 0.25
+  }
+]

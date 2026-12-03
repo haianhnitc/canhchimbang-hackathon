@@ -1,0 +1,44 @@
+[
+  {
+    "learner_id": "S001",
+    "display_name": "Minh",
+    "current_lesson_id": "L01",
+    "onboarding_completed": true,
+    "created_at": "2026-07-18T08:00:00+07:00"
+  },
+  {
+    "learner_id": "S002",
+    "display_name": "Lan",
+    "current_lesson_id": "L02",
+    "onboarding_completed": true,
+    "created_at": "2026-07-18T08:05:00+07:00"
+  },
+  {
+    "learner_id": "S003",
+    "display_name": "Nam",
+    "current_lesson_id": "L02",
+    "onboarding_completed": true,
+    "created_at": "2026-07-18T08:10:00+07:00"
+  },
+  {
+    "learner_id": "S004",
+    "display_name": "Hà",
+    "current_lesson_id": "L03",
+    "onboarding_completed": true,
+    "created_at": "2026-07-18T08:15:00+07:00"
+  },
+  {
+    "learner_id": "S005",
+    "display_name": "An",
+    "current_lesson_id": "L02",
+    "onboarding_completed": true,
+    "created_at": "2026-07-18T08:20:00+07:00"
+  },
+  {
+    "learner_id": "S006",
+    "display_name": "Vy",
+    "current_lesson_id": "L02",
+    "onboarding_completed": true,
+    "created_at": "2026-07-18T08:25:00+07:00"
+  }
+]
